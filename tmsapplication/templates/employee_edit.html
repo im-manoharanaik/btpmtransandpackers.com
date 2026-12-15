@@ -1,0 +1,1130 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Edit Employee{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --tms-blue: #2563eb;
+        --tms-blue-dark: #1d4ed8;
+        --tms-blue-soft: #eff6ff;
+        --tms-border: #dbe3ef;
+        --tms-text: #172033;
+        --tms-muted: #64748b;
+        --tms-bg: #f6f8fc;
+        --danger: #dc2626;
+        --danger-bg: #fef2f2;
+        --success: #16a34a;
+    }
+
+    .employee-edit-page {
+        background: var(--tms-bg);
+        min-height: calc(100vh - 70px);
+        padding: 18px 20px 30px;
+    }
+
+    .page-container {
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    /* =========================
+       PAGE HEADER
+    ========================= */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+
+    .page-title-wrap {
+        min-width: 0;
+    }
+
+    .page-title {
+        margin: 0;
+        color: var(--tms-text);
+        font-size: 23px;
+        font-weight: 750;
+        letter-spacing: -0.3px;
+    }
+
+    .page-subtitle {
+        margin: 4px 0 0;
+        color: var(--tms-muted);
+        font-size: 13px;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    /* =========================
+       BUTTONS
+    ========================= */
+
+    .btn {
+        min-height: 36px;
+        padding: 7px 13px;
+        border-radius: 7px;
+        border: 1px solid transparent;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+    .btn-secondary {
+        color: #334155;
+        background: #fff;
+        border-color: var(--tms-border);
+    }
+
+    .btn-secondary:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+    }
+
+    .btn-primary {
+        color: #fff;
+        background: var(--tms-blue);
+        border-color: var(--tms-blue);
+    }
+
+    .btn-primary:hover {
+        background: var(--tms-blue-dark);
+        border-color: var(--tms-blue-dark);
+    }
+
+    /* =========================
+       VALIDATION ALERT
+    ========================= */
+
+    .validation-alert {
+        background: var(--danger-bg);
+        border: 1px solid #fecaca;
+        border-left: 4px solid var(--danger);
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        color: #991b1b;
+    }
+
+    .validation-alert-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 750;
+        margin-bottom: 7px;
+    }
+
+    .validation-alert ul {
+        margin: 0;
+        padding-left: 22px;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .validation-alert li {
+        margin-bottom: 2px;
+    }
+
+    .info-alert {
+        background: var(--tms-blue-soft);
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        border-radius: 8px;
+        padding: 10px 13px;
+        margin-bottom: 16px;
+        font-size: 12px;
+    }
+
+    /* =========================
+       FORM CARD
+    ========================= */
+
+    .form-card {
+        background: #fff;
+        border: 1px solid var(--tms-border);
+        border-radius: 10px;
+        margin-bottom: 14px;
+        overflow: hidden;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+    }
+
+    .section-header {
+        padding: 11px 15px;
+        background: #f8fafc;
+        border-bottom: 1px solid var(--tms-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .section-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 750;
+        color: var(--tms-text);
+    }
+
+    .section-caption {
+        color: var(--tms-muted);
+        font-size: 11px;
+        margin-top: 2px;
+    }
+
+    .section-body {
+        padding: 14px 15px 16px;
+    }
+
+    /* =========================
+       GRID
+    ========================= */
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px 14px;
+    }
+
+    .form-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px 14px;
+    }
+
+    .form-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 14px;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* =========================
+       FIELD
+    ========================= */
+
+    .field-wrap {
+        min-width: 0;
+    }
+
+    .field-label {
+        display: block;
+        color: #334155;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .required-mark {
+        color: var(--danger);
+        margin-left: 2px;
+    }
+
+    .help-text {
+        margin-top: 4px;
+        color: #94a3b8;
+        font-size: 10px;
+        line-height: 1.35;
+    }
+
+    .field-error {
+        margin-top: 4px;
+        color: var(--danger);
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .field-wrap input,
+    .field-wrap select,
+    .field-wrap textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        color: #172033;
+        font-size: 12px;
+        padding: 8px 9px;
+        outline: none;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .field-wrap input,
+    .field-wrap select {
+        height: 35px;
+    }
+
+    .field-wrap textarea {
+        min-height: 74px;
+        resize: vertical;
+    }
+
+    .field-wrap input:focus,
+    .field-wrap select:focus,
+    .field-wrap textarea:focus {
+        border-color: var(--tms-blue);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, .10);
+    }
+
+    .field-wrap input:disabled,
+    .field-wrap input[readonly] {
+        background: #f8fafc;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    .has-error input,
+    .has-error select,
+    .has-error textarea {
+        border-color: #ef4444 !important;
+        background: #fffafa;
+    }
+
+    .has-error input:focus,
+    .has-error select:focus,
+    .has-error textarea:focus {
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, .10);
+    }
+
+    /* =========================
+       CHECKBOX
+    ========================= */
+
+    .checkbox-field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 35px;
+        padding-top: 18px;
+    }
+
+    .checkbox-field input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--tms-blue);
+    }
+
+    .checkbox-field label {
+        margin: 0;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    .checkbox-field .field-error {
+        padding-top: 0;
+    }
+
+    /* =========================
+       SALARY SUMMARY
+    ========================= */
+
+    .salary-summary {
+        margin-top: 15px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .salary-box {
+        border: 1px solid var(--tms-border);
+        border-radius: 7px;
+        background: #f8fafc;
+        padding: 10px 12px;
+    }
+
+    .salary-box-label {
+        color: var(--tms-muted);
+        font-size: 10px;
+        font-weight: 650;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+    }
+
+    .salary-box-value {
+        margin-top: 3px;
+        color: var(--tms-text);
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    /* =========================
+       BOTTOM ACTIONS
+    ========================= */
+
+    .bottom-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        background: rgba(246, 248, 252, .96);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid var(--tms-border);
+        padding: 11px 0;
+        margin-top: 18px;
+    }
+
+    .bottom-actions-inner {
+        max-width: 1500px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .bottom-left,
+    .bottom-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 1200px) {
+        .form-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        .form-grid,
+        .form-grid-3 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .employee-edit-page {
+            padding: 12px 10px 24px;
+        }
+
+        .form-grid,
+        .form-grid-3,
+        .form-grid-2,
+        .salary-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .full-width {
+            grid-column: auto;
+        }
+
+        .section-body {
+            padding: 12px;
+        }
+
+        .bottom-actions-inner {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .bottom-left,
+        .bottom-right {
+            width: 100%;
+        }
+
+        .bottom-left .btn,
+        .bottom-right .btn {
+            flex: 1;
+        }
+    }
+</style>
+
+<div class="employee-edit-page">
+    <div class="page-container">
+
+        <!-- =========================
+             HEADER
+        ========================== -->
+        <div class="page-header">
+            <div class="page-title-wrap">
+                <h1 class="page-title">Edit Employee</h1>
+                <p class="page-subtitle">
+                    Update employee account, organization, employment, bank and salary information.
+                </p>
+            </div>
+
+            <div class="header-actions">
+                <a href="{% url 'employee_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Employees
+                </a>
+
+                <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-secondary">
+                    <i class="fas fa-user"></i>
+                    View Employee
+                </a>
+            </div>
+        </div>
+
+        <!-- =========================
+             VALIDATION SUMMARY
+        ========================== -->
+        {% if form.errors or salary_form.errors %}
+        <div class="validation-alert">
+            <div class="validation-alert-title">
+                <i class="fas fa-circle-exclamation"></i>
+                Please correct the following errors
+            </div>
+
+            <ul>
+                {% for field in form %}
+                    {% for error in field.errors %}
+                        <li>
+                            <strong>{{ field.label }}:</strong>
+                            {{ error }}
+                        </li>
+                    {% endfor %}
+                {% endfor %}
+
+                {% for error in form.non_field_errors %}
+                    <li>
+                        <strong>Employee:</strong>
+                        {{ error }}
+                    </li>
+                {% endfor %}
+
+                {% for field in salary_form %}
+                    {% for error in field.errors %}
+                        <li>
+                            <strong>{{ field.label }}:</strong>
+                            {{ error }}
+                        </li>
+                    {% endfor %}
+                {% endfor %}
+
+                {% for error in salary_form.non_field_errors %}
+                    <li>
+                        <strong>Salary Profile:</strong>
+                        {{ error }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if not salary_profile %}
+        <div class="info-alert">
+            <i class="fas fa-info-circle"></i>
+            No salary profile currently exists for this employee. Saving this form will create one.
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data" id="employeeEditForm">
+            {% csrf_token %}
+
+            <!-- =========================
+                 PERSONAL & ACCOUNT
+            ========================== -->
+            <div class="form-card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">
+                            <i class="fas fa-user"></i>
+                            Personal & Account Information
+                        </h2>
+                        <div class="section-caption">
+                            Basic employee identity and login information
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+
+                        {% for field in form %}
+                            {% if field.name == 'username' or field.name == 'first_name' or field.name == 'last_name' or field.name == 'email' or field.name == 'phone_number' or field.name == 'gender' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %}">
+                                    <label class="field-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <div class="help-text">{{ field.help_text }}</div>
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================
+                 ACCESS & ORGANIZATION
+            ========================== -->
+            <div class="form-card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">
+                            <i class="fas fa-building-user"></i>
+                            Access & Organization
+                        </h2>
+                        <div class="section-caption">
+                            User type, role, branch, company and account status
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+
+                        {% for field in form %}
+                            {% if field.name == 'usertype' or field.name == 'role' or field.name == 'branch' or field.name == 'company_name' or field.name == 'user_status' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %}">
+                                    <label class="field-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <div class="help-text">{{ field.help_text }}</div>
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================
+                 EMPLOYMENT
+            ========================== -->
+            <div class="form-card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">
+                            <i class="fas fa-id-badge"></i>
+                            Employment Information
+                        </h2>
+                        <div class="section-caption">
+                            Employee code, department, designation and joining details
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+
+                        {% for field in salary_form %}
+                            {% if field.name == 'employee_code' or field.name == 'department' or field.name == 'designation' or field.name == 'joining_date' or field.name == 'employment_type' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %}">
+                                    <label class="field-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                        <div class="help-text">{{ field.help_text }}</div>
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% for field in salary_form %}
+                            {% if field.name == 'is_active' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %}">
+                                    <div class="checkbox-field">
+                                        {{ field }}
+                                        <label for="{{ field.id_for_label }}">
+                                            Employment Profile Active
+                                        </label>
+                                    </div>
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================
+                 CURRENT ADDRESS
+            ========================== -->
+            <div class="form-card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">
+                            <i class="fas fa-location-dot"></i>
+                            Current Address
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+
+                        {% for field in salary_form %}
+                            {% if field.name == 'current_address' or field.name == 'current_city' or field.name == 'current_state' or field.name == 'current_pincode' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %} {% if field.name == 'current_address' %}full-width{% endif %}">
+                                    <label class="field-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================
+                 PERMANENT ADDRESS
+            ========================== -->
+            <div class="form-card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">
+                            <i class="fas fa-house"></i>
+                            Permanent Address
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+
+                        {% for field in salary_form %}
+                            {% if field.name == 'permanent_address' or field.name == 'permanent_city' or field.name == 'permanent_state' or field.name == 'permanent_pincode' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %} {% if field.name == 'permanent_address' %}full-width{% endif %}">
+                                    <label class="field-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================
+                 IDENTITY & STATUTORY
+            ========================== -->
+            <div class="form-card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">
+                            <i class="fas fa-file-shield"></i>
+                            Identity & Statutory Information
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+
+                        {% for field in salary_form %}
+                            {% if field.name == 'pan_number' or field.name == 'aadhaar_number' or field.name == 'uan_number' or field.name == 'pf_number' or field.name == 'esi_number' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %}">
+                                    <label class="field-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================
+                 BANK
+            ========================== -->
+            <div class="form-card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">
+                            <i class="fas fa-building-columns"></i>
+                            Bank Information
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid">
+
+                        {% for field in salary_form %}
+                            {% if field.name == 'bank_name' or field.name == 'account_holder_name' or field.name == 'account_number' or field.name == 'ifsc_code' or field.name == 'bank_branch' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %}">
+                                    <label class="field-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================
+                 SALARY
+            ========================== -->
+            <div class="form-card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">
+                            <i class="fas fa-indian-rupee-sign"></i>
+                            Salary Information
+                        </h2>
+                        <div class="section-caption">
+                            Current salary profile values
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-body">
+
+                    <div class="form-grid">
+
+                        {% for field in salary_form %}
+                            {% if field.name == 'basic_salary' or field.name == 'hra' or field.name == 'allowances' or field.name == 'deductions' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %}">
+                                    <label class="field-label" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}
+                                            <span class="required-mark">*</span>
+                                        {% endif %}
+                                    </label>
+
+                                    {{ field }}
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="salary-summary">
+
+                        <div class="salary-box">
+                            <div class="salary-box-label">Basic Salary</div>
+                            <div class="salary-box-value" id="summaryBasic">₹0.00</div>
+                        </div>
+
+                        <div class="salary-box">
+                            <div class="salary-box-label">Gross Salary</div>
+                            <div class="salary-box-value" id="summaryGross">₹0.00</div>
+                        </div>
+
+                        <div class="salary-box">
+                            <div class="salary-box-label">Net Salary</div>
+                            <div class="salary-box-value" id="summaryNet">₹0.00</div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- =========================
+                 STATUTORY SETTINGS
+            ========================== -->
+            <div class="form-card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">
+                            <i class="fas fa-scale-balanced"></i>
+                            Statutory Settings
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="section-body">
+                    <div class="form-grid-3">
+
+                        {% for field in salary_form %}
+                            {% if field.name == 'pf_applicable' or field.name == 'esi_applicable' or field.name == 'professional_tax_applicable' %}
+                                <div class="field-wrap {% if field.errors %}has-error{% endif %}">
+                                    <div class="checkbox-field">
+                                        {{ field }}
+                                        <label for="{{ field.id_for_label }}">
+                                            {{ field.label }}
+                                        </label>
+                                    </div>
+
+                                    {% for error in field.errors %}
+                                        <div class="field-error">
+                                            <i class="fas fa-circle-exclamation"></i>
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- =========================
+                 BOTTOM ACTIONS
+            ========================== -->
+            <div class="bottom-actions">
+                <div class="bottom-actions-inner">
+
+                    <div class="bottom-left">
+                        <a href="{% url 'employee_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i>
+                            Cancel
+                        </a>
+
+                        <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-secondary">
+                            <i class="fas fa-eye"></i>
+                            View Employee
+                        </a>
+                    </div>
+
+                    <div class="bottom-right">
+                        <button type="submit" class="btn btn-primary" id="updateEmployeeBtn">
+                            <i class="fas fa-save"></i>
+                            Update Employee
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* =========================================
+       SALARY CALCULATOR
+    ========================================= */
+
+    const basicInput = document.getElementById("id_basic_salary");
+    const hraInput = document.getElementById("id_hra");
+    const allowanceInput = document.getElementById("id_allowances");
+    const deductionInput = document.getElementById("id_deductions");
+
+    const summaryBasic = document.getElementById("summaryBasic");
+    const summaryGross = document.getElementById("summaryGross");
+    const summaryNet = document.getElementById("summaryNet");
+
+    function getNumber(input) {
+        if (!input) return 0;
+
+        const value = parseFloat(input.value);
+        return Number.isFinite(value) ? value : 0;
+    }
+
+    function formatCurrency(value) {
+        return "₹" + value.toLocaleString("en-IN", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function calculateSalary() {
+        const basic = getNumber(basicInput);
+        const hra = getNumber(hraInput);
+        const allowances = getNumber(allowanceInput);
+        const deductions = getNumber(deductionInput);
+
+        const gross = basic + hra + allowances;
+        const net = gross - deductions;
+
+        if (summaryBasic) {
+            summaryBasic.textContent = formatCurrency(basic);
+        }
+
+        if (summaryGross) {
+            summaryGross.textContent = formatCurrency(gross);
+        }
+
+        if (summaryNet) {
+            summaryNet.textContent = formatCurrency(net);
+        }
+    }
+
+    [
+        basicInput,
+        hraInput,
+        allowanceInput,
+        deductionInput
+    ].forEach(function (input) {
+        if (input) {
+            input.addEventListener("input", calculateSalary);
+            input.addEventListener("change", calculateSalary);
+        }
+    });
+
+    calculateSalary();
+
+
+    /* =========================================
+       FOCUS FIRST VALIDATION ERROR
+    ========================================= */
+
+    const firstError = document.querySelector(
+        ".has-error input, .has-error select, .has-error textarea"
+    );
+
+    if (firstError) {
+        setTimeout(function () {
+            firstError.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+            firstError.focus({
+                preventScroll: true
+            });
+        }, 150);
+    }
+
+
+    /* =========================================
+       SUBMIT FEEDBACK
+    ========================================= */
+
+    const form = document.getElementById("employeeEditForm");
+    const submitButton = document.getElementById("updateEmployeeBtn");
+
+    if (form && submitButton) {
+        form.addEventListener("submit", function () {
+            submitButton.disabled = true;
+            submitButton.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i> Updating...';
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,860 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Employee Dashboard - DI - TMS
+{% endblock %}
+
+{% block page_title %}
+    Employee Dashboard
+{% endblock %}
+
+{% block breadcrumb %}
+    Dashboard
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* =========================================================
+       EMPLOYEE DASHBOARD
+    ========================================================= */
+
+    .employee-dashboard {
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    .dashboard-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 24px 26px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background:
+            linear-gradient(135deg, #ffffff 0%, #f8fbff 65%, #eef5ff 100%);
+        box-shadow: 0 8px 28px rgba(15, 23, 42, .06);
+        margin-bottom: 18px;
+    }
+
+    .dashboard-hero::after {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        right: -65px;
+        top: -80px;
+        border-radius: 50%;
+        background: rgba(11, 87, 208, .07);
+        pointer-events: none;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+    }
+
+    .hero-copy {
+        min-width: 0;
+    }
+
+    .hero-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--blue);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+    }
+
+    .hero-title {
+        margin: 0;
+        color: var(--dark);
+        font-size: clamp(23px, 2.2vw, 31px);
+        line-height: 1.15;
+        font-weight: 800;
+    }
+
+    .hero-text {
+        max-width: 720px;
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.65;
+    }
+
+    .hero-profile {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 12px 9px 9px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: rgba(255,255,255,.86);
+    }
+
+    .profile-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--dark);
+        color: #fff;
+        font-size: 18px;
+    }
+
+    .profile-name {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .profile-role {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 2px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin: 22px 0 10px;
+    }
+
+    .section-heading h2 {
+        margin: 0;
+        color: var(--dark);
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .section-heading p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .dashboard-stat {
+        position: relative;
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        background: var(--surface);
+        box-shadow: 0 5px 18px rgba(15, 23, 42, .045);
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .dashboard-stat:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 9px 24px rgba(15, 23, 42, .08);
+    }
+
+    .stat-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .stat-value {
+        margin-top: 7px;
+        color: var(--dark);
+        font-size: 24px;
+        line-height: 1;
+        font-weight: 850;
+    }
+
+    .stat-icon {
+        width: 39px;
+        height: 39px;
+        flex: 0 0 39px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: var(--blue);
+        font-size: 16px;
+    }
+
+    .stat-note {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .dashboard-main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(280px, .75fr);
+        gap: 15px;
+        align-items: start;
+        margin-top: 18px;
+    }
+
+    .dashboard-card {
+        min-width: 0;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+        box-shadow: 0 5px 18px rgba(15, 23, 42, .045);
+        overflow: hidden;
+    }
+
+    .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 17px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .card-head-title {
+        color: var(--dark);
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .card-head-subtitle {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 3px;
+    }
+
+    .card-body {
+        padding: 16px;
+    }
+
+    .actions-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .action-card {
+        min-height: 88px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 13px;
+        border: 1px solid var(--border);
+        border-radius: 13px;
+        text-decoration: none;
+        background: #fff;
+        color: var(--text);
+        transition: all .18s ease;
+    }
+
+    .action-card:hover {
+        border-color: #bfdbfe;
+        background: #f8fbff;
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+
+    .action-icon {
+        width: 31px;
+        height: 31px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: var(--blue);
+        font-size: 13px;
+    }
+
+    .action-card.expense .action-icon {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .action-title {
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .action-desc {
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    .table-shell {
+        overflow-x: auto;
+    }
+
+    .table-shell .data-table {
+        margin: 0;
+        min-width: 720px;
+    }
+
+    .shipment-empty {
+        padding: 40px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 12px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eff6ff;
+        color: var(--blue);
+        font-size: 22px;
+    }
+
+    .shipment-empty h3 {
+        margin: 0 0 5px;
+        color: var(--text);
+        font-size: 14px;
+    }
+
+    .shipment-empty p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .employee-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .info-item {
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: #fafcff;
+    }
+
+    .info-label {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 800;
+        word-break: break-word;
+    }
+
+    .info-item.full {
+        grid-column: 1 / -1;
+    }
+
+    .mini-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .mini-status::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #16a34a;
+    }
+
+    @media (max-width: 1150px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-main-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 720px) {
+        .dashboard-hero {
+            padding: 18px;
+        }
+
+        .hero-content {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .hero-profile {
+            width: 100%;
+        }
+
+        .stats-grid,
+        .actions-grid,
+        .employee-info {
+            grid-template-columns: 1fr;
+        }
+
+        .info-item.full {
+            grid-column: auto;
+        }
+
+        .section-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+    /* =========================================================
+       CHECK IN / CHECK OUT
+    ========================================================= */
+    .attendance-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 18px;
+        align-items: center;
+        padding: 17px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+        box-shadow: 0 5px 18px rgba(15, 23, 42, .045);
+    }
+
+    .attendance-status {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .attendance-status-icon {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ecfdf5;
+        color: #15803d;
+        font-size: 17px;
+    }
+
+    .attendance-label {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+    }
+
+    .attendance-value {
+        margin-top: 3px;
+        color: var(--dark);
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .attendance-actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .attendance-btn {
+        min-width: 112px;
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 0;
+        border-radius: 11px;
+        padding: 9px 14px;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+
+    .attendance-btn:hover {
+        transform: translateY(-1px);
+        text-decoration: none;
+    }
+
+    .check-in-btn {
+        background: #16a34a;
+        color: #fff;
+        box-shadow: 0 5px 12px rgba(22, 163, 74, .18);
+    }
+
+    .check-out-btn {
+        background: #dc2626;
+        color: #fff;
+        box-shadow: 0 5px 12px rgba(220, 38, 38, .16);
+    }
+
+    @media (max-width: 720px) {
+        .attendance-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .attendance-actions {
+            width: 100%;
+        }
+
+        .attendance-btn {
+            flex: 1;
+        }
+    }
+
+
+.fleet-km-card{margin-top:15px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 5px 18px rgba(15,23,42,.045);overflow:hidden}
+.fleet-km-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border-bottom:1px solid var(--border)}
+.fleet-km-head-left{display:flex;align-items:center;gap:10px}
+.fleet-km-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#eff6ff;color:var(--blue);font-size:15px}
+.fleet-km-title{margin:0;color:var(--dark);font-size:14px;font-weight:800}
+.fleet-km-subtitle{margin-top:3px;color:var(--muted);font-size:10px}
+.fleet-km-required{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;font-size:10px;font-weight:800}
+.fleet-km-body{padding:16px}
+.fleet-km-alert{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;margin-bottom:13px;border-radius:11px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11px;line-height:1.5}
+.fleet-km-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fleet-km-item{padding:12px;border:1px solid var(--border);border-radius:11px;background:#fafcff}
+.fleet-km-label{color:var(--muted);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.fleet-km-value{margin-top:5px;color:var(--text);font-size:13px;font-weight:800}
+.fleet-km-status{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:800}
+.fleet-km-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.fleet-km-status.open{background:#fff7ed;color:#c2410c}
+.fleet-km-status.closed{background:#ecfdf3;color:#15803d}
+.fleet-km-status.required{background:#fef2f2;color:#dc2626}
+.fleet-km-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:13px}
+.fleet-km-btn,.fleet-km-complete{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border-radius:10px;font-size:11px;font-weight:800;text-decoration:none}
+.fleet-km-btn{border:0;color:#fff;transition:.18s ease}
+.fleet-km-btn:hover{color:#fff;text-decoration:none;transform:translateY(-1px)}
+.fleet-km-checkin{background:#16a34a;box-shadow:0 5px 12px rgba(22,163,74,.16)}
+.fleet-km-checkin:hover{background:#15803d}
+.fleet-km-checkout{background:#dc2626;box-shadow:0 5px 12px rgba(220,38,38,.14)}
+.fleet-km-checkout:hover{background:#b91c1c}
+.fleet-km-complete{background:#ecfdf3;border:1px solid #bbf7d0;color:#15803d}
+.fleet-km-no-vehicle{padding:18px;border:1px dashed #cbd5e1;border-radius:11px;background:#f8fafc;text-align:center;color:var(--muted);font-size:11px}
+.fleet-km-no-vehicle i{display:block;margin-bottom:7px;color:#94a3b8;font-size:20px}
+@media(max-width:900px){.fleet-km-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fleet-km-head{align-items:flex-start;flex-direction:column}.fleet-km-grid{grid-template-columns:1fr}.fleet-km-actions{flex-direction:column;align-items:stretch}.fleet-km-btn,.fleet-km-complete{width:100%;box-sizing:border-box}}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="employee-dashboard">
+
+    <!-- =====================================================
+         WELCOME / PROFILE HERO
+    ====================================================== -->
+    <section class="dashboard-hero">
+        <div class="hero-content">
+            <div class="hero-copy">
+                <div class="hero-kicker">
+                    <i class="fas fa-chart-line"></i>
+                    Employee Workspace
+                </div>
+
+                <h1 class="hero-title">
+                    Welcome, {{ user.get_full_name|default:user.username }}
+                </h1>
+
+                <p class="hero-text">
+                    Manage your attendance, daily vehicle KM, shipments, proof of delivery
+                    and expense claims from one place.
+                </p>
+            </div>
+
+            <div class="hero-profile">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <div class="profile-name">
+                        {{ user.get_full_name|default:user.username }}
+                    </div>
+                    <div class="profile-role">Employee Portal</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================
+         ATTENDANCE
+    ====================================================== -->
+    <div class="section-heading">
+        <div>
+            <h2>Attendance</h2>
+            <p>Manage your attendance for today</p>
+        </div>
+    </div>
+
+    <section class="attendance-panel">
+
+        <div class="attendance-status">
+            <div class="attendance-status-icon">
+                <i class="fas fa-user-clock"></i>
+            </div>
+
+            <div>
+                <div class="attendance-label">Today's Attendance</div>
+                <div class="attendance-value">
+                    {{ attendance_status|default:"Not Checked In" }}
+                </div>
+            </div>
+        </div>
+
+        <div class="attendance-actions">
+
+            <a href="{% url 'driver_attendance' %}"
+               class="attendance-btn check-in-btn">
+                <i class="fas fa-right-to-bracket"></i>
+                Check In
+            </a>
+
+            <a href="{% url 'driver_attendance' %}"
+               class="attendance-btn check-out-btn">
+                <i class="fas fa-right-from-bracket"></i>
+                Check Out
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================================
+         FLEET KM DAILY CHECK-IN / CHECK-OUT
+    ====================================================== -->
+    <section class="fleet-km-card">
+        <div class="fleet-km-head">
+            <div class="fleet-km-head-left">
+                <div class="fleet-km-icon"><i class="fas fa-gauge-high"></i></div>
+                <div>
+                    <h2 class="fleet-km-title">Fleet KM Tracking</h2>
+                    <div class="fleet-km-subtitle">Daily vehicle kilometer check-in and check-out</div>
+                </div>
+            </div>
+            <span class="fleet-km-required"><i class="fas fa-asterisk"></i> Daily Required</span>
+        </div>
+
+        <div class="fleet-km-body">
+            {% if not driver_fleet %}
+                <div class="fleet-km-no-vehicle">
+                    <i class="fas fa-truck"></i>
+                    <strong>No vehicle assigned</strong>
+                    <div>Please contact your supervisor to assign a fleet vehicle.</div>
+                </div>
+
+            {% elif not today_km_entry %}
+                <div class="fleet-km-alert">
+                    <i class="fas fa-triangle-exclamation"></i>
+                    <div><strong>KM Check-In Required.</strong> Record the vehicle's opening kilometer reading before starting today's work.</div>
+                </div>
+                <div class="fleet-km-grid">
+                    <div class="fleet-km-item"><div class="fleet-km-label">Vehicle Number</div><div class="fleet-km-value">{{ driver_fleet.vehicle_no|default:driver_fleet.vehicle_number|default:"-" }}</div></div>
+                    <div class="fleet-km-item"><div class="fleet-km-label">Vehicle Type</div><div class="fleet-km-value">{{ driver_fleet.vehicle_type|default:"-" }}</div></div>
+                    <div class="fleet-km-item"><div class="fleet-km-label">Today's Status</div><div class="fleet-km-value"><span class="fleet-km-status required">Check-In Required</span></div></div>
+                    <div class="fleet-km-item"><div class="fleet-km-label">Date</div><div class="fleet-km-value">{% now "d M Y" %}</div></div>
+                </div>
+                <div class="fleet-km-actions">
+                    <a href="{% url 'fleet_kilometer_entry' %}" class="fleet-km-btn fleet-km-checkin"><i class="fas fa-right-to-bracket"></i> KM CHECK-IN</a>
+                </div>
+
+            {% elif today_km_entry.status == "OPEN" %}
+                <div class="fleet-km-alert">
+                    <i class="fas fa-clock"></i>
+                    <div><strong>KM Check-Out Pending.</strong> Today's vehicle entry is open. Complete the closing kilometer reading before ending your duty.</div>
+                </div>
+                <div class="fleet-km-grid">
+                    <div class="fleet-km-item"><div class="fleet-km-label">Vehicle Number</div><div class="fleet-km-value">{{ driver_fleet.vehicle_no|default:driver_fleet.vehicle_number|default:"-" }}</div></div>
+                    <div class="fleet-km-item"><div class="fleet-km-label">Opening KM</div><div class="fleet-km-value">{{ today_km_entry.opening_km|default:"-" }} KM</div></div>
+                    <div class="fleet-km-item"><div class="fleet-km-label">Check-In Time</div><div class="fleet-km-value">{{ today_km_entry.check_in_time|date:"d M Y, h:i A"|default:"-" }}</div></div>
+                    <div class="fleet-km-item"><div class="fleet-km-label">Status</div><div class="fleet-km-value"><span class="fleet-km-status open">OPEN</span></div></div>
+                </div>
+                <div class="fleet-km-actions">
+                    <a href="{% url 'fleet_kilometer_entry' %}" class="fleet-km-btn fleet-km-checkout"><i class="fas fa-right-from-bracket"></i> KM CHECK-OUT</a>
+                </div>
+
+            {% else %}
+                <div class="fleet-km-grid">
+                    <div class="fleet-km-item"><div class="fleet-km-label">Vehicle Number</div><div class="fleet-km-value">{{ driver_fleet.vehicle_no|default:driver_fleet.vehicle_number|default:"-" }}</div></div>
+                    <div class="fleet-km-item"><div class="fleet-km-label">Opening KM</div><div class="fleet-km-value">{{ today_km_entry.opening_km|default:"-" }} KM</div></div>
+                    <div class="fleet-km-item"><div class="fleet-km-label">Closing KM</div><div class="fleet-km-value">{{ today_km_entry.closing_km|default:"-" }} KM</div></div>
+                    <div class="fleet-km-item"><div class="fleet-km-label">Total KM</div><div class="fleet-km-value">{{ today_km_entry.total_km|default:"0" }} KM</div></div>
+                </div>
+                <div class="fleet-km-actions">
+                    <div class="fleet-km-complete"><i class="fas fa-circle-check"></i> Today's KM Completed</div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- =====================================================
+         WORK OVERVIEW
+    ====================================================== -->
+    <div class="section-heading">
+        <div>
+            <h2>Work Overview</h2>
+            <p>Your current shipment and expense summary</p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="dashboard-stat">
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Today's Shipments</div>
+                    <div class="stat-value">
+                        {{ today_shipments|default:"0" }}
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+            </div>
+            <div class="stat-note">Shipments assigned today</div>
+        </div>
+
+        <div class="dashboard-stat">
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Pending POD</div>
+                    <div class="stat-value">
+                        {{ pending_pod|default:"0" }}
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-file-circle-exclamation"></i>
+                </div>
+            </div>
+            <div class="stat-note">Deliveries awaiting POD</div>
+        </div>
+
+        <div class="dashboard-stat">
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Pending Expense Claims</div>
+                    <div class="stat-value">
+                        ₹{{ pending_expenses|default:"0" }}
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+            </div>
+            <div class="stat-note">Claims awaiting processing</div>
+        </div>
+
+        <div class="dashboard-stat">
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Attendance Status</div>
+                    <div class="stat-value" style="font-size:18px;">
+                        {{ attendance_status|default:"Not Marked" }}
+                    </div>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+            </div>
+            <div class="stat-note">Current attendance status</div>
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         MAIN DASHBOARD AREA
+    ====================================================== -->
+    <div class="dashboard-main-grid">
+
+        <!-- LEFT: RECENT SHIPMENTS -->
+
+
+    </div>
+
+    <!-- =====================================================
+         EMPLOYEE INFORMATION
+    ====================================================== -->
+    <section class="dashboard-card" style="margin-top:15px;">
+
+        <div class="card-head">
+            <div>
+                <h2 class="card-head-title">Employee Information</h2>
+                <div class="card-head-subtitle">
+                    Your account and profile details
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="employee-info">
+
+                <div class="info-item">
+                    <div class="info-label">Employee Name</div>
+                    <div class="info-value">
+                        {{ user.get_full_name|default:user.username }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Username</div>
+                    <div class="info-value">
+                        {{ user.username }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Phone Number</div>
+                    <div class="info-value">
+                        {{ user.phone_number|default:"-" }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <div class="info-label">Account Status</div>
+                    <div class="info-value">
+                        <span class="mini-status">
+                            {{ user.user_status }}
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

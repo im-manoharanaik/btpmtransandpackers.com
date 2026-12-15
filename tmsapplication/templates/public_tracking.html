@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Shipment Tracking | {{ company.name|default:"Company Name" }}</title>
+
+    <!-- Public tracking page: standalone template, intentionally does not extend base.html. -->
+    <!-- POD links use shipment.pod_scan.url and configured Django media storage. -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        :root {
+            color-scheme: light;
+            --primary: #2457c5;
+            --primary-hover: #1947a8;
+            --ink: #172033;
+            --muted: #667085;
+            --border: #e4e7ec;
+            --surface: #ffffff;
+            --page: #f5f7fb;
+            --success-bg: #ecfdf3;
+            --success-text: #067647;
+            --warning-bg: #fffaeb;
+            --warning-text: #b54708;
+            --info-bg: #eff8ff;
+            --info-text: #175cd3;
+        }
+
+        * { box-sizing: border-box; }
+        html { min-height: 100%; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page);
+            color: var(--ink);
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        button, textarea { font: inherit; }
+        a { color: inherit; }
+        .page-shell { width: min(1120px, 100% - 32px); margin: 0 auto; padding: 28px 0 42px; }
+        .site-header {
+            display: flex; align-items: center; gap: 12px;
+            padding: 0 0 22px; margin-bottom: 24px; border-bottom: 1px solid var(--border);
+        }
+        .brand-mark {
+            display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px;
+            border-radius: 12px; background: var(--primary); color: #fff; font-size: 19px;
+        }
+        .brand-name { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: -.3px; }
+        .brand-caption { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+        .page-title { margin: 0 0 5px; font-size: clamp(25px, 3vw, 32px); line-height: 1.2; letter-spacing: -.7px; }
+        .page-subtitle { margin: 0; color: var(--muted); }
+        .search-panel, .shipment-card, .empty-state {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(16, 24, 40, .035);
+        }
+        .search-panel { padding: 22px; margin: 22px 0 26px; }
+        .field-label { display: block; margin-bottom: 8px; font-weight: 700; }
+        .tracking-input {
+            display: block; width: 100%; min-height: 88px; resize: vertical; padding: 13px 14px;
+            border: 1px solid #cfd4dc; border-radius: 9px; background: #fff; color: var(--ink);
+        }
+        .tracking-input:focus { outline: 3px solid rgba(36, 87, 197, .14); border-color: var(--primary); }
+        .field-help { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+        .button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            min-height: 41px; padding: 9px 15px; border: 1px solid var(--border);
+            border-radius: 9px; background: #fff; color: var(--ink); text-decoration: none;
+            font-weight: 650; cursor: pointer;
+        }
+        .button-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .button-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); color: #fff; }
+        .button-secondary:hover { background: #f8fafc; }
+        .results-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+        .results-heading h2 { margin: 0; font-size: 20px; }
+        .muted { color: var(--muted); font-size: 13px; }
+        .shipment-list { display: grid; gap: 14px; }
+        .shipment-head {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+            padding: 18px 20px;
+        }
+
+        /* Status-specific shipment header colors */
+        .shipment-head { background: #f8fafc; border-bottom: 1px solid var(--border); }
+        .shipment-card.status-delivered .shipment-head { background: #dcfce7; color: #166534; border-bottom-color: #86efac; }
+        .shipment-card.status-in-transit .shipment-head { background: #fef3c7; color: #92400e; border-bottom-color: #fcd34d; }
+        .shipment-card.status-out-for-delivery .shipment-head { background: #dbeafe; color: #1d4ed8; border-bottom-color: #93c5fd; }
+        .shipment-card.status-booked .shipment-head,
+        .shipment-card.status-pending .shipment-head { background: #f3f4f6; color: #374151; border-bottom-color: #d1d5db; }
+        .shipment-card.status-cancelled .shipment-head,
+        .shipment-card.status-canceled .shipment-head,
+        .shipment-card.status-failed .shipment-head { background: #fee2e2; color: #991b1b; border-bottom-color: #fca5a5; }
+        .shipment-card.status-picked-up .shipment-head,
+        .shipment-card.status-pickedup .shipment-head { background: #ede9fe; color: #5b21b6; border-bottom-color: #c4b5fd; }
+        .shipment-card.status-returned .shipment-head { background: #ffedd5; color: #9a3412; border-bottom-color: #fdba74; }
+        .shipment-head .consignment-number,
+        .shipment-head .shipment-meta,
+        .shipment-head .route { color: inherit; }
+        .shipment-head .shipment-meta { opacity: .9; }
+        .shipment-head .status-pill { background: rgba(255,255,255,.72); color: inherit; }
+
+        .shipment-card { overflow: hidden; }
+        .shipment-main { min-width: 200px; }
+        .consignment-number { margin: 0 0 7px; font-size: 19px; font-weight: 750; overflow-wrap: anywhere; }
+        .shipment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+        .status-pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 9px; background: #f2f4f7; color: #344054; font-weight: 700; }
+        .status-pill.status-delivered { background: var(--success-bg); color: var(--success-text); }
+        .status-pill.status-in-transit { background: var(--warning-bg); color: var(--warning-text); }
+        .status-pill.status-out-for-delivery { background: var(--info-bg); color: var(--info-text); }
+        .shipment-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .route { max-width: 340px; font-weight: 600; overflow-wrap: anywhere; }
+        .pod-link { color: var(--primary); }
+        .toggle-button { width: 41px; padding: 0; font-size: 17px; }
+        .shipment-body { padding: 0 20px 22px; border-top: 1px solid var(--border); }
+        .shipment-body[hidden] { display: none; }
+        .section-title { margin: 20px 0 11px; font-size: 15px; }
+        .overview-grid, .cargo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+        .info-tile, .cargo-tile { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 9px; }
+        .info-label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 12px; }
+        .info-value { display: block; font-weight: 650; overflow-wrap: anywhere; }
+        .detail-grid, .party-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 14px; }
+        .detail-panel, .party-panel { min-width: 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        .detail-panel h4, .party-panel h4 { margin: 0; padding: 12px 14px; background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 13px; }
+        .detail-table { width: 100%; border-collapse: collapse; }
+        .detail-table th, .detail-table td { padding: 9px 13px; text-align: left; vertical-align: top; border-bottom: 1px solid #eef0f3; overflow-wrap: anywhere; }
+        .detail-table tr:last-child th, .detail-table tr:last-child td { border-bottom: 0; }
+        .detail-table th { width: 42%; color: var(--muted); font-weight: 500; }
+        .detail-table td { font-weight: 550; }
+        .party-content { padding: 13px 14px; }
+        .party-content p { margin: 4px 0; overflow-wrap: anywhere; }
+        .remark { margin-top: 14px; padding: 12px 14px; border-radius: 9px; background: var(--warning-bg); color: #7a2e0e; overflow-wrap: anywhere; }
+        .empty-state { padding: 34px 18px; text-align: center; }
+        .empty-state h3 { margin: 0 0 6px; font-size: 18px; }
+        .empty-state p { margin: 0; color: var(--muted); }
+        .site-footer { padding-top: 22px; margin-top: 28px; border-top: 1px solid var(--border); color: var(--muted); text-align: center; font-size: 12px; }
+        /* Public tracking page motion */
+        @keyframes pageReveal {
+            from { opacity:  0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(16px) scale(.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes softPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(36, 87, 197, 0); }
+            50% { box-shadow: 0 0 0 4px rgba(36, 87, 197, .08); }
+        }
+        .site-header, main > section, .results-heading, .site-footer {
+            animation: pageReveal .55s ease both;
+        }
+        .search-panel { animation: pageReveal .65s .08s ease both; }
+        .shipment-card {
+            animation: cardReveal .5s ease both;
+            transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+        }
+        .shipment-card:nth-child(2) { animation-delay: .06s; }
+        .shipment-card:nth-child(3) { animation-delay: .12s; }
+        .shipment-card:nth-child(4) { animation-delay: .18s; }
+        .shipment-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(16, 24, 40, .09);
+            border-color: #cbd5e1;
+        }
+        .info-tile, .cargo-tile, .detail-panel, .party-panel {
+            transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+        }
+        .info-tile:hover, .cargo-tile:hover {
+            transform: translateY(-2px);
+            border-color: #b8c9ef;
+            box-shadow: 0 5px 14px rgba(36, 87, 197, .07);
+        }
+        .button { transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+        .button:active { transform: scale(.97); }
+        .button-primary:hover { box-shadow: 0 5px 14px rgba(36, 87, 197, .22); }
+        .tracking-input:focus { animation: softPulse 1.4s ease-in-out infinite; }
+        .shipment-body:not([hidden]) { animation: pageReveal .3s ease both; }
+        .status-pill { transition: filter .2s ease, transform .2s ease; }
+        .status-pill:hover { filter: saturate(1.15); transform: translateY(-1px); }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .overview-grid, .cargo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .detail-grid, .party-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 520px) {
+            .page-shell { width: calc(100% - 22px); padding-top: 18px; }
+            .search-panel { padding: 15px; }
+            .shipment-head { padding: 15px; }
+            .shipment-body { padding: 0 15px 16px; }
+            .shipment-controls { width: 100%; }
+            .route { width: 100%; max-width: none; }
+            .shipment-controls .button:not(.toggle-button) { flex: 1; }
+            .overview-grid, .cargo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        /* Premium public tracking experience */
+        :root { --primary:#1266e8; --primary-hover:#0754c7; --ink:#101c32; --muted:#68778d; --border:#e5ebf3; --page:#f3f6fb; }
+        body { background: radial-gradient(circle at 12% 0%, rgba(38,111,229,.09), transparent 28rem), linear-gradient(180deg,#f7f9fd 0%,#eef3fa 100%); }
+        .page-shell { width:min(1160px,100% - 44px); padding-top:30px; }
+        .site-header { border:0; margin-bottom:25px; padding:0 0 18px; }
+        .brand-mark { width:48px;height:48px;flex-basis:48px;border-radius:15px;background:linear-gradient(145deg,#1677f9,#123f9c);box-shadow:0 9px 22px rgba(18,102,232,.22); }
+        .brand-name { font-size:20px; letter-spacing:-.5px; }
+        .brand-caption { font-size:12px; letter-spacing:.2px; }
+        .tracking-hero { position:relative; isolation:isolate; display:flex;align-items:center;justify-content:space-between;gap:30px;min-height:245px;padding:34px 42px;margin:0 0 22px;overflow:hidden;border-radius:24px;background:linear-gradient(112deg,#0d1d3b 0%,#12366c 57%,#1266c8 100%);box-shadow:0 18px 42px rgba(14,42,85,.18);color:#fff; }
+        .tracking-hero:before { content:"";position:absolute;z-index:-1;width:420px;height:420px;right:10%;top:-260px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 35px rgba(255,255,255,.025),0 0 0 75px rgba(255,255,255,.025); }
+        .hero-copy { position:relative;z-index:2;max-width:670px; }
+        .hero-eyebrow { display:inline-flex;align-items:center;gap:8px;margin-bottom:13px;color:#a9d2ff;font-size:10px;font-weight:800;letter-spacing:1.7px; }
+        .page-title { margin:0 0 12px;color:#fff;font-size:clamp(32px,4vw,47px);line-height:1.08;letter-spacing:-1.8px;font-weight:800; }
+        .page-title span { color:#83c4ff; }
+        .page-subtitle { max-width:580px;color:rgba(255,255,255,.78);font-size:15px; }
+        .hero-points { display:flex;flex-wrap:wrap;gap:18px;margin-top:23px;color:#e2efff;font-size:11px;font-weight:600; }
+        .hero-points span { display:inline-flex;align-items:center;gap:7px; }
+        .hero-points i { color:#81c5ff; }
+        .hero-visual { position:relative;flex:0 0 230px;height:180px;display:grid;place-items:center; }
+        .hero-orbit { position:absolute;border:1px solid rgba(179,220,255,.23);border-radius:50%; }
+        .orbit-one { width:175px;height:175px; } .orbit-two { width:125px;height:125px;border-style:dashed;animation:orbitSpin 24s linear infinite; }
+        .hero-truck { z-index:2;display:grid;place-items:center;width:82px;height:82px;border:1px solid rgba(255,255,255,.25);border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.23),rgba(255,255,255,.08));box-shadow:0 15px 35px rgba(0,0,0,.18);font-size:34px;color:#fff;transform:rotate(-5deg); }
+        .hero-route-line { position:absolute;width:190px;height:1px;background:linear-gradient(90deg,transparent,#7ecaff,transparent);transform:rotate(-28deg); }
+        .hero-route-dot { position:absolute;z-index:3;width:9px;height:9px;border:2px solid #d6efff;border-radius:50%;background:#43a7ff;box-shadow:0 0 0 5px rgba(67,167,255,.15); }
+        .dot-a { left:20px;bottom:34px; } .dot-b { right:17px;top:32px; }
+        @keyframes orbitSpin { to { transform:rotate(360deg); } }
+        .search-panel { position:relative;padding:24px 26px;margin:0 0 28px;border:1px solid rgba(215,225,239,.95);border-radius:18px;box-shadow:0 12px 32px rgba(28,53,91,.07); }
+        .field-label { font-size:14px;color:#1a2b46; }
+        .tracking-input { min-height:76px;border:1px solid #d7e0ec;border-radius:12px;padding:15px 16px;font-size:14px;transition:border-color .2s,box-shadow .2s; }
+        .tracking-input:focus { outline:0;border-color:#4a91f4;box-shadow:0 0 0 4px rgba(30,111,232,.11);animation:none; }
+        .button { min-height:43px;border-radius:10px;padding:10px 17px; }
+        .button-primary { background:linear-gradient(135deg,#1877f2,#1056c5);box-shadow:0 7px 16px rgba(18,102,232,.2); }
+        .results-heading { margin:8px 2px 15px; }
+        .results-heading h2 { font-size:21px;letter-spacing:-.4px; }
+        .shipment-list { gap:17px; }
+        .shipment-card { border:1px solid #e1e8f2;border-radius:17px;box-shadow:0 5px 18px rgba(24,48,83,.045); }
+        .shipment-head { padding:20px 22px; }
+        .shipment-card.status-delivered .shipment-head { background:linear-gradient(105deg,#e8f9ef,#f3fcf6); }
+        .shipment-card.status-in-transit .shipment-head { background:linear-gradient(105deg,#fff6df,#fffbf0); }
+        .shipment-card.status-out-for-delivery .shipment-head { background:linear-gradient(105deg,#eaf3ff,#f5f9ff); }
+        .consignment-number { font-size:20px;letter-spacing:-.35px; }
+        .shipment-meta { gap:10px;font-size:12px; }
+        .status-pill { padding:5px 11px;font-size:11px;letter-spacing:.1px; }
+        .route { font-size:13px; }
+        .shipment-body { padding:2px 22px 24px; }
+        .section-title { margin:23px 0 12px;font-size:14px;font-weight:800;letter-spacing:.1px; }
+        .info-tile,.cargo-tile { padding:14px;border-color:#e6ebf2;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfcfe); }
+        .info-label { font-size:11px;font-weight:600;letter-spacing:.15px; }
+        .info-value { font-size:13px;color:#172944; }
+        .detail-panel,.party-panel { border-color:#e4eaf2;border-radius:13px; }
+        .detail-panel h4,.party-panel h4 { padding:13px 15px;background:#f6f8fc;color:#203653;font-size:12px;font-weight:800;letter-spacing:.35px;text-transform:uppercase; }
+        .detail-table th,.detail-table td { padding:11px 14px;font-size:12px; }
+        .party-content { padding:15px;line-height:1.65; }
+        .remark { border:1px solid #f6d98d;border-radius:11px; }
+        .empty-state { padding:48px 20px;border-radius:18px;box-shadow:0 12px 32px rgba(28,53,91,.06); }
+        .empty-state:before { content:"\f002";display:grid;place-items:center;width:54px;height:54px;margin:0 auto 14px;border-radius:17px;background:#edf4ff;color:#2368ce;font-family:"Font Awesome 6 Free";font-weight:900;font-size:20px; }
+        .site-footer { margin-top:36px;padding-top:22px;font-size:11px; }
+        @media (max-width:760px) { .tracking-hero { min-height:0;padding:29px 27px; } .hero-visual { flex-basis:155px;transform:scale(.8);margin-right:-15px; } .hero-points { gap:11px; } }
+        @media (max-width:560px) { .page-shell { width:calc(100% - 22px);padding-top:17px; } .site-header { margin-bottom:17px; } .tracking-hero { padding:25px 21px;border-radius:19px; } .hero-visual { display:none; } .page-title { font-size:34px; } .page-subtitle { font-size:13px; } .hero-points { display:grid;gap:8px;margin-top:17px; } .search-panel { padding:18px;margin-bottom:22px;border-radius:15px; } .shipment-head { padding:16px; } .shipment-body { padding:0 15px 17px; } .shipment-controls { gap:7px; } .shipment-controls .button { font-size:11px;padding:8px 10px; } .consignment-number { font-size:17px; } }
+        @media (prefers-reduced-motion: reduce) { .orbit-two { animation:none; } }
+    </style>
+</head>
+<body>
+<div class="page-shell">
+    <header class="site-header">
+        <div class="brand-mark" aria-hidden="true"><i class="fa-solid fa-truck-fast"></i></div>
+        <div>
+            <p class="brand-name">{{ company.name|default:"Company Name" }}</p>
+            <p class="brand-caption">Shipment tracking portal</p>
+        </div>
+    </header>
+
+    <main>
+        <section class="tracking-hero" aria-labelledby="page-title">
+            <div class="hero-copy">
+                <span class="hero-eyebrow"><i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> LIVE SHIPMENT VISIBILITY</span>
+                <h1 class="page-title" id="page-title">Your shipment.<br><span>Every mile, in view.</span></h1>
+                <p class="page-subtitle">Track your consignment in real time and stay informed from booking to delivery.</p>
+                <div class="hero-points"><span><i class="fa-solid fa-shield-halved"></i> Secure tracking</span><span><i class="fa-solid fa-truck-fast"></i> Status updates</span><span><i class="fa-regular fa-calendar-check"></i> Delivery confirmation</span></div>
+            </div>
+            <div class="hero-visual" aria-hidden="true"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-truck"><i class="fa-solid fa-truck-fast"></i></div><span class="hero-route-dot dot-a"></span><span class="hero-route-dot dot-b"></span><span class="hero-route-line"></span></div>
+        </section>
+
+        <section class="search-panel" aria-label="Track a shipment">
+            <form method="get" action="{% url 'public_tracking_status' %}" id="trackingForm">
+                <label class="field-label" for="consignments">Consignment number(s)</label>
+                <textarea class="tracking-input" name="consignments" id="consignments"
+                    placeholder="Example: 20260003001&#10;You can enter multiple numbers separated by commas or spaces."
+                    aria-describedby="field-help">{{ search_value|default:"" }}</textarea>
+                <div class="field-help" id="field-help">
+                    <span>Multiple consignment numbers are supported.</span>
+                    <span><strong id="consignment-count">0</strong> entered</span>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="button button-primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Track shipment</button>
+                    <button type="button" class="button button-secondary" id="clearBtn">Clear</button>
+                </div>
+            </form>
+        </section>
+
+        {% if search_value %}
+            <div class="results-heading">
+                <div>
+                    <h2>Tracking results</h2>
+                    <div class="muted">{{ shipments|length }} shipment(s) found</div>
+                </div>
+                {% if shipments %}
+                    <button type="button" class="button button-secondary" id="expandAllBtn" aria-expanded="false">Show all details</button>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <section class="shipment-list" aria-label="Shipment tracking results">
+            {% for shipment in shipments %}
+                <article class="shipment-card status-{{ shipment.status|default:'booked'|slugify }}">
+                    <header class="shipment-head">
+                        <div class="shipment-main">
+                            <h2 class="consignment-number">{{ shipment.consignment_no }}</h2>
+                            <div class="shipment-meta">
+                                <span class="status-pill status-{{ shipment.status|default:'booked'|slugify }}">{{ shipment.status|default:"Booked" }}</span>
+                                <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> Booked: {{ shipment.date|date:"d M Y"|default:"-" }}</span>
+                                {% if shipment.status|lower == "delivered" and shipment.delivery_date %}
+                                    <span><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Delivered: {{ shipment.delivery_date|date:"d M Y" }}</span>
+                                {% endif %}
+                            
+                            </div>
+                        </div>
+                        <div class="shipment-controls">
+                            <div class="route">{{ shipment.origin|default:"-" }} &rarr; {{ shipment.destination|default:"-" }}</div>
+                            {% if shipment.pod_scan %}
+                                <a class="button button-secondary pod-link"
+                                   href="{{ shipment.pod_scan.url }}"
+                                   target="_blank" rel="noopener noreferrer"
+                                   aria-label="View proof of delivery for {{ shipment.consignment_no }}">
+                                    <i class="fa-regular fa-file-pdf" aria-hidden="true"></i> View POD
+                                </a>
+                            {% else %}
+                                <span class="button button-secondary" aria-label="Proof of delivery not uploaded">
+                                    <i class="fa-regular fa-file-lines" aria-hidden="true"></i> POD not uploaded
+                                </span>
+                            {% endif %}
+                            <button type="button" class="button button-secondary toggle-button" data-toggle-details
+                                    aria-expanded="false" aria-label="Show shipment details">+</button>
+                        </div>
+                    </header>
+
+                    <div class="shipment-body" hidden>
+                        {% if shipment.status or shipment.remark %}
+                            <h3 class="section-title">Current status</h3>
+                            <div class="info-tile">
+                                <span class="info-label">Shipment status</span>
+                                <span class="info-value">{{ shipment.status|default:"Booked" }}</span>
+                            </div>
+                            {% if shipment.remark %}
+                                <div class="remark"><strong>Remark:</strong> {{ shipment.remark }}</div>
+                            {% endif %}
+                        {% endif %}
+
+                        <h3 class="section-title">Shipment overview</h3>
+                        <div class="overview-grid">
+                            <div class="info-tile"><span class="info-label">Booking date</span><span class="info-value">{{ shipment.date|date:"d M Y"|default:"-" }}</span></div>
+                            <div class="info-tile"><span class="info-label">Delivery date</span><span class="info-value">{% if shipment.status|lower == "delivered" and shipment.delivery_date %}{{ shipment.delivery_date|date:"d M Y" }}{% endif %}</span></div>
+                            <div class="info-tile"><span class="info-label">Vehicle number</span><span class="info-value">{{ shipment.vehicle_no|default:"Not assigned" }}</span></div>
+                            <div class="info-tile"><span class="info-label">Charged weight</span><span class="info-value">{{ shipment.charged_weight|default:"-" }} KG</span></div>
+                            <div class="info-tile"><span class="info-label">Declared value</span><span class="info-value">{% if shipment.value %}₹{{ shipment.value|floatformat:2 }}{% else %}-{% endif %}</span></div>
+                        </div>
+
+                        <div class="detail-grid">
+                            <section class="detail-panel">
+                                <h4>Shipment details</h4>
+                                <table class="detail-table"><tbody>
+                                    <tr><th>Shipment type</th><td>{{ shipment.shipment_type|default:"-" }}</td></tr>
+                                    <tr><th>Payment mode</th><td>{{ shipment.payment_mode|default:"-" }}</td></tr>
+                                    <tr><th>Invoice number</th><td>{{ shipment.invoice_ref_number|default:"-" }}</td></tr>
+                                    <tr><th>E-way bill</th><td>{{ shipment.ewaybill_number|default:"-" }}</td></tr>
+                                    <tr><th>SO number</th><td>{{ shipment.so_number|default:"-" }}</td></tr>
+                                    <tr><th>RO number</th><td>{{ shipment.ro_number|default:"-" }}</td></tr>
+                                </tbody></table>
+                            </section>
+                            <section class="detail-panel">
+                                <h4>Route information</h4>
+                                <table class="detail-table"><tbody>
+                                    <tr><th>Origin</th><td>{{ shipment.origin|default:"-" }}</td></tr>
+                                    <tr><th>Destination</th><td>{{ shipment.destination|default:"-" }}</td></tr>
+                                    <tr><th>Origin PIN</th><td>{{ shipment.origin_pin|default:"-" }}</td></tr>
+                                    <tr><th>Destination PIN</th><td>{{ shipment.destination_pin|default:"-" }}</td></tr>
+                                    <tr><th>Booking date</th><td>{{ shipment.date|date:"d M Y"|default:"-" }}</td></tr>
+                                    <tr><th>Driver details</th><td>{{ shipment.driver_details|default:"-" }}</td></tr>
+                                    <tr><th>Delivery date</th><td>{% if shipment.status|lower == "delivered" and shipment.delivery_date %}{{ shipment.delivery_date|date:"d M Y" }}{% endif %}</td></tr>
+                                </tbody></table>
+                            </section>
+                        </div>
+
+                        <h3 class="section-title">Consignor and consignee</h3>
+                        <div class="party-grid">
+                            <section class="party-panel">
+                                <h4>Consignor</h4>
+                                <div class="party-content">
+                                    <p><strong>{{ shipment.consignor_name|default:"-" }}</strong></p>
+                                    <p>{{ shipment.consignor_address|default:"-" }}</p>
+                                    <p>Contact: {{ shipment.consignor_contact|default:"-" }}</p>
+                                    <p>GST: {{ shipment.consignor_gst|default:"-" }}</p>
+                                </div>
+                            </section>
+                            <section class="party-panel">
+                                <h4>Consignee</h4>
+                                <div class="party-content">
+                                    <p><strong>{{ shipment.consignee_name|default:"-" }}</strong></p>
+                                    <p>{{ shipment.consignee_address|default:"-" }}</p>
+                                    <p>Contact: {{ shipment.consignee_contact|default:"-" }}</p>
+                                    <p>GST: {{ shipment.consignee_gst|default:"-" }}</p>
+                                </div>
+                            </section>
+                        </div>
+
+                        <h3 class="section-title">Cargo summary</h3>
+                        <div class="cargo-grid">
+                            <div class="cargo-tile"><span class="info-label">Articles / boxes</span><span class="info-value">{{ shipment.no_article|default:"-" }}</span></div>
+                            <div class="cargo-tile"><span class="info-label">Actual weight</span><span class="info-value">{{ shipment.actual_weight|default:"-" }} KG</span></div>
+                            <div class="cargo-tile"><span class="info-label">Charged weight</span><span class="info-value">{{ shipment.charged_weight|default:"-" }} KG</span></div>
+                            <div class="cargo-tile"><span class="info-label">Volume</span><span class="info-value">{{ shipment.total_dfc|default:"0" }}</span></div>
+                        </div>
+                    </div>
+                </article>
+            {% empty %}
+                {% if search_value %}
+                    <div class="empty-state">
+                        <h3>No shipments found</h3>
+                        <p>Please verify the consignment number(s) and try again.</p>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        &copy; {% now "Y" %} {{ company.name|default:"Company Name" }}. All rights reserved.
+    </footer>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("trackingForm");
+    const input = document.getElementById("consignments");
+    const count = document.getElementById("consignment-count");
+    const clearButton = document.getElementById("clearBtn");
+    const expandButton = document.getElementById("expandAllBtn");
+    const cards = Array.from(document.querySelectorAll(".shipment-card"));
+
+    function updateCount() {
+        const value = input.value.trim();
+        count.textContent = value ? value.split(/[\s,;]+/).filter(Boolean).length : 0;
+    }
+
+    function setExpanded(card, expanded) {
+        const body = card.querySelector(".shipment-body");
+        const button = card.querySelector("[data-toggle-details]");
+        if (!body || !button) return;
+        body.hidden = !expanded;
+        button.setAttribute("aria-expanded", String(expanded));
+        button.textContent = expanded ? "−" : "+";
+        button.setAttribute("aria-label", (expanded ? "Hide" : "Show") + " details for " +
+            (card.querySelector(".consignment-number")?.textContent.trim() || "shipment"));
+    }
+
+    function updateExpandButton() {
+        if (!expandButton) return;
+        const allExpanded = cards.length > 0 && cards.every(card => {
+            const body = card.querySelector(".shipment-body");
+            return body && !body.hidden;
+        });
+        expandButton.textContent = allExpanded ? "Hide all details" : "Show all details";
+        expandButton.setAttribute("aria-expanded", String(allExpanded));
+    }
+
+    input.addEventListener("input", updateCount);
+    updateCount();
+
+    clearButton.addEventListener("click", function () {
+        input.value = "";
+        updateCount();
+        input.focus();
+    });
+
+    form.addEventListener("submit", function (event) {
+        const value = input.value.trim();
+        if (!value) {
+            event.preventDefault();
+            input.focus();
+            return;
+        }
+        input.value = value.split(/[\s,;]+/).filter(Boolean).join(",");
+    });
+
+    cards.forEach(card => {
+        const button = card.querySelector("[data-toggle-details]");
+        if (button) button.addEventListener("click", function () {
+            const body = card.querySelector(".shipment-body");
+            setExpanded(card, Boolean(body && body.hidden));
+            updateExpandButton();
+        });
+    });
+
+    if (expandButton) {
+        expandButton.addEventListener("click", function () {
+            const allExpanded = cards.length > 0 && cards.every(card => {
+                const body = card.querySelector(".shipment-body");
+                return body && !body.hidden;
+            });
+            cards.forEach(card => setExpanded(card, !allExpanded));
+            updateExpandButton();
+        });
+    }
+});
+</script>
+</body>
+</html>

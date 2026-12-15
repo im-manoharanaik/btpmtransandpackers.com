@@ -1,0 +1,1272 @@
+{% extends "driverbase.html" %}
+
+{% load static %}
+
+{% block page_title %}
+    Expense Claims
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+
+    /* =========================================================
+       EXPENSE PAGE
+    ========================================================= */
+
+    .expense-page {
+        width: 100%;
+    }
+
+
+    /* =========================================================
+       EXPENSE HEADER
+    ========================================================= */
+
+    .expense-header {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 22px 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        gap: 25px;
+        flex-wrap: wrap;
+
+        margin-bottom: 25px;
+    }
+
+
+    .expense-header-left {
+        flex: 1;
+        min-width: 220px;
+    }
+
+
+    .expense-title {
+        margin: 0;
+
+        color: #1f2937;
+
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+
+    .expense-title i {
+        color: #1ABCFE;
+        margin-right: 8px;
+    }
+
+
+    .expense-description {
+        margin: 7px 0 0;
+
+        color: #6b7280;
+
+        font-size: 14px;
+    }
+
+
+    /* =========================================================
+       ADD EXPENSE BUTTON
+    ========================================================= */
+
+    .add-expense-btn {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        margin-top: 14px;
+
+        padding: 9px 16px;
+
+        background: #1ABCFE;
+
+        color: #ffffff;
+
+        border-radius: 7px;
+
+        text-decoration: none;
+
+        font-size: 14px;
+
+        font-weight: 600;
+
+        transition: .2s;
+    }
+
+
+    .add-expense-btn:hover {
+
+        background: #0ea5e9;
+
+        color: #ffffff;
+
+        transform: translateY(-1px);
+    }
+
+
+    /* =========================================================
+       SUMMARY
+    ========================================================= */
+
+    .expense-summary {
+
+        display: flex;
+
+        align-items: stretch;
+
+        justify-content: flex-end;
+
+        gap: 10px;
+
+        flex-wrap: wrap;
+    }
+
+
+    .summary-card {
+
+        min-width: 125px;
+
+        padding: 12px 15px;
+
+        border-radius: 9px;
+
+        border: 1px solid;
+
+    }
+
+
+    .summary-label {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 6px;
+
+        margin-bottom: 5px;
+
+        font-size: 12px;
+
+        font-weight: 600;
+    }
+
+
+    .summary-value {
+
+        font-size: 18px;
+
+        font-weight: 700;
+    }
+
+
+    /* TOTAL */
+
+    .summary-total {
+
+        background: #f8fafc;
+
+        border-color: #e5e7eb;
+    }
+
+
+    .summary-total .summary-label {
+
+        color: #6b7280;
+    }
+
+
+    .summary-total .summary-label i {
+
+        color: #2563eb;
+    }
+
+
+    .summary-total .summary-value {
+
+        color: #111827;
+    }
+
+
+    /* PENDING */
+
+    .summary-pending {
+
+        background: #fffbeb;
+
+        border-color: #fde68a;
+    }
+
+
+    .summary-pending .summary-label,
+
+    .summary-pending .summary-value {
+
+        color: #92400e;
+    }
+
+
+    /* APPROVED */
+
+    .summary-approved {
+
+        background: #f0fdf4;
+
+        border-color: #bbf7d0;
+    }
+
+
+    .summary-approved .summary-label,
+
+    .summary-approved .summary-value {
+
+        color: #166534;
+    }
+
+
+    /* REJECTED */
+
+    .summary-rejected {
+
+        background: #fef2f2;
+
+        border-color: #fecaca;
+    }
+
+
+    .summary-rejected .summary-label,
+
+    .summary-rejected .summary-value {
+
+        color: #991b1b;
+    }
+
+
+    /* =========================================================
+       MESSAGE
+    ========================================================= */
+
+    .expense-message {
+
+        padding: 12px 16px;
+
+        margin-bottom: 20px;
+
+        border-radius: 8px;
+
+        font-size: 14px;
+    }
+
+
+    .expense-message.success {
+
+        background: #f0fdf4;
+
+        color: #166534;
+
+        border: 1px solid #bbf7d0;
+    }
+
+
+    .expense-message.error {
+
+        background: #fef2f2;
+
+        color: #991b1b;
+
+        border: 1px solid #fecaca;
+    }
+
+
+    /* =========================================================
+       TABLE CARD
+    ========================================================= */
+
+    .expense-table-card {
+
+        background: #ffffff;
+
+        border-radius: 12px;
+
+        padding: 20px;
+
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+
+        overflow-x: auto;
+    }
+
+
+    .expense-table-title {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        margin-bottom: 18px;
+
+        gap: 10px;
+    }
+
+
+    .expense-table-title h3 {
+
+        margin: 0;
+
+        color: #1f2937;
+
+        font-size: 18px;
+    }
+
+
+    .expense-table-title span {
+
+        color: #6b7280;
+
+        font-size: 13px;
+    }
+
+
+    /* =========================================================
+       TABLE
+    ========================================================= */
+
+    .expense-table {
+
+        width: 100%;
+
+        border-collapse: collapse;
+
+        min-width: 950px;
+    }
+
+
+    .expense-table thead th {
+
+        background: #f8fafc;
+
+        color: #4b5563;
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+        text-align: left;
+
+        padding: 13px 12px;
+
+        border-bottom: 1px solid #e5e7eb;
+
+        white-space: nowrap;
+    }
+
+
+    .expense-table tbody td {
+
+        padding: 14px 12px;
+
+        border-bottom: 1px solid #f1f5f9;
+
+        color: #374151;
+
+        font-size: 13px;
+
+        vertical-align: middle;
+    }
+
+
+    .expense-table tbody tr:hover {
+
+        background: #f8fafc;
+    }
+
+
+    /* =========================================================
+       EXPENSE ID
+    ========================================================= */
+
+    .expense-id {
+
+        color: #2563eb;
+
+        font-size: 13px;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+    }
+
+
+    /* =========================================================
+       EXPENSE TYPE
+    ========================================================= */
+
+    .expense-type {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        font-weight: 600;
+
+        color: #374151;
+
+        white-space: nowrap;
+    }
+
+
+    .expense-type i {
+
+        color: #1ABCFE;
+
+        width: 18px;
+
+        text-align: center;
+    }
+
+
+    /* =========================================================
+       SHIPMENT
+    ========================================================= */
+
+    .shipment-number {
+
+        display: inline-block;
+
+        padding: 5px 8px;
+
+        background: #eff6ff;
+
+        color: #2563eb;
+
+        border-radius: 5px;
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+        white-space: nowrap;
+    }
+
+
+    .no-shipment {
+
+        color: #9ca3af;
+
+        font-size: 12px;
+    }
+
+
+    /* =========================================================
+       AMOUNT
+    ========================================================= */
+
+    .amount {
+
+        color: #111827;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+    }
+
+
+    /* =========================================================
+       STATUS
+    ========================================================= */
+
+    .status {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 5px;
+
+        padding: 5px 9px;
+
+        border-radius: 20px;
+
+        font-size: 11px;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+    }
+
+
+    .status-pending {
+
+        background: #fffbeb;
+
+        color: #92400e;
+    }
+
+
+    .status-approved {
+
+        background: #f0fdf4;
+
+        color: #166534;
+    }
+
+
+    .status-rejected {
+
+        background: #fef2f2;
+
+        color: #991b1b;
+    }
+
+
+    /* =========================================================
+       BILL
+    ========================================================= */
+
+    .bill-link {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 6px;
+
+        color: #2563eb;
+
+        text-decoration: none;
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+        white-space: nowrap;
+    }
+
+
+    .bill-link:hover {
+
+        text-decoration: underline;
+    }
+
+
+    /* =========================================================
+       EMPTY STATE
+    ========================================================= */
+
+    .empty-expenses {
+
+        text-align: center;
+
+        padding: 50px 20px;
+
+        color: #6b7280;
+    }
+
+
+    .empty-expenses i {
+
+        font-size: 40px;
+
+        color: #cbd5e1;
+
+        margin-bottom: 15px;
+    }
+
+
+    .empty-expenses h3 {
+
+        margin: 0 0 6px;
+
+        color: #374151;
+    }
+
+
+    .empty-expenses p {
+
+        margin: 0;
+
+        font-size: 14px;
+    }
+
+
+    /* =========================================================
+       MOBILE
+    ========================================================= */
+
+    @media(max-width: 900px) {
+
+        .expense-header {
+
+            align-items: flex-start;
+
+        }
+
+
+        .expense-summary {
+
+            width: 100%;
+
+            justify-content: flex-start;
+        }
+
+    }
+
+
+    @media(max-width: 600px) {
+
+        .expense-header {
+
+            padding: 18px;
+
+        }
+
+
+        .expense-title {
+
+            font-size: 21px;
+
+        }
+
+
+        .summary-card {
+
+            flex: 1;
+
+            min-width: 110px;
+
+        }
+
+
+        .expense-table-card {
+
+            padding: 12px;
+
+        }
+
+    }
+
+</style>
+
+
+<!-- ========================================================= -->
+<!-- EXPENSE PAGE -->
+<!-- ========================================================= -->
+
+<div class="expense-page">
+
+
+    <!-- ===================================================== -->
+    <!-- MESSAGES -->
+    <!-- ===================================================== -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="
+                expense-message
+                {% if message.tags == 'success' %}
+                    success
+                {% else %}
+                    error
+                {% endif %}
+            ">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+
+    <!-- ===================================================== -->
+    <!-- EXPENSE HEADER -->
+    <!-- ===================================================== -->
+
+    <div class="expense-header">
+
+
+        <!-- ================================================= -->
+        <!-- LEFT SIDE -->
+        <!-- ================================================= -->
+
+        <div class="expense-header-left">
+
+
+            <h2 class="expense-title">
+
+                <i class="fas fa-money-bill-wave"></i>
+
+                Expense Claims
+
+            </h2>
+
+
+            <p class="expense-description">
+
+                View and manage your submitted expense claims
+
+            </p>
+
+
+            <!-- ADD EXPENSE -->
+
+            <a
+                href="{% url 'driver_expense_create' %}"
+                class="add-expense-btn"
+            >
+
+                <i class="fas fa-plus"></i>
+
+                Add Expense
+
+            </a>
+
+
+        </div>
+
+
+
+        <!-- ================================================= -->
+        <!-- RIGHT SIDE : SUMMARY -->
+        <!-- ================================================= -->
+
+        <div class="expense-summary">
+
+
+            <!-- ============================================= -->
+            <!-- TOTAL -->
+            <!-- ============================================= -->
+
+            <div class="summary-card summary-total">
+
+                <div class="summary-label">
+
+                    <i class="fas fa-file-invoice-dollar"></i>
+
+                    Total
+
+                </div>
+
+
+                <div class="summary-value">
+
+                    ₹{{ total_claimed|default:"0" }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ============================================= -->
+            <!-- PENDING -->
+            <!-- ============================================= -->
+
+            <div class="summary-card summary-pending">
+
+                <div class="summary-label">
+
+                    <i class="fas fa-clock"></i>
+
+                    Pending
+
+                </div>
+
+
+                <div class="summary-value">
+
+                    ₹{{ pending_amount|default:"0" }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ============================================= -->
+            <!-- APPROVED -->
+            <!-- ============================================= -->
+
+            <div class="summary-card summary-approved">
+
+                <div class="summary-label">
+
+                    <i class="fas fa-circle-check"></i>
+
+                    Approved
+
+                </div>
+
+
+                <div class="summary-value">
+
+                    ₹{{ approved_amount|default:"0" }}
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ============================================= -->
+            <!-- REJECTED -->
+            <!-- ============================================= -->
+
+            <div class="summary-card summary-rejected">
+
+                <div class="summary-label">
+
+                    <i class="fas fa-circle-xmark"></i>
+
+                    Rejected
+
+                </div>
+
+
+                <div class="summary-value">
+
+                    ₹{{ rejected_amount|default:"0" }}
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ===================================================== -->
+    <!-- EXPENSE TABLE -->
+    <!-- ===================================================== -->
+
+    <div class="expense-table-card">
+
+
+        <!-- TABLE HEADER -->
+
+        <div class="expense-table-title">
+
+            <h3>
+
+                <i class="fas fa-list"></i>
+
+                Recent Expense Claims
+
+            </h3>
+
+
+            <span>
+
+                Showing latest 10 claims
+
+            </span>
+
+        </div>
+
+
+
+        <!-- ================================================= -->
+        <!-- TABLE -->
+        <!-- ================================================= -->
+
+        {% if expenses %}
+
+        <table class="expense-table">
+
+
+            <!-- ================================================= -->
+            <!-- TABLE HEAD -->
+            <!-- ================================================= -->
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Expense ID
+                    </th>
+
+                    <th>
+                        Date
+                    </th>
+
+                    <th>
+                        Expense Type
+                    </th>
+
+                    <th>
+                        Shipment
+                    </th>
+
+                    <th>
+                        Amount
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Bill
+                    </th>
+
+                    <th>
+                        Remarks
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+
+            <!-- ================================================= -->
+            <!-- TABLE BODY -->
+            <!-- ================================================= -->
+
+            <tbody>
+
+
+                {% for expense in expenses|slice:":10" %}
+
+                <tr>
+
+
+                    <!-- ========================================= -->
+                    <!-- EXPENSE ID -->
+                    <!-- ========================================= -->
+
+                    <td>
+
+                        <span class="expense-id">
+
+                            {{ expense.expense_id }}
+
+                        </span>
+
+                    </td>
+
+
+
+                    <!-- ========================================= -->
+                    <!-- DATE -->
+                    <!-- ========================================= -->
+
+                    <td>
+
+                        <strong>
+
+                            {{ expense.expense_date|date:"d-m-Y" }}
+
+                        </strong>
+
+                    </td>
+
+
+
+                    <!-- ========================================= -->
+                    <!-- EXPENSE TYPE -->
+                    <!-- ========================================= -->
+
+                    <td>
+
+                        <span class="expense-type">
+
+
+                            {% if expense.expense_type == "Diesel" %}
+
+                                <i class="fas fa-gas-pump"></i>
+
+
+                            {% elif expense.expense_type == "Toll" %}
+
+                                <i class="fas fa-road"></i>
+
+
+                            {% elif expense.expense_type == "Food" %}
+
+                                <i class="fas fa-utensils"></i>
+
+
+                            {% elif expense.expense_type == "Parking" %}
+
+                                <i class="fas fa-square-parking"></i>
+
+
+                            {% elif expense.expense_type == "Repair" %}
+
+                                <i class="fas fa-screwdriver-wrench"></i>
+
+
+                            {% elif expense.expense_type == "Loading" %}
+
+                                <i class="fas fa-box"></i>
+
+
+                            {% elif expense.expense_type == "Unloading" %}
+
+                                <i class="fas fa-box-open"></i>
+
+
+                            {% else %}
+
+                                <i class="fas fa-receipt"></i>
+
+                            {% endif %}
+
+
+                            {{ expense.expense_type }}
+
+
+                        </span>
+
+                    </td>
+
+
+
+                    <!-- ========================================= -->
+                    <!-- SHIPMENT -->
+                    <!-- ========================================= -->
+
+                    <td>
+
+                        {% if expense.shipment %}
+
+                            <span class="shipment-number">
+
+                                {{ expense.shipment.consignment_no }}
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="no-shipment">
+
+                                Not Linked
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+
+                    <!-- ========================================= -->
+                    <!-- AMOUNT -->
+                    <!-- ========================================= -->
+
+                    <td>
+
+                        <span class="amount">
+
+                            ₹{{ expense.amount }}
+
+                        </span>
+
+                    </td>
+
+
+
+                    <!-- ========================================= -->
+                    <!-- STATUS -->
+                    <!-- ========================================= -->
+
+                    <td>
+
+
+                        {% if expense.status == "Pending" %}
+
+                            <span class="status status-pending">
+
+                                <i class="fas fa-clock"></i>
+
+                                Pending
+
+                            </span>
+
+
+                        {% elif expense.status == "Approved" %}
+
+                            <span class="status status-approved">
+
+                                <i class="fas fa-circle-check"></i>
+
+                                Approved
+
+                            </span>
+
+
+                        {% elif expense.status == "Rejected" %}
+
+                            <span class="status status-rejected">
+
+                                <i class="fas fa-circle-xmark"></i>
+
+                                Rejected
+
+                            </span>
+
+
+                        {% elif expense.status == "Paid" %}
+
+                            <span class="status status-approved">
+
+                                <i class="fas fa-money-bill-wave"></i>
+
+                                Paid
+
+                            </span>
+
+
+                        {% else %}
+
+                            <span class="status status-pending">
+
+                                {{ expense.status }}
+
+                            </span>
+
+                        {% endif %}
+
+
+                    </td>
+
+
+
+                    <!-- ========================================= -->
+                    <!-- BILL -->
+                    <!-- ========================================= -->
+
+                    <td>
+
+
+                        {% if expense.bill %}
+
+                            <a
+                                href="{{ expense.bill.url }}"
+                                target="_blank"
+                                class="bill-link"
+                            >
+
+                                <i class="fas fa-file-image"></i>
+
+                                View Bill
+
+                            </a>
+
+
+                        {% else %}
+
+                            <span class="no-shipment">
+
+                                No Bill
+
+                            </span>
+
+                        {% endif %}
+
+
+                    </td>
+
+
+
+                    <!-- ========================================= -->
+                    <!-- REMARKS -->
+                    <!-- ========================================= -->
+
+                    <td>
+
+
+                        {% if expense.remarks %}
+
+                            {{ expense.remarks }}
+
+
+                        {% else %}
+
+                            <span class="no-shipment">
+
+                                —
+
+                            </span>
+
+                        {% endif %}
+
+
+                    </td>
+
+
+                </tr>
+
+                {% endfor %}
+
+
+            </tbody>
+
+
+        </table>
+
+
+        {% else %}
+
+
+        <!-- ================================================= -->
+        <!-- EMPTY STATE -->
+        <!-- ================================================= -->
+
+        <div class="empty-expenses">
+
+            <i class="fas fa-receipt"></i>
+
+            <h3>
+                No Expense Claims
+            </h3>
+
+            <p>
+                You have not submitted any expense claims yet.
+            </p>
+
+
+            <a
+                href="{% url 'driver_expense_create' %}"
+                class="add-expense-btn"
+            >
+
+                <i class="fas fa-plus"></i>
+
+                Submit Your First Expense
+
+            </a>
+
+        </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+</div>
+
+{% endblock %}

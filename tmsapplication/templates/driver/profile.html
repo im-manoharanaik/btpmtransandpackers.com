@@ -1,0 +1,403 @@
+{% extends "driverbase.html" %}
+
+{% block page_title %}
+    My Profile
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .profile-card {
+        max-width: 900px;
+        margin: 20px auto;
+        background: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    /* Header */
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+
+        padding: 20px;
+
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .profile-avatar {
+        width: 60px;
+        height: 60px;
+
+        border-radius: 50%;
+
+        background: #eaf7ff;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        color: #1ABCFE;
+
+        font-size: 25px;
+    }
+
+    .profile-header h3 {
+        margin: 0;
+
+        color: #2c3e50;
+
+        font-size: 20px;
+    }
+
+    .profile-header p {
+        margin: 4px 0 0;
+
+        color: #6b7280;
+
+        font-size: 13px;
+    }
+
+    /* Details */
+
+    .profile-details {
+        padding: 20px;
+
+        display: grid;
+
+        grid-template-columns: repeat(2, 1fr);
+
+        gap: 12px;
+    }
+
+    .profile-item {
+        padding: 13px 15px;
+
+        background: #f8fafc;
+
+        border: 1px solid #e5e7eb;
+
+        border-radius: 7px;
+    }
+
+    .profile-label {
+        display: block;
+
+        margin-bottom: 5px;
+
+        color: #6b7280;
+
+        font-size: 11px;
+
+        font-weight: 600;
+
+        text-transform: uppercase;
+    }
+
+    .profile-value {
+        color: #1f2937;
+
+        font-size: 14px;
+
+        font-weight: 600;
+    }
+
+    /* Status */
+
+    .available {
+        display: inline-block;
+
+        padding: 5px 10px;
+
+        border-radius: 15px;
+
+        background: #dcfce7;
+
+        color: #15803d;
+
+        font-size: 12px;
+
+        font-weight: 600;
+    }
+
+    .not-available {
+        display: inline-block;
+
+        padding: 5px 10px;
+
+        border-radius: 15px;
+
+        background: #fee2e2;
+
+        color: #dc2626;
+
+        font-size: 12px;
+
+        font-weight: 600;
+    }
+
+    /* Mobile */
+
+    @media (max-width: 650px) {
+
+        .profile-card {
+            margin: 15px;
+        }
+
+        .profile-details {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+</style>
+
+
+<div class="profile-card">
+
+
+    <!-- =================================================
+         PROFILE HEADER
+    ================================================= -->
+
+    <div class="profile-header">
+
+        <div class="profile-avatar">
+
+            <i class="fas fa-user"></i>
+
+        </div>
+
+        <div>
+
+            <h3>
+                {{ request.user.get_full_name|default:request.user.username }}
+            </h3>
+
+            <p>
+                Driver Profile
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         PROFILE DETAILS
+    ================================================= -->
+
+    <div class="profile-details">
+
+
+        <!-- USERNAME -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                Username
+            </span>
+
+            <span class="profile-value">
+                {{ request.user.username|default:"—" }}
+            </span>
+
+        </div>
+
+
+        <!-- PHONE -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                Phone Number
+            </span>
+
+            <span class="profile-value">
+                {{ request.user.phone_number|default:"—" }}
+            </span>
+
+        </div>
+
+
+        <!-- EMPLOYEE CODE -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                Employee Code
+            </span>
+
+            <span class="profile-value">
+
+                {{ profile.employee_code|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- LICENSE NUMBER -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                License Number
+            </span>
+
+            <span class="profile-value">
+
+                {{ profile.license_number|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- LICENSE EXPIRY -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                License Expiry
+            </span>
+
+            <span class="profile-value">
+
+                {% if profile.license_expiry %}
+
+                    {{ profile.license_expiry|date:"d-m-Y" }}
+
+                {% else %}
+
+                    —
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+
+        <!-- JOINING DATE -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                Joining Date
+            </span>
+
+            <span class="profile-value">
+
+                {% if profile.joining_date %}
+
+                    {{ profile.joining_date|date:"d-m-Y" }}
+
+                {% else %}
+
+                    —
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+
+        <!-- CURRENT VEHICLE -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                Current Vehicle
+            </span>
+
+            <span class="profile-value">
+
+                {% if profile.current_vehicle %}
+
+                    {{ profile.current_vehicle }}
+
+                {% else %}
+
+                    Not Assigned
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+
+        <!-- AVAILABILITY -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                Availability
+            </span>
+
+            <span class="profile-value">
+
+                {% if profile.is_available %}
+
+                    <span class="available">
+                        Available
+                    </span>
+
+                {% else %}
+
+                    <span class="not-available">
+                        Not Available
+                    </span>
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+
+        <!-- EMERGENCY CONTACT NAME -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                Emergency Contact
+            </span>
+
+            <span class="profile-value">
+
+                {{ profile.emergency_contact_name|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- EMERGENCY CONTACT NUMBER -->
+
+        <div class="profile-item">
+
+            <span class="profile-label">
+                Emergency Contact Number
+            </span>
+
+            <span class="profile-value">
+
+                {{ profile.emergency_contact_number|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+{% endblock %}

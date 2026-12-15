@@ -1,0 +1,1139 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+{% block content %}
+
+{% if messages %}
+    {% for message in messages %}
+        <p class="alert alert-success">{{ message }}</p>
+    {% endfor %}
+{% endif %}
+
+{% if form.errors %}
+    <div class="alert alert-error">
+        <ul>
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data" id="shipment-update-form">
+    {% csrf_token %}
+
+    <!-- Basic Information -->
+    <div class="full-width section-title">
+        <i class="fas fa-info-circle"></i> Basic Information
+    </div>
+    <div><label for="{{ form.date.id_for_label }}">Date</label>{{ form.date }}</div>
+    <div><label for="{{ form.freight.id_for_label }}">Freight</label>{{ form.freight }}</div>
+    <div><label for="{{ form.payment_mode.id_for_label }}">Payment Mode</label>{{ form.payment_mode }}</div>
+    <div><label for="{{ form.shipment_type.id_for_label }}">Shipment Type</label>{{ form.shipment_type }}</div>
+    <div><label for="{{ form.shipment_mode.id_for_label }}">Shipment Mode</label>{{ form.shipment_mode }}</div>
+    <div><label for="{{ form.vendor.id_for_label }}">Vendor</label>{{ form.vendor }}</div>
+    <div><label for="{{ form.vehicle_type.id_for_label }}">Vehicle Type</label>{{ form.vehicle_type }}</div>
+    <div><label for="{{ form.vehicle_no.id_for_label }}">Vehicle No</label>{{ form.vehicle_no }}</div>
+
+    <!-- Location Details -->
+    <div class="full-width section-title">
+        <i class="fas fa-route"></i> Location Details
+    </div>
+    <div><label for="{{ form.origin.id_for_label }}">Origin</label>{{ form.origin }}</div>
+    <div><label for="{{ form.origin_pin.id_for_label }}">Origin Pincode</label>{{ form.origin_pin }}</div>
+    <div><label for="{{ form.destination.id_for_label }}">Destination</label>{{ form.destination }}</div>
+    <div><label for="{{ form.destination_pin.id_for_label }}">Destination Pincode</label>{{ form.destination_pin }}</div>
+    <div><label for="{{ form.driver_details.id_for_label }}">Driver Details</label>{{ form.driver_details }}</div>
+
+    <!-- Consignor Details -->
+    <div class="full-width section-title">
+        <i class="fas fa-user-tie"></i> Consignor Details
+        <span class="helper-text">Start typing company name to search existing customers</span>
+    </div>
+    <div><label for="{{ form.billto_customer.id_for_label }}">Billed To Customer</label>{{ form.billto_customer }}</div>
+
+    <div class="autocomplete-container">
+        <label for="consignor_search">Search Consignor</label>
+        <input type="text" id="consignor_search" placeholder="Type company name or contact person..." class="autocomplete-input">
+        <div id="consignor_suggestions" class="autocomplete-suggestions"></div>
+        <button type="button" id="clear_consignor" class="clear-btn" style="display:none;">Clear & Enter Manually</button>
+    </div>
+
+    <div><label for="{{ form.consignor_name.id_for_label }}">Consignor Name</label>{{ form.consignor_name }}</div>
+    <div class="full-width"><label for="{{ form.consignor_address.id_for_label }}">Consignor Address</label>{{ form.consignor_address }}</div>
+    <div><label for="{{ form.consignor_gst.id_for_label }}">Consignor GST</label>{{ form.consignor_gst }}</div>
+    <div><label for="{{ form.consignor_contact_person.id_for_label }}">Consignor Contact Person</label>{{ form.consignor_contact_person }}</div>
+    <div><label for="{{ form.consignor_contact.id_for_label }}">Consignor Contact Number</label>{{ form.consignor_contact }}</div>
+
+    <!-- Consignee Details -->
+    <div class="full-width section-title">
+        <i class="fas fa-user"></i> Consignee Details
+        <span class="helper-text">Start typing company name to search existing customers</span>
+    </div>
+
+    <div class="autocomplete-container">
+        <label for="consignee_search">Search Consignee</label>
+        <input type="text" id="consignee_search" placeholder="Type company name or contact person..." class="autocomplete-input">
+        <div id="consignee_suggestions" class="autocomplete-suggestions"></div>
+        <button type="button" id="clear_consignee" class="clear-btn" style="display:none;">Clear & Enter Manually</button>
+    </div>
+
+    <div><label for="{{ form.consignee_name.id_for_label }}">Consignee Name</label>{{ form.consignee_name }}</div>
+    <div class="full-width"><label for="{{ form.consignee_address.id_for_label }}">Consignee Address</label>{{ form.consignee_address }}</div>
+    <div><label for="{{ form.consignee_gst.id_for_label }}">Consignee GST</label>{{ form.consignee_gst }}</div>
+    <div><label for="{{ form.consignee_contact_person.id_for_label }}">Consignee Contact Person</label>{{ form.consignee_contact_person }}</div>
+    <div><label for="{{ form.consignee_contact.id_for_label }}">Consignee Contact Number</label>{{ form.consignee_contact }}</div>
+
+    <!-- Reference Numbers -->
+    <div class="full-width section-title">
+        <i class="fas fa-file-alt"></i> Reference Numbers
+    </div>
+    <div><label for="{{ form.invoice_ref_number.id_for_label }}">Invoice Ref No</label>{{ form.invoice_ref_number }}</div>
+    <div><label for="{{ form.so_number.id_for_label }}">Sales Order Number</label>{{ form.so_number }}</div>
+    <div><label for="{{ form.ro_number.id_for_label }}">Return Order Number</label>{{ form.ro_number }}</div>
+    <div><label for="{{ form.boe_num.id_for_label }}">Bill of Entry Ref No</label>{{ form.boe_num }}</div>
+    <div><label for="{{ form.ewaybill_number.id_for_label }}">E-Waybill Number</label>{{ form.ewaybill_number }}</div>
+    <div><label for="{{ form.additional_ref_number.id_for_label }}">Additional Ref Number</label>{{ form.additional_ref_number }}</div>
+
+    <!-- Cargo Details -->
+    <div class="full-width section-title">
+        <i class="fas fa-boxes"></i> Cargo Details
+    </div>
+    <div><label for="{{ form.value.id_for_label }}">Value</label>{{ form.value }}</div>
+    <div><label for="{{ form.pack_type.id_for_label }}">Pack Type</label>{{ form.pack_type }}</div>
+        <div><label for="{{ form.total_quantity.id_for_label }}">Total Quantity</label>{{ form.total_quantity }}</div>
+
+    <!-- Enhanced Content Details Section -->
+    <div class="full-width section-title">
+        <i class="fas fa-cubes"></i> Content Details (Item-wise)
+        <button type="button" id="add_content" class="add-btn">
+            <i class="fas fa-plus"></i> Add Content Item
+        </button>
+        <span class="helper-text">Add dimensions and details for each content item</span>
+    </div>
+
+    <div class="dimension-summary">
+        <div class="summary-item">
+            <label>Total Content Items:</label>
+            <span id="total_items">{{ shipment.boxes.count|default:"0" }}</span>
+        </div>
+        <div class="summary-item">
+            <label>Total Articles (Auto):</label>
+            <span id="total_boxes">{{ shipment.no_article|default:"0" }}</span>
+        </div>
+        <div class="summary-item">
+            <label>Total Weight (Auto):</label>
+            <span id="total_weight">{{ shipment.actual_weight|default:"0.00" }}</span> kg
+        </div>
+        <div class="summary-item">
+            <label>Total Volume (Auto):</label>
+            <span id="total_volume">{{ shipment.total_volume|default:"0.00" }}</span> CFT
+        </div>
+    </div>
+
+    <div id="content_items_container">
+        <!-- Existing content items will be loaded here -->
+        {% for content in shipment.boxes.all %}
+        <div class="content-item existing-item" data-index="{{ forloop.counter0 }}">
+            <div class="content-item-header">
+                <span class="content-item-title">
+                    <i class="fas fa-edit"></i> Content Item {{ forloop.counter }} ({{ content.batch_id }})
+                </span>
+                <button type="button" class="remove-content-btn" title="Remove this content item">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="content-fields">
+                <input type="hidden" name="content[{{ forloop.counter0 }}][id]" value="{{ content.id }}">
+
+                <div class="content-field">
+                    <label for="content_{{ forloop.counter0 }}_count">Count of Boxes *</label>
+                    <input type="number"
+                           min="1"
+                           id="content_{{ forloop.counter0 }}_count"
+                           name="content[{{ forloop.counter0 }}][count_of_box]"
+                           value="{{ content.count_of_box }}"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_{{ forloop.counter0 }}_weight">Total Weight (kg) *</label>
+                    <input type="number"
+                           step="0.01"
+                           min="0.01"
+                           id="content_{{ forloop.counter0 }}_weight"
+                           name="content[{{ forloop.counter0 }}][box_weight]"
+                           value="{{ content.box_weight }}"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_{{ forloop.counter0 }}_length">Length (cm) *</label>
+                    <input type="number"
+                           step="0.01"
+                           min="0.01"
+                           id="content_{{ forloop.counter0 }}_length"
+                           name="content[{{ forloop.counter0 }}][box_length]"
+                           value="{{ content.box_length }}"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_{{ forloop.counter0 }}_width">Width (cm) *</label>
+                    <input type="number"
+                           step="0.01"
+                           min="0.01"
+                           id="content_{{ forloop.counter0 }}_width"
+                           name="content[{{ forloop.counter0 }}][box_width]"
+                           value="{{ content.box_width }}"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_{{ forloop.counter0 }}_height">Height (cm) *</label>
+                    <input type="number"
+                           step="0.01"
+                           min="0.01"
+                           id="content_{{ forloop.counter0 }}_height"
+                           name="content[{{ forloop.counter0 }}][box_height]"
+                           value="{{ content.box_height }}"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_{{ forloop.counter0 }}_volume">Total Volume (CFT)</label>
+                    <input type="text"
+                           id="content_{{ forloop.counter0 }}_volume"
+                           class="content-calculated"
+                           readonly
+                           value="{{ content.volume_per_box|floatformat:2|default:"0.00" }}">
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-content-message">
+            <p><i class="fas fa-info-circle"></i> No content items found. Please add at least one content item.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Status & Tracking -->
+    <div class="full-width section-title">
+        <i class="fas fa-truck"></i> Status & Tracking
+    </div>
+    <div><label for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</div>
+    <div><label for="{{ form.pickedup_date.id_for_label }}">Pickup Date</label>{{ form.pickedup_date }}</div>
+    <div><label for="{{ form.estimated_delivery_date.id_for_label }}">Estimated Delivery Date</label>{{ form.estimated_delivery_date }}</div>
+    <div><label for="{{ form.delivery_date.id_for_label }}">Delivery Date</label>{{ form.delivery_date }}</div>
+
+    <!-- POD Section -->
+    <div class="full-width section-title">
+        <i class="fas fa-file-upload"></i> Proof of Delivery
+    </div>
+    <div><label for="{{ form.pod_scan.id_for_label }}">POD Scan</label>{{ form.pod_scan }}</div>
+    <div><label for="{{ form.pod_link.id_for_label }}">POD Link</label>{{ form.pod_link }}</div>
+
+    <!-- Appointment Details -->
+    <div class="full-width section-title">
+        <i class="fas fa-calendar-alt"></i> Appointment Details
+    </div>
+    <div><label for="{{ form.appointment_delivery.id_for_label }}">Is This Appointment Delivery</label>{{ form.appointment_delivery }}</div>
+    <div><label for="{{ form.appointment_date.id_for_label }}">Appointment Date</label>{{ form.appointment_date }}</div>
+
+    <!-- Remark -->
+    <div class="full-width section-title">
+        <i class="fas fa-comment"></i> Additional Information
+    </div>
+    <div class="full-width">
+        <label for="{{ form.remark.id_for_label }}">Remark about the Shipment</label>
+        {{ form.remark }}
+    </div>
+
+    <!-- Submit button -->
+    <div class="full-width" style="text-align:center; margin-top:20px;">
+        <button type="submit" class="submit-btn">
+            <i class="fas fa-save"></i> Update Shipment
+        </button>
+        <a href="{% url 'shipment_detail' pk=shipment.pk %}" class="cancel-btn">
+            <i class="fas fa-times"></i> Cancel
+        </a>
+    </div>
+</form>
+
+<style>
+/* =========================================================
+   VARSHA TMS — SHIPMENT UPDATE FORM
+   Scoped styles: existing Django fields and JavaScript remain intact
+   ========================================================= */
+#shipment-update-form {
+    --vt-primary: #087ea4;
+    --vt-primary-dark: #075d7a;
+    --vt-accent: #19b8e6;
+    --vt-ink: #1e293b;
+    --vt-muted: #64748b;
+    --vt-border: #dce5ed;
+    --vt-surface: #ffffff;
+    --vt-soft: #f4f8fb;
+    --vt-success: #168653;
+    --vt-danger: #d64545;
+
+    max-width: 1180px;
+    margin: 22px auto 64px;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+    align-items: start;
+    background: var(--vt-surface);
+    border: 1px solid var(--vt-border);
+    border-radius: 18px;
+    box-shadow: 0 12px 36px rgba(20, 48, 68, .07);
+    color: var(--vt-ink);
+    box-sizing: border-box;
+}
+
+#shipment-update-form *,
+#shipment-update-form *::before,
+#shipment-update-form *::after {
+    box-sizing: border-box;
+}
+
+#shipment-update-form .full-width {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+#shipment-update-form label {
+    display: block;
+    margin: 0 0 7px;
+    color: #334155;
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: .015em;
+}
+
+#shipment-update-form input:not([type="checkbox"]):not([type="radio"]),
+#shipment-update-form select,
+#shipment-update-form textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #cbd8e3;
+    border-radius: 9px;
+    background: #fff;
+    color: #1e293b;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .025);
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+#shipment-update-form input[type="file"] {
+    min-height: auto;
+    padding: 9px;
+    background: #f8fafc;
+}
+
+#shipment-update-form textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.55;
+}
+
+#shipment-update-form input:focus,
+#shipment-update-form select:focus,
+#shipment-update-form textarea:focus {
+    border-color: var(--vt-accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(25, 184, 230, .14);
+}
+
+#shipment-update-form input::placeholder,
+#shipment-update-form textarea::placeholder {
+    color: #94a3b8;
+}
+
+#shipment-update-form .section-title {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0 0;
+    padding: 13px 15px;
+    min-height: 48px;
+    border: 1px solid #d8eaf2;
+    border-left: 4px solid var(--vt-primary);
+    border-radius: 10px;
+    background: linear-gradient(100deg, #eff8fc, #f8fbfd);
+    color: #17384a;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: .01em;
+}
+
+#shipment-update-form .section-title > i {
+    color: var(--vt-primary);
+    font-size: 15px;
+}
+
+#shipment-update-form .helper-text,
+#shipment-update-form .help-text {
+    color: var(--vt-muted);
+    font-size: 11px;
+    font-weight: 500;
+    font-style: normal;
+    line-height: 1.45;
+}
+
+#shipment-update-form .helper-text {
+    margin-left: auto;
+}
+
+#shipment-update-form .help-text {
+    display: block;
+    margin-top: 5px;
+}
+
+#shipment-update-form .add-btn,
+#shipment-update-form .submit-btn,
+#shipment-update-form .cancel-btn,
+#shipment-update-form .clear-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 39px;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+
+#shipment-update-form .add-btn {
+    margin-left: auto;
+    background: var(--vt-success);
+    color: #fff;
+}
+
+#shipment-update-form .submit-btn {
+    min-width: 175px;
+    background: linear-gradient(135deg, var(--vt-primary), var(--vt-primary-dark));
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(8, 126, 164, .2);
+}
+
+#shipment-update-form .cancel-btn {
+    margin-left: 8px;
+    border: 1px solid #d7e0e8;
+    background: #fff;
+    color: #475569;
+}
+
+#shipment-update-form .clear-btn {
+    margin-top: 8px;
+    border: 1px solid #f0caca;
+    background: #fff5f5;
+    color: var(--vt-danger);
+}
+
+#shipment-update-form .add-btn:hover,
+#shipment-update-form .submit-btn:hover,
+#shipment-update-form .cancel-btn:hover,
+#shipment-update-form .clear-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 13px rgba(15, 23, 42, .1);
+}
+
+#shipment-update-form .dimension-summary {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+}
+
+#shipment-update-form .summary-item {
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid #dceaf1;
+    border-radius: 11px;
+    background: #f7fbfd;
+}
+
+#shipment-update-form .summary-item label {
+    margin-bottom: 6px;
+    color: #64748b;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .055em;
+}
+
+#shipment-update-form .summary-item span {
+    color: #0b6687;
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+#shipment-update-form #content_items_container {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 13px;
+    min-width: 0;
+}
+
+#shipment-update-form .content-item {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #dce5ed;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+}
+
+#shipment-update-form .content-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: -2px 0 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e8eef3;
+}
+
+#shipment-update-form .content-item-title {
+    color: #1e4960;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+#shipment-update-form .content-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+#shipment-update-form .content-field {
+    min-width: 0;
+}
+
+#shipment-update-form .content-calculated {
+    background: #f1f7fa !important;
+    color: #456274;
+    font-weight: 700;
+}
+
+#shipment-update-form .remove-content-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #f2d1d1;
+    border-radius: 8px;
+    background: #fff6f6;
+    color: var(--vt-danger);
+    cursor: pointer;
+}
+
+#shipment-update-form .no-content-message {
+    padding: 20px;
+    border: 1px dashed #cbd8e3;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #64748b;
+    text-align: center;
+    font-size: 13px;
+}
+
+#shipment-update-form .autocomplete-container {
+    position: relative;
+    min-width: 0;
+}
+
+#shipment-update-form .autocomplete-suggestions {
+    z-index: 50;
+    max-height: 230px;
+    overflow-y: auto;
+    border: 1px solid #d7e1e9;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .12);
+}
+
+#shipment-update-form .autocomplete-input {
+    background: #fbfdff !important;
+}
+
+#shipment-update-form .manual-quantity-section {
+    grid-column: 1 / -1;
+    padding: 18px;
+    border: 1px solid #cde7f2;
+    border-radius: 11px;
+    background: #f0f9fd;
+}
+
+#shipment-update-form .manual-quantity-field {
+    max-width: 320px;
+}
+
+#shipment-update-form .manual-quantity-field input {
+    border-color: #9bd4e8;
+    color: #075d7a;
+    font-weight: 750;
+}
+
+#shipment-update-form .manual-indicator {
+    color: #087ea4;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+#shipment-update-form .form-actions {
+    text-align: center;
+}
+
+.alert {
+    max-width: 1180px;
+    margin: 12px auto;
+    padding: 12px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.alert-success {
+    border: 1px solid #b9e5cd;
+    background: #effaf3;
+    color: #176b3c;
+}
+
+.alert-error {
+    border: 1px solid #f0caca;
+    background: #fff5f5;
+    color: #a52b2b;
+}
+
+@media (max-width: 760px) {
+    #shipment-update-form {
+        margin: 12px 10px 40px;
+        padding: 16px;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        border-radius: 13px;
+    }
+
+    #shipment-update-form .section-title {
+        margin-top: 10px;
+        padding: 12px;
+        font-size: 13px;
+    }
+
+    #shipment-update-form .helper-text {
+        flex-basis: 100%;
+        margin-left: 25px;
+    }
+
+    #shipment-update-form .add-btn {
+        margin-left: 0;
+    }
+
+    #shipment-update-form .dimension-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #shipment-update-form .content-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #shipment-update-form .full-width {
+        grid-column: 1;
+    }
+
+    #shipment-update-form .dimension-summary,
+    #shipment-update-form #content_items_container {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 460px) {
+    #shipment-update-form {
+        padding: 12px;
+    }
+
+    #shipment-update-form .dimension-summary,
+    #shipment-update-form .content-fields {
+        grid-template-columns: 1fr;
+    }
+
+    #shipment-update-form .summary-item span {
+        font-size: 18px;
+    }
+
+    #shipment-update-form .submit-btn,
+    #shipment-update-form .cancel-btn {
+        width: 100%;
+        margin: 5px 0;
+    }
+}
+</style>
+
+<script>
+// Content Management for Update
+class ContentUpdateManager {
+    constructor() {
+        this.contentIndex = {{ shipment.boxes.count|default:0 }};
+        this.container = document.getElementById('content_items_container');
+        this.addBtn = document.getElementById('add_content');
+
+        this.init();
+        this.updateSummary();
+    }
+
+    init() {
+        this.addBtn.addEventListener('click', () => this.addContentItem());
+
+        // Attach listeners to existing content items
+        this.container.querySelectorAll('.content-item').forEach((item, index) => {
+            const actualIndex = parseInt(item.dataset.index);
+            this.attachEventListeners(item, actualIndex);
+        });
+    }
+
+    addContentItem() {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'content-item new-item';
+        itemDiv.setAttribute('data-index', this.contentIndex);
+
+        itemDiv.innerHTML = `
+            <div class="content-item-header">
+                <span class="content-item-title">
+                    <i class="fas fa-plus-circle"></i> New Content Item ${this.contentIndex + 1}
+                </span>
+                <button type="button" class="remove-content-btn" title="Remove this content item">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="content-fields">
+                <div class="content-field">
+                    <label for="content_${this.contentIndex}_count">Count of Boxes *</label>
+                    <input type="number"
+                           min="1"
+                           id="content_${this.contentIndex}_count"
+                           name="content[${this.contentIndex}][count_of_box]"
+                           value="1"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_${this.contentIndex}_weight">Total Weight (kg) *</label>
+                    <input type="number"
+                           step="0.01"
+                           min="0.01"
+                           id="content_${this.contentIndex}_weight"
+                           name="content[${this.contentIndex}][box_weight]"
+                           value=""
+                           placeholder="0.00"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_${this.contentIndex}_length">Length (cm) *</label>
+                    <input type="number"
+                           step="0.01"
+                           min="0.01"
+                           id="content_${this.contentIndex}_length"
+                           name="content[${this.contentIndex}][box_length]"
+                           value=""
+                           placeholder="0.00"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_${this.contentIndex}_width">Width (cm) *</label>
+                    <input type="number"
+                           step="0.01"
+                           min="0.01"
+                           id="content_${this.contentIndex}_width"
+                           name="content[${this.contentIndex}][box_width]"
+                           value=""
+                           placeholder="0.00"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_${this.contentIndex}_height">Height (cm) *</label>
+                    <input type="number"
+                           step="0.01"
+                           min="0.01"
+                           id="content_${this.contentIndex}_height"
+                           name="content[${this.contentIndex}][box_height]"
+                           value=""
+                           placeholder="0.00"
+                           required>
+                </div>
+
+                <div class="content-field">
+                    <label for="content_${this.contentIndex}_volume">Volume/Item (CFT)</label>
+                    <input type="text"
+                           id="content_${this.contentIndex}_volume"
+                           class="content-calculated"
+                           readonly
+                           value="0.00">
+                </div>
+            </div>
+        `;
+
+        this.container.appendChild(itemDiv);
+
+        // Add event listeners
+        this.attachEventListeners(itemDiv, this.contentIndex);
+
+        this.contentIndex++;
+        this.updateSummary();
+    }
+
+    attachEventListeners(itemDiv, index) {
+        // Remove button
+        const removeBtn = itemDiv.querySelector('.remove-content-btn');
+        removeBtn.addEventListener('click', () => {
+            if (this.container.children.length > 1 || !itemDiv.classList.contains('no-content-message')) {
+                itemDiv.remove();
+                this.updateSummary();
+            } else {
+                alert('At least one content item is required.');
+            }
+        });
+
+        // Get input elements
+        const inputs = {
+            length: itemDiv.querySelector(`[name*="[box_length]"]`),
+            width: itemDiv.querySelector(`[name*="[box_width]"]`),
+            height: itemDiv.querySelector(`[name*="[box_height]"]`),
+            count: itemDiv.querySelector(`[name*="[count_of_box]"]`),
+            weight: itemDiv.querySelector(`[name*="[box_weight]"]`),
+            volume: itemDiv.querySelector('.content-calculated')
+        };
+
+        // Add event listeners for calculation
+        [inputs.length, inputs.width, inputs.height, inputs.count, inputs.weight].forEach(input => {
+            if (input) {
+                input.addEventListener('input', () => {
+                    this.calculateVolume(inputs);
+                    this.updateSummary();
+                });
+            }
+        });
+
+        // Initial calculation for existing items
+        if (inputs.length && inputs.width && inputs.height) {
+            this.calculateVolume(inputs);
+        }
+    }
+
+    calculateVolume(inputs) {
+        const length = parseFloat(inputs.length?.value) || 0;
+        const width = parseFloat(inputs.width?.value) || 0;
+        const height = parseFloat(inputs.height?.value) || 0;
+        const count = parseFloat(inputs.count?.value) || 0;
+
+        // Dimensions are for one box. Calculate total CFT for all boxes.
+        const volumePerBox = (length * width * height) / 28316.8466;
+        const totalVolume = volumePerBox * count;
+
+        if (inputs.volume) {
+            // Keep full precision for summary calculations; display 2 decimals.
+            inputs.volume.dataset.rawVolume = String(totalVolume);
+            inputs.volume.value = totalVolume.toFixed(2);
+        }
+    }
+
+    updateSummary() {
+        let totalItems = 0;
+        let totalArticles = 0;
+        let totalWeight = 0;
+        let totalVolume = 0;
+
+        this.container.querySelectorAll('.content-item:not(.no-content-message)').forEach(item => {
+            const countInput = item.querySelector('[name*="[count_of_box]"]');
+            const weightInput = item.querySelector('[name*="[box_weight]"]');
+            const volumeInput = item.querySelector('.content-calculated');
+
+            const count = parseInt(countInput?.value) || 0;
+            const weight = parseFloat(weightInput?.value) || 0;
+            const volume = parseFloat(volumeInput?.dataset.rawVolume) || 0;
+
+            if (count > 0) {
+                totalItems += 1;
+                totalArticles += count;
+                totalWeight += weight;
+                totalVolume += volume;
+            }
+        });
+
+        // Update summary display
+        const totalItemsEl = document.getElementById('total_items');
+        const totalBoxesEl = document.getElementById('total_boxes');
+        const totalWeightEl = document.getElementById('total_weight');
+        const totalVolumeEl = document.getElementById('total_volume');
+
+        if (totalItemsEl) totalItemsEl.textContent = totalItems;
+        if (totalBoxesEl) totalBoxesEl.textContent = totalArticles;
+        if (totalWeightEl) totalWeightEl.textContent = totalWeight.toFixed(2);
+        if (totalVolumeEl) totalVolumeEl.textContent = totalVolume.toFixed(2);
+
+        // Remove no-content message if items exist
+        const noContentMsg = this.container.querySelector('.no-content-message');
+        if (totalItems > 0 && noContentMsg) {
+            noContentMsg.remove();
+        }
+    }
+}
+
+// Customer Autocomplete Class
+class CustomerAutocomplete {
+    constructor(searchInputId, suggestionsId, clearBtnId, fieldPrefix) {
+        this.searchInput = document.getElementById(searchInputId);
+        this.suggestions = document.getElementById(suggestionsId);
+        this.clearBtn = document.getElementById(clearBtnId);
+        this.fieldPrefix = fieldPrefix;
+        this.selectedCustomer = null;
+        this.searchTimeout = null;
+
+        this.init();
+    }
+
+    init() {
+        if (!this.searchInput) return;
+
+        this.searchInput.addEventListener('input', (e) => this.handleSearch(e));
+        this.searchInput.addEventListener('focus', () => this.showSuggestions());
+        this.searchInput.addEventListener('blur', () => {
+            setTimeout(() => this.hideSuggestions(), 200);
+        });
+
+        if (this.clearBtn) {
+            this.clearBtn.addEventListener('click', () => this.clearSelection());
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.autocomplete-container')) {
+                this.hideSuggestions();
+            }
+        });
+    }
+
+    handleSearch(e) {
+        const query = e.target.value.trim();
+
+        if (this.searchTimeout) {
+            clearTimeout(this.searchTimeout);
+        }
+
+        if (query.length < 2) {
+            this.hideSuggestions();
+            return;
+        }
+
+        this.searchInput.classList.add('loading');
+
+        this.searchTimeout = setTimeout(() => {
+            this.searchCustomers(query);
+        }, 300);
+    }
+
+    async searchCustomers(query) {
+        try {
+            const response = await fetch(`/api/customer-autocomplete/?term=${encodeURIComponent(query)}`);
+            const data = await response.json();
+
+            this.searchInput.classList.remove('loading');
+            this.displaySuggestions(data.results);
+
+        } catch (error) {
+            console.error('Error searching customers:', error);
+            this.searchInput.classList.remove('loading');
+        }
+    }
+
+    displaySuggestions(results) {
+        if (!results || results.length === 0) {
+            this.hideSuggestions();
+            return;
+        }
+
+        this.suggestions.innerHTML = '';
+
+        results.forEach(customer => {
+            const item = document.createElement('div');
+            item.className = 'suggestion-item';
+            item.innerHTML = `
+                <div class="suggestion-company">${customer.company_name}</div>
+                <div class="suggestion-contact">Contact: ${customer.contact_person} | ${customer.contact_number}</div>
+                <div class="suggestion-id">ID: ${customer.customer_id}</div>
+            `;
+
+            item.addEventListener('click', () => this.selectCustomer(customer));
+            this.suggestions.appendChild(item);
+        });
+
+        this.showSuggestions();
+    }
+
+    selectCustomer(customer) {
+        this.selectedCustomer = customer;
+        this.searchInput.value = customer.company_name;
+        this.populateFields(customer);
+        this.hideSuggestions();
+
+        if (this.clearBtn) {
+            this.clearBtn.style.display = 'inline-block';
+        }
+    }
+
+    populateFields(customer) {
+        const addressParts = [customer.address, customer.city, customer.state, customer.pin_code]
+            .filter(value => value !== null && value !== undefined && String(value).trim() !== '');
+
+        const fields = [
+            { id: `id_${this.fieldPrefix}_name`, value: customer.company_name || customer.name || '' },
+            { id: `id_${this.fieldPrefix}_address`, value: addressParts.join(', ') },
+            { id: `id_${this.fieldPrefix}_gst`, value: customer.gstn || customer.gst || '' },
+            { id: `id_${this.fieldPrefix}_contact_person`, value: customer.contact_person || customer.contact_name || '' },
+            { id: `id_${this.fieldPrefix}_contact`, value: customer.contact_number || customer.phone_number || customer.phone || customer.mobile || '' }
+        ];
+
+        fields.forEach(field => {
+            const element = document.getElementById(field.id);
+            if (element) {
+                element.value = field.value || '';
+                element.classList.add('auto-filled');
+
+                element.addEventListener('input', function() {
+                    this.classList.remove('auto-filled');
+                }, { once: true });
+            }
+        });
+    }
+
+    clearSelection() {
+        this.selectedCustomer = null;
+        this.searchInput.value = '';
+
+        const fields = [
+            `id_${this.fieldPrefix}_name`,
+            `id_${this.fieldPrefix}_address`,
+            `id_${this.fieldPrefix}_gst`,
+            `id_${this.fieldPrefix}_contact_person`,
+            `id_${this.fieldPrefix}_contact`
+        ];
+
+        fields.forEach(fieldId => {
+            const element = document.getElementById(fieldId);
+            if (element) {
+                element.value = '';
+                element.classList.remove('auto-filled');
+            }
+        });
+
+        if (this.clearBtn) {
+            this.clearBtn.style.display = 'none';
+        }
+
+        this.searchInput.focus();
+    }
+
+    showSuggestions() {
+        if (this.suggestions.children.length > 0) {
+            this.suggestions.style.display = 'block';
+        }
+    }
+
+    hideSuggestions() {
+        this.suggestions.style.display = 'none';
+    }
+}
+
+// Form Validation
+function validateForm() {
+    const contentItems = document.querySelectorAll('.content-item:not(.no-content-message)');
+
+    if (contentItems.length === 0) {
+        alert('At least one content item is required.');
+        return false;
+    }
+
+    let isValid = true;
+    contentItems.forEach((item, index) => {
+        const inputs = item.querySelectorAll('input[required]');
+        inputs.forEach(input => {
+            if (!input.value || (input.type === 'number' && parseFloat(input.value) <= 0)) {
+                input.classList.add('validation-error');
+                isValid = false;
+            } else {
+                input.classList.remove('validation-error');
+            }
+        });
+    });
+
+    if (!isValid) {
+        alert('Please fill all required fields with valid positive values.');
+        return false;
+    }
+
+    return true;
+}
+
+// Initialize everything when DOM is loaded
+let contentUpdateManager;
+
+document.addEventListener("DOMContentLoaded", function() {
+    console.log('DOM loaded, initializing content update manager...');
+
+    // Initialize content update manager
+    contentUpdateManager = new ContentUpdateManager();
+
+    // Initialize autocomplete for consignor and consignee
+    new CustomerAutocomplete('consignor_search', 'consignor_suggestions', 'clear_consignor', 'consignor');
+    new CustomerAutocomplete('consignee_search', 'consignee_suggestions', 'clear_consignee', 'consignee');
+
+    // Add form validation
+    const form = document.getElementById('shipment-update-form');
+    form.addEventListener('submit', function(e) {
+        console.log('Form submitting, validating...');
+
+        if (!validateForm()) {
+            e.preventDefault();
+        }
+    });
+
+    // Handle appointment delivery checkbox
+    const appointmentCheckbox = document.getElementById('id_appointment_delivery');
+    const appointmentDate = document.getElementById('id_appointment_date');
+
+    if (appointmentCheckbox && appointmentDate) {
+        appointmentCheckbox.addEventListener('change', function() {
+            appointmentDate.required = this.checked;
+            if (!this.checked) {
+                appointmentDate.value = '';
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

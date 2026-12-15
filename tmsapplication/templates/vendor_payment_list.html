@@ -1,0 +1,1405 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Vendor Payments{% endblock %}
+
+{% block content %}
+
+<style>
+    /* =========================================================
+       VENDOR PAYMENT PAGE
+       ========================================================= */
+
+    .vendor-payment-page {
+        padding: 20px;
+        max-width: 100%;
+    }
+
+    /* =========================================================
+       PAGE HEADER
+       ========================================================= */
+
+    .vp-page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .vp-page-title-wrap {
+        min-width: 0;
+    }
+
+    .vp-page-title {
+        margin: 0;
+        color: #172033;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+    }
+
+    .vp-page-subtitle {
+        margin: 5px 0 0;
+        color: #667085;
+        font-size: 13px;
+    }
+
+    .vp-primary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 0 15px;
+        border: 1px solid #1f6feb;
+        border-radius: 7px;
+        background: #1f6feb;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .18s ease;
+        white-space: nowrap;
+    }
+
+    .vp-primary-btn:hover {
+        background: #1557b0;
+        border-color: #1557b0;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    /* =========================================================
+       SUMMARY CARDS
+       ========================================================= */
+
+    .vp-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .vp-summary-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 102px;
+        padding: 16px 17px;
+        border: 1px solid #e6eaf0;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+    }
+
+    .vp-summary-card::after {
+        content: "";
+        position: absolute;
+        right: -20px;
+        bottom: -30px;
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: rgba(31, 111, 235, 0.04);
+    }
+
+    .vp-summary-label {
+        position: relative;
+        z-index: 1;
+        color: #667085;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .35px;
+    }
+
+    .vp-summary-value {
+        position: relative;
+        z-index: 1;
+        margin-top: 7px;
+        color: #172033;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .vp-summary-meta {
+        position: relative;
+        z-index: 1;
+        margin-top: 5px;
+        color: #98a2b3;
+        font-size: 11px;
+    }
+
+    /* =========================================================
+       FILTER CARD
+       ========================================================= */
+
+    .vp-filter-card {
+        margin-bottom: 18px;
+        border: 1px solid #e6eaf0;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+        overflow: hidden;
+    }
+
+    .vp-filter-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 16px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .vp-filter-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .vp-filter-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        background: #f2f6fc;
+        color: #1f6feb;
+        font-size: 13px;
+    }
+
+    .vp-filter-title {
+        margin: 0;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .vp-filter-active-dot {
+        display: none;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #1f6feb;
+    }
+
+    .vp-filter-active-dot.active {
+        display: inline-block;
+    }
+
+    .vp-filter-chevron {
+        color: #667085;
+        font-size: 13px;
+        transition: transform .2s ease;
+    }
+
+    .vp-filter-card.collapsed .vp-filter-chevron {
+        transform: rotate(180deg);
+    }
+
+    .vp-filter-body {
+        padding: 0 16px 15px;
+        border-top: 1px solid #eef1f5;
+    }
+
+    .vp-filter-card.collapsed .vp-filter-body {
+        display: none;
+    }
+
+    .vp-filter-row {
+        display: grid;
+        grid-template-columns:
+            minmax(150px, 1fr)
+            minmax(150px, 1fr)
+            minmax(150px, 1fr)
+            minmax(145px, 1fr)
+            auto;
+        align-items: end;
+        gap: 10px;
+        padding-top: 14px;
+    }
+
+    .vp-filter-group {
+        min-width: 0;
+    }
+
+    .vp-filter-label {
+        display: block;
+        margin-bottom: 5px;
+        color: #475467;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .vp-filter-input,
+    .vp-filter-select {
+        width: 100%;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid #d9dee7;
+        border-radius: 6px;
+        background: #fff;
+        color: #344054;
+        font-size: 12px;
+        outline: none;
+        transition: border-color .15s ease, box-shadow .15s ease;
+        box-sizing: border-box;
+    }
+
+    .vp-filter-input:focus,
+    .vp-filter-select:focus {
+        border-color: #1f6feb;
+        box-shadow: 0 0 0 3px rgba(31, 111, 235, .08);
+    }
+
+    .vp-filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .vp-filter-btn,
+    .vp-reset-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 13px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .vp-filter-btn {
+        border: 1px solid #1f6feb;
+        background: #1f6feb;
+        color: #fff;
+    }
+
+    .vp-filter-btn:hover {
+        background: #1557b0;
+        color: #fff;
+    }
+
+    .vp-reset-btn {
+        border: 1px solid #d9dee7;
+        background: #fff;
+        color: #475467;
+    }
+
+    .vp-reset-btn:hover {
+        background: #f8fafc;
+        color: #344054;
+    }
+
+    /* =========================================================
+       TABLE CARD
+       ========================================================= */
+
+    .vp-table-card {
+        border: 1px solid #e6eaf0;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+        overflow: hidden;
+    }
+
+    .vp-table-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 13px 16px;
+        border-bottom: 1px solid #eef1f5;
+    }
+
+    .vp-table-title {
+        margin: 0;
+        color: #344054;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .vp-table-count {
+        color: #98a2b3;
+        font-size: 11px;
+    }
+
+    .vp-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .vp-table {
+        width: 100%;
+        min-width: 1120px;
+        border-collapse: collapse;
+    }
+
+    .vp-table thead th {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e6eaf0;
+        background: #f8fafc;
+        color: #667085;
+        font-size: 10px;
+        font-weight: 700;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: .35px;
+        white-space: nowrap;
+    }
+
+    .vp-table tbody td {
+        padding: 12px;
+        border-bottom: 1px solid #f0f2f5;
+        color: #344054;
+        font-size: 12px;
+        vertical-align: middle;
+    }
+
+    .vp-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .vp-table tbody tr {
+        transition: background .15s ease;
+    }
+
+    .vp-table tbody tr:hover {
+        background: #fafcff;
+    }
+
+    /* =========================================================
+       PAYMENT ID
+       ========================================================= */
+
+    .vp-payment-id {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 3px;
+        text-decoration: none;
+    }
+
+    .vp-payment-id-main {
+        color: #1f6feb;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .vp-payment-id-sub {
+        color: #98a2b3;
+        font-size: 10px;
+    }
+
+    .vp-payment-id:hover .vp-payment-id-main {
+        text-decoration: underline;
+    }
+
+    /* =========================================================
+       VENDOR INFO
+       ========================================================= */
+
+    .vp-vendor-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 120px;
+    }
+
+    .vp-vendor-code {
+        color: #344054;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .vp-vendor-name {
+        color: #667085;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    /* =========================================================
+       REF / MANIFEST
+       ========================================================= */
+
+    .vp-ref-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .vp-ref-main {
+        color: #344054;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .vp-ref-sub {
+        color: #98a2b3;
+        font-size: 10px;
+    }
+
+    /* =========================================================
+       AMOUNTS
+       ========================================================= */
+
+    .vp-amount {
+        color: #344054;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .vp-paid {
+        color: #16803c;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .vp-balance {
+        color: #d92d20;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .vp-balance.zero {
+        color: #16803c;
+    }
+
+    .vp-payment-ref {
+        display: inline-block;
+        max-width: 130px;
+        overflow: hidden;
+        color: #475467;
+        font-size: 11px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .vp-no-ref {
+        color: #98a2b3;
+        font-size: 11px;
+    }
+
+    /* =========================================================
+       STATUS
+       ========================================================= */
+
+    .vp-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .vp-status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+
+    .vp-status.pending {
+        background: #fff7e6;
+        color: #b54708;
+    }
+
+    .vp-status.pending::before {
+        background: #f79009;
+    }
+
+    .vp-status.partial {
+        background: #eff8ff;
+        color: #175cd3;
+    }
+
+    .vp-status.partial::before {
+        background: #2e90fa;
+    }
+
+    .vp-status.paid {
+        background: #ecfdf3;
+        color: #027a48;
+    }
+
+    .vp-status.paid::before {
+        background: #12b76a;
+    }
+
+    .vp-status.cancelled {
+        background: #fef3f2;
+        color: #b42318;
+    }
+
+    .vp-status.cancelled::before {
+        background: #f04438;
+    }
+
+    /* =========================================================
+       ACTION
+       ========================================================= */
+
+    .vp-action-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .vp-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 31px;
+        height: 31px;
+        border: 1px solid #d9dee7;
+        border-radius: 6px;
+        background: #fff;
+        color: #475467;
+        text-decoration: none;
+        transition: all .15s ease;
+    }
+
+    .vp-action-btn:hover {
+        border-color: #1f6feb;
+        background: #f5f9ff;
+        color: #1f6feb;
+    }
+
+    .vp-pay-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 31px;
+        padding: 0 9px;
+        border: 1px solid #1f6feb;
+        border-radius: 6px;
+        background: #1f6feb;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .vp-pay-btn:hover {
+        background: #1557b0;
+        color: #fff;
+    }
+
+    /* =========================================================
+       EMPTY STATE
+       ========================================================= */
+
+    .vp-empty-state {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .vp-empty-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        margin-bottom: 12px;
+        border-radius: 50%;
+        background: #f2f6fc;
+        color: #1f6feb;
+        font-size: 20px;
+    }
+
+    .vp-empty-title {
+        margin: 0 0 5px;
+        color: #344054;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .vp-empty-text {
+        margin: 0 0 16px;
+        color: #98a2b3;
+        font-size: 12px;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 1100px) {
+
+        .vp-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .vp-filter-row {
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+        }
+
+        .vp-filter-actions {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (max-width: 700px) {
+
+        .vendor-payment-page {
+            padding: 14px;
+        }
+
+        .vp-page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .vp-primary-btn {
+            width: 100%;
+        }
+
+        .vp-summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .vp-filter-row {
+            grid-template-columns: 1fr;
+        }
+
+        .vp-filter-actions {
+            grid-column: auto;
+        }
+
+        .vp-filter-btn,
+        .vp-reset-btn {
+            flex: 1;
+        }
+
+        .vp-table-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+
+<div class="vendor-payment-page">
+
+    <!-- =====================================================
+         PAGE HEADER
+         ===================================================== -->
+
+    <div class="vp-page-header">
+
+        <div class="vp-page-title-wrap">
+            <h1 class="vp-page-title">
+                Vendor Payments
+            </h1>
+
+            <p class="vp-page-subtitle">
+                Manage vendor payables, payments and outstanding balances.
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY CARDS
+         ===================================================== -->
+
+    <div class="vp-summary-grid">
+
+        <div class="vp-summary-card">
+            <div class="vp-summary-label">
+                Total Payable
+            </div>
+
+            <div class="vp-summary-value">
+                ₹{{ total_payable|default:"0.00"|floatformat:2 }}
+            </div>
+
+            <div class="vp-summary-meta">
+                {{ total_count|default:"0" }} payable records
+            </div>
+        </div>
+
+
+        <div class="vp-summary-card">
+            <div class="vp-summary-label">
+                Pending
+            </div>
+
+            <div class="vp-summary-value">
+                {{ pending_count|default:"0" }}
+            </div>
+
+            <div class="vp-summary-meta">
+                Awaiting payment
+            </div>
+        </div>
+
+
+        <div class="vp-summary-card">
+            <div class="vp-summary-label">
+                Partially Paid
+            </div>
+
+            <div class="vp-summary-value">
+                {{ partial_count|default:"0" }}
+            </div>
+
+            <div class="vp-summary-meta">
+                Payment balance remaining
+            </div>
+        </div>
+
+
+        <div class="vp-summary-card">
+            <div class="vp-summary-label">
+                Outstanding
+            </div>
+
+            <div class="vp-summary-value">
+                ₹{{ total_balance|default:"0.00"|floatformat:2 }}
+            </div>
+
+            <div class="vp-summary-meta">
+                Total amount remaining
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         FILTER CARD
+         ===================================================== -->
+
+    <div class="vp-filter-card" id="vpFilterCard">
+
+        <div class="vp-filter-header"
+             onclick="toggleVPFilters()">
+
+            <div class="vp-filter-title-wrap">
+
+                <span class="vp-filter-icon">
+                    <i class="fas fa-filter"></i>
+                </span>
+
+                <h3 class="vp-filter-title">
+                    Filter Payments
+                </h3>
+
+                <span
+                    class="vp-filter-active-dot"
+                    id="vpFilterActiveDot">
+                </span>
+
+            </div>
+
+            <span class="vp-filter-chevron"
+                  id="vpFilterChevron">
+                <i class="fas fa-chevron-up"></i>
+            </span>
+
+        </div>
+
+
+        <div class="vp-filter-body">
+
+            <form method="get">
+
+                <div class="vp-filter-row">
+
+                    <!-- Payment ID -->
+
+                    <div class="vp-filter-group">
+
+                        <label class="vp-filter-label">
+                            Payment ID
+                        </label>
+
+                        <input
+                            type="text"
+                            name="payment_id"
+                            class="vp-filter-input"
+                            placeholder="VP-00001"
+                            value="{{ request.GET.payment_id|default:'' }}"
+                        >
+
+                    </div>
+
+
+                    <!-- Vendor -->
+
+                    <div class="vp-filter-group">
+
+                        <label class="vp-filter-label">
+                            Vendor
+                        </label>
+
+                        <input
+                            type="text"
+                            name="vendor"
+                            class="vp-filter-input"
+                            placeholder="Vendor ID / Name"
+                            value="{{ request.GET.vendor|default:'' }}"
+                        >
+
+                    </div>
+
+
+                    <!-- Status -->
+
+                    <div class="vp-filter-group">
+
+                        <label class="vp-filter-label">
+                            Status
+                        </label>
+
+                        <select
+                            name="status"
+                            class="vp-filter-select"
+                        >
+
+                            <option value="">
+                                All Status
+                            </option>
+
+                            <option
+                                value="PENDING"
+                                {% if request.GET.status == 'PENDING' %}
+                                    selected
+                                {% endif %}
+                            >
+                                Pending
+                            </option>
+
+                            <option
+                                value="PARTIALLY_PAID"
+                                {% if request.GET.status == 'PARTIALLY_PAID' %}
+                                    selected
+                                {% endif %}
+                            >
+                                Partially Paid
+                            </option>
+
+                            <option
+                                value="PAID"
+                                {% if request.GET.status == 'PAID' %}
+                                    selected
+                                {% endif %}
+                            >
+                                Paid
+                            </option>
+
+                            <option
+                                value="CANCELLED"
+                                {% if request.GET.status == 'CANCELLED' %}
+                                    selected
+                                {% endif %}
+                            >
+                                Cancelled
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- Date -->
+
+                    <div class="vp-filter-group">
+
+                        <label class="vp-filter-label">
+                            Payment Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="payment_date"
+                            class="vp-filter-input"
+                            value="{{ request.GET.payment_date|default:'' }}"
+                        >
+
+                    </div>
+
+
+                    <!-- Actions -->
+
+                    <div class="vp-filter-actions">
+
+                        <button
+                            type="submit"
+                            class="vp-filter-btn"
+                        >
+                            <i class="fas fa-search"></i>
+                            Apply
+                        </button>
+
+                        <a
+                            href="{% url 'vendor_payment_export_excel' %}?{{ request.GET.urlencode }}"
+                            class="vp-filter-btn"
+                        >
+                            <i class="fas fa-file-excel"></i>
+                            Download Report
+                        </a>
+                    
+
+                        <a
+                            href="{% url 'vendor_payment_list' %}"
+                            class="vp-reset-btn"
+                        >
+                            <i class="fas fa-rotate-left"></i>
+                            Reset
+                        </a>
+
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         PAYMENT TABLE
+         ===================================================== -->
+
+    <div class="vp-table-card">
+
+        <div class="vp-table-header">
+
+            <h3 class="vp-table-title">
+                Vendor Payables
+            </h3>
+
+            <span class="vp-table-count">
+                {{ total_count|default:"0" }} records
+            </span>
+
+        </div>
+
+
+        {% if payables %}
+
+            <div class="vp-table-wrapper">
+
+                <table class="vp-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Payment ID
+                            </th>
+
+                            <th>
+                                Payment Date
+                            </th>
+
+                            <th>
+                                Vendor ID
+                            </th>
+
+                            <th>
+                                Vendor Name
+                            </th>
+
+                            <th>
+                                Ref# / Trip ID
+                            </th>
+
+                            <th>
+                                Amount
+                            </th>
+
+                            <th>
+                                Payment Ref #
+                            </th>
+
+                            <th>
+                                Amount Paid
+                            </th>
+
+                            <th>
+                                Balance
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for payable in payables %}
+
+                            <tr>
+
+                                <!-- Payment ID -->
+
+                                <td>
+
+                                    <a
+                                        href="{% url 'vendor_payment_detail' payable.payment_id %}"
+                                        class="vp-payment-id"
+                                    >
+
+                                        <span class="vp-payment-id-main">
+                                            {{ payable.payment_id }}
+                                        </span>
+
+                                        <span class="vp-payment-id-sub">
+                                            Vendor Payable
+                                        </span>
+
+                                    </a>
+
+                                </td>
+
+
+                                <!-- Payment Date -->
+
+                                <td>
+                                    {{ payable.payment_date|date:"d-m-Y" }}
+                                </td>
+
+
+                                <!-- Vendor ID -->
+
+                                <td>
+
+                                    <span class="vp-vendor-code">
+                                        {{ payable.vendor.vendor_code }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Vendor Name -->
+
+                                <td>
+
+                                    <div class="vp-vendor-info">
+
+                                        <span class="vp-vendor-name">
+                                            {{ payable.vendor.vendor_name }}
+                                        </span>
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- Ref / Trip ID -->
+
+                                <td>
+
+                                    <div class="vp-ref-info">
+
+                                        {% if payable.manifest %}
+
+                                            <span class="vp-ref-main">
+                                                {{ payable.manifest.manifest_id }}
+                                            </span>
+
+                                            <span class="vp-ref-sub">
+                                                Manifest
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="vp-ref-sub">
+                                                —
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+
+                                <!-- Amount -->
+
+                                <td>
+
+                                    <span class="vp-amount">
+                                        ₹{{ payable.amount|floatformat:2 }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Payment Ref # -->
+
+                                <td>
+
+                                    {% with last_payment=payable.payment_transactions.first %}
+
+                                        {% if last_payment %}
+
+                                            <span
+                                                class="vp-payment-ref"
+                                                title="{{ last_payment.payment_ref_number }}"
+                                            >
+                                                {{ last_payment.payment_ref_number }}
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="vp-no-ref">
+                                                —
+                                            </span>
+
+                                        {% endif %}
+
+                                    {% endwith %}
+
+                                </td>
+
+
+                                <!-- Amount Paid -->
+
+                                <td>
+
+                                    <span class="vp-paid">
+                                        ₹{{ payable.amount_paid|floatformat:2 }}
+                                    </span>
+
+                                </td>
+
+
+                                <!-- Balance -->
+
+                                <td>
+
+                                    {% if payable.balance > 0 %}
+
+                                        <span class="vp-balance">
+                                            ₹{{ payable.balance|floatformat:2 }}
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="vp-balance zero">
+                                            ₹0.00
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- Status -->
+
+                                <td>
+
+                                    {% if payable.status == 'PENDING' %}
+
+                                        <span class="vp-status pending">
+                                            Pending
+                                        </span>
+
+                                    {% elif payable.status == 'PARTIALLY_PAID' %}
+
+                                        <span class="vp-status partial">
+                                            Partially Paid
+                                        </span>
+
+                                    {% elif payable.status == 'PAID' %}
+
+                                        <span class="vp-status paid">
+                                            Paid
+                                        </span>
+
+                                    {% elif payable.status == 'CANCELLED' %}
+
+                                        <span class="vp-status cancelled">
+                                            Cancelled
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="vp-status pending">
+                                            {{ payable.get_status_display }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <!-- Action -->
+
+                                <td>
+
+                                    <div class="vp-action-group">
+
+                                        <a
+                                            href="{% url 'vendor_payment_detail' payable.payment_id %}"
+                                            class="vp-action-btn"
+                                            title="View Payment"
+                                        >
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+
+
+                                        {% if payable.status != 'PAID' and payable.status != 'CANCELLED' %}
+
+                                            <a
+                                                href="{% url 'vendor_payment_create' payable.payment_id %}"
+                                                class="vp-pay-btn"
+                                            >
+                                                Pay
+                                            </a>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="vp-empty-state">
+
+                <div class="vp-empty-icon">
+                    <i class="fas fa-money-check-dollar"></i>
+                </div>
+
+                <h3 class="vp-empty-title">
+                    No Vendor Payables Found
+                </h3>
+
+                <p class="vp-empty-text">
+                    Vendor payables will be created automatically
+                    when a Manifest is created.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =========================================================
+       FILTER TOGGLE
+       ========================================================= */
+
+    function toggleVPFilters() {
+
+        const card =
+            document.getElementById('vpFilterCard');
+
+        const chevron =
+            document.getElementById('vpFilterChevron');
+
+        if (!card) {
+            return;
+        }
+
+        card.classList.toggle('collapsed');
+
+        if (card.classList.contains('collapsed')) {
+
+            chevron.innerHTML =
+                '<i class="fas fa-chevron-down"></i>';
+
+        } else {
+
+            chevron.innerHTML =
+                '<i class="fas fa-chevron-up"></i>';
+
+        }
+    }
+
+
+    /* =========================================================
+       ACTIVE FILTER INDICATOR
+       ========================================================= */
+
+    document.addEventListener(
+        'DOMContentLoaded',
+        function () {
+
+            const params =
+                new URLSearchParams(
+                    window.location.search
+                );
+
+            const activeDot =
+                document.getElementById(
+                    'vpFilterActiveDot'
+                );
+
+            if (!activeDot) {
+                return;
+            }
+
+            let hasFilter = false;
+
+            [
+                'payment_id',
+                'vendor',
+                'status',
+                'payment_date'
+            ].forEach(function (key) {
+
+                const value =
+                    params.get(key);
+
+                if (value && value.trim() !== '') {
+                    hasFilter = true;
+                }
+
+            });
+
+            if (hasFilter) {
+                activeDot.classList.add('active');
+            }
+
+        }
+    );
+
+</script>
+
+{% endblock %}

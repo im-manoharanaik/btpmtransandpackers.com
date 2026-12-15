@@ -1,0 +1,1650 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Make Vendor Payment
+{% endblock %}
+
+{% block content %}
+
+<style>
+    /* =========================================================
+       VENDOR PAYMENT - CREATE
+       ========================================================= */
+
+    .vp-create-page {
+        max-width: 1250px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* =========================================================
+       HEADER
+       ========================================================= */
+
+    .vp-create-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .vp-create-header-left {
+        min-width: 0;
+    }
+
+    .vp-create-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #64748b;
+        margin-bottom: 7px;
+    }
+
+    .vp-create-breadcrumb a {
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+    .vp-create-breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    .vp-create-title {
+        margin: 0;
+        color: #0f172a;
+        font-size: 24px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+    }
+
+    .vp-create-subtitle {
+        margin: 5px 0 0;
+        color: #64748b;
+        font-size: 13px;
+    }
+
+    .vp-create-header-actions {
+        display: flex;
+        gap: 9px;
+    }
+
+    /* =========================================================
+       BUTTONS
+       ========================================================= */
+
+    .vp-create-btn {
+        min-height: 40px;
+        padding: 0 15px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .18s ease;
+        white-space: nowrap;
+    }
+
+    .vp-create-btn-secondary {
+        background: #fff;
+        border-color: #dbe2ea;
+        color: #334155;
+    }
+
+    .vp-create-btn-secondary:hover {
+        background: #f8fafc;
+        color: #0f172a;
+    }
+
+    .vp-create-btn-primary {
+        background: #2563eb;
+        color: #fff;
+        border-color: #2563eb;
+        box-shadow: 0 2px 5px rgba(37, 99, 235, .18);
+    }
+
+    .vp-create-btn-primary:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .vp-create-btn-success {
+        background: #059669;
+        color: #fff;
+        border-color: #059669;
+        box-shadow: 0 2px 5px rgba(5, 150, 105, .16);
+    }
+
+    .vp-create-btn-success:hover {
+        background: #047857;
+        border-color: #047857;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .vp-create-btn:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    /* =========================================================
+       LAYOUT
+       ========================================================= */
+
+    .vp-create-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(300px, .85fr);
+        gap: 18px;
+        align-items: start;
+    }
+
+    .vp-create-main,
+    .vp-create-side {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    /* =========================================================
+       CARDS
+       ========================================================= */
+
+    .vp-create-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+        overflow: hidden;
+    }
+
+    .vp-create-card-header {
+        padding: 15px 18px;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .vp-create-card-title {
+        margin: 0;
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .vp-create-card-subtitle {
+        margin: 4px 0 0;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .vp-create-card-body {
+        padding: 18px;
+    }
+
+    /* =========================================================
+       FINANCIAL SUMMARY
+       ========================================================= */
+
+    .vp-create-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+    }
+
+    .vp-create-summary-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .vp-create-summary-label {
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .045em;
+        margin-bottom: 7px;
+    }
+
+    .vp-create-summary-value {
+        color: #0f172a;
+        font-size: 21px;
+        font-weight: 750;
+        line-height: 1.15;
+    }
+
+    .vp-create-summary-value.paid {
+        color: #047857;
+    }
+
+    .vp-create-summary-value.balance {
+        color: #b45309;
+    }
+
+    /* =========================================================
+       PAYABLE INFO
+       ========================================================= */
+
+    .vp-create-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .vp-create-info-item {
+        padding: 12px 14px;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .vp-create-info-item:nth-child(odd) {
+        border-right: 1px solid #eef2f7;
+    }
+
+    .vp-create-info-label {
+        display: block;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        margin-bottom: 5px;
+    }
+
+    .vp-create-info-value {
+        color: #0f172a;
+        font-size: 13px;
+        font-weight: 650;
+        word-break: break-word;
+    }
+
+    .vp-create-info-value a {
+        color: #2563eb;
+        text-decoration: none;
+    }
+
+    .vp-create-info-value a:hover {
+        text-decoration: underline;
+    }
+
+    .vp-create-muted {
+        color: #94a3b8;
+        font-weight: 500;
+    }
+
+    /* =========================================================
+       FORM
+       ========================================================= */
+
+    .vp-create-form {
+        display: flex;
+        flex-direction: column;
+        gap: 17px;
+    }
+
+    .vp-create-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .vp-create-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .vp-create-form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .vp-create-label {
+        color: #334155;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .vp-create-required {
+        color: #dc2626;
+        margin-left: 2px;
+    }
+
+    .vp-create-input,
+    .vp-create-select,
+    .vp-create-textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #d7dee8;
+        background: #fff;
+        color: #0f172a;
+        border-radius: 8px;
+        font-size: 13px;
+        padding: 10px 11px;
+        outline: none;
+        transition:
+            border-color .18s ease,
+            box-shadow .18s ease;
+    }
+
+    .vp-create-input,
+    .vp-create-select {
+        min-height: 40px;
+    }
+
+    .vp-create-textarea {
+        min-height: 95px;
+        resize: vertical;
+        line-height: 1.5;
+    }
+
+    .vp-create-input:focus,
+    .vp-create-select:focus,
+    .vp-create-textarea:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+    }
+
+    .vp-create-input::placeholder,
+    .vp-create-textarea::placeholder {
+        color: #94a3b8;
+    }
+
+    .vp-create-help {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.45;
+    }
+
+    .vp-create-help strong {
+        color: #b45309;
+    }
+
+    /* =========================================================
+       AMOUNT FIELD
+       ========================================================= */
+
+    .vp-create-amount-wrap {
+        position: relative;
+    }
+
+    .vp-create-amount-prefix {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748b;
+        font-size: 14px;
+        font-weight: 650;
+        pointer-events: none;
+    }
+
+    .vp-create-amount-input {
+        padding-left: 28px !important;
+        font-weight: 650;
+    }
+
+    .vp-create-balance-hint {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 3px;
+        font-size: 11px;
+        color: #64748b;
+    }
+
+    .vp-create-balance-hint strong {
+        color: #b45309;
+    }
+
+    /* =========================================================
+       PAYMENT TYPE QUICK BUTTONS
+       ========================================================= */
+
+    .vp-create-quick-amounts {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-top: 3px;
+    }
+
+    .vp-create-quick-btn {
+        border: 1px solid #dbe2ea;
+        background: #f8fafc;
+        color: #475569;
+        border-radius: 6px;
+        padding: 5px 9px;
+        font-size: 10px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+    .vp-create-quick-btn:hover {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        color: #1d4ed8;
+    }
+
+    /* =========================================================
+       FORM FOOTER
+       ========================================================= */
+
+    .vp-create-form-footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 9px;
+        padding-top: 3px;
+    }
+
+    /* =========================================================
+       SIDE INFORMATION
+       ========================================================= */
+
+    .vp-create-side-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .vp-create-side-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .vp-create-side-row:last-child {
+        border-bottom: 0;
+    }
+
+    .vp-create-side-label {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .vp-create-side-value {
+        color: #0f172a;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: right;
+        word-break: break-word;
+    }
+
+    /* =========================================================
+       PAYMENT NOTICE
+       ========================================================= */
+
+    .vp-create-notice {
+        border: 1px solid #dbeafe;
+        background: #eff6ff;
+        border-radius: 9px;
+        padding: 13px;
+    }
+
+    .vp-create-notice-title {
+        margin: 0 0 5px;
+        color: #1e40af;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .vp-create-notice-text {
+        margin: 0;
+        color: #475569;
+        font-size: 11px;
+        line-height: 1.55;
+    }
+
+    /* =========================================================
+       ALERTS
+       ========================================================= */
+
+    .vp-create-alerts {
+        margin-bottom: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .vp-create-alert {
+        padding: 11px 13px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.5;
+        border: 1px solid;
+    }
+
+    .vp-create-alert-success {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+        color: #065f46;
+    }
+
+    .vp-create-alert-error {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #991b1b;
+    }
+
+    .vp-create-alert-warning {
+        background: #fffbeb;
+        border-color: #fde68a;
+        color: #92400e;
+    }
+
+    .vp-create-alert-info {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        color: #1e40af;
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 1000px) {
+
+        .vp-create-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+    @media (max-width: 720px) {
+
+        .vp-create-page {
+            padding: 12px;
+        }
+
+        .vp-create-title {
+            font-size: 20px;
+        }
+
+        .vp-create-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .vp-create-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .vp-create-info-item:nth-child(odd) {
+            border-right: 0;
+        }
+
+        .vp-create-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .vp-create-form-group.full-width {
+            grid-column: auto;
+        }
+
+        .vp-create-header-actions {
+            width: 100%;
+        }
+
+        .vp-create-header-actions .vp-create-btn {
+            flex: 1;
+        }
+
+        .vp-create-form-footer {
+            flex-direction: column-reverse;
+        }
+
+        .vp-create-form-footer .vp-create-btn {
+            width: 100%;
+        }
+
+    }
+</style>
+
+
+<div class="vp-create-page">
+
+    <!-- =====================================================
+         HEADER
+         ===================================================== -->
+
+    <div class="vp-create-header">
+
+        <div class="vp-create-header-left">
+
+            <div class="vp-create-breadcrumb">
+
+                <a href="{% url 'vendor_payment_list' %}">
+                    Vendor Payments
+                </a>
+
+                <span>›</span>
+
+                <a href="{% url 'vendor_payment_detail' payable.payment_id %}">
+                    {{ payable.payment_id }}
+                </a>
+
+                <span>›</span>
+
+                <span>Make Payment</span>
+
+            </div>
+
+
+            <h1 class="vp-create-title">
+                Make Vendor Payment
+            </h1>
+
+
+            <p class="vp-create-subtitle">
+                Record a payment against {{ payable.payment_id }}
+                {% if payable.manifest %}
+                    · Manifest {{ payable.manifest.manifest_id }}
+                {% endif %}
+            </p>
+
+        </div>
+
+
+        <div class="vp-create-header-actions">
+
+            <a
+                href="{% url 'vendor_payment_detail' payable.payment_id %}"
+                class="vp-create-btn vp-create-btn-secondary"
+            >
+                ← Back
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DJANGO MESSAGES
+         ===================================================== -->
+
+    {% if messages %}
+
+        <div class="vp-create-alerts">
+
+            {% for message in messages %}
+
+                <div
+                    class="
+                        vp-create-alert
+                        {% if message.tags == 'success' %}
+                            vp-create-alert-success
+                        {% elif message.tags == 'error' %}
+                            vp-create-alert-error
+                        {% elif message.tags == 'warning' %}
+                            vp-create-alert-warning
+                        {% else %}
+                            vp-create-alert-info
+                        {% endif %}
+                    "
+                >
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         MAIN GRID
+         ===================================================== -->
+
+    <div class="vp-create-grid">
+
+
+        <!-- =================================================
+             MAIN COLUMN
+             ================================================= -->
+
+        <div class="vp-create-main">
+
+
+            <!-- =============================================
+                 PAYMENT SUMMARY
+                 ============================================= -->
+
+            <div class="vp-create-card">
+
+                <div class="vp-create-card-header">
+
+                    <h2 class="vp-create-card-title">
+                        Current Payable
+                    </h2>
+
+                    <p class="vp-create-card-subtitle">
+                        Payment must not exceed the outstanding balance.
+                    </p>
+
+                </div>
+
+
+                <div class="vp-create-card-body">
+
+                    <div class="vp-create-summary">
+
+
+                        <div class="vp-create-summary-box">
+
+                            <div class="vp-create-summary-label">
+                                Payable Amount
+                            </div>
+
+                            <div class="vp-create-summary-value">
+                                ₹{{ payable.amount|floatformat:2 }}
+                            </div>
+
+                        </div>
+
+
+                        <div class="vp-create-summary-box">
+
+                            <div class="vp-create-summary-label">
+                                Amount Paid
+                            </div>
+
+                            <div class="vp-create-summary-value paid">
+                                ₹{{ amount_paid|floatformat:2 }}
+                            </div>
+
+                        </div>
+
+
+                        <div class="vp-create-summary-box">
+
+                            <div class="vp-create-summary-label">
+                                Outstanding Balance
+                            </div>
+
+                            <div class="vp-create-summary-value balance">
+                                ₹{{ balance|floatformat:2 }}
+                            </div>
+
+                        </div>
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 PAYMENT FORM
+                 ============================================= -->
+
+            <div class="vp-create-card">
+
+                <div class="vp-create-card-header">
+
+                    <h2 class="vp-create-card-title">
+                        Payment Details
+                    </h2>
+
+                    <p class="vp-create-card-subtitle">
+                        Enter the details of the vendor payment transaction.
+                    </p>
+
+                </div>
+
+
+                <div class="vp-create-card-body">
+
+
+                    <form
+                        method="POST"
+                        class="vp-create-form"
+                        id="vendorPaymentForm"
+                        novalidate
+                    >
+
+                        {% csrf_token %}
+
+
+                        <div class="vp-create-form-grid">
+
+
+                            <!-- =================================
+                                 PAYMENT DATE
+                                 ================================= -->
+
+                            <div class="vp-create-form-group">
+
+                                <label
+                                    for="payment_date"
+                                    class="vp-create-label"
+                                >
+                                    Payment Date
+                                    <span class="vp-create-required">*</span>
+                                </label>
+
+
+                                <input
+                                    type="date"
+                                    id="payment_date"
+                                    name="payment_date"
+                                    class="vp-create-input"
+                                    value="{% if form_data.payment_date %}{{ form_data.payment_date }}{% elif today %}{{ today|date:'Y-m-d' }}{% endif %}"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <!-- =================================
+                                 PAYMENT MODE
+                                 ================================= -->
+
+                            <div class="vp-create-form-group">
+
+                                <label
+                                    for="payment_mode"
+                                    class="vp-create-label"
+                                >
+                                    Payment Mode
+                                    <span class="vp-create-required">*</span>
+                                </label>
+
+
+                                <select
+                                    id="payment_mode"
+                                    name="payment_mode"
+                                    class="vp-create-select"
+                                    required
+                                >
+
+                                    {% for value, label in payment_modes %}
+
+                                        <option
+                                            value="{{ value }}"
+                                            {% if form_data.payment_mode %}
+                                                {% if form_data.payment_mode == value %}
+                                                    selected
+                                                {% endif %}
+                                            {% elif value == 'BANK_TRANSFER' %}
+                                                selected
+                                            {% endif %}
+                                        >
+                                            {{ label }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- =================================
+                                 PAYMENT REFERENCE
+                                 ================================= -->
+
+                            <div class="vp-create-form-group full-width">
+
+                                <label
+                                    for="payment_ref_number"
+                                    class="vp-create-label"
+                                >
+                                    Payment Reference / UTR / Cheque #
+                                    <span class="vp-create-required">*</span>
+                                </label>
+
+
+                                <input
+                                    type="text"
+                                    id="payment_ref_number"
+                                    name="payment_ref_number"
+                                    class="vp-create-input"
+                                    value="{{ form_data.payment_ref_number|default:'' }}"
+                                    placeholder="Enter UTR, transaction number, cheque number or payment reference"
+                                    maxlength="100"
+                                    autocomplete="off"
+                                    required
+                                >
+
+
+                                <div class="vp-create-help">
+                                    Enter the bank transaction reference,
+                                    UTR number, cheque number or other payment reference.
+                                </div>
+
+                            </div>
+
+
+                            <!-- =================================
+                                 AMOUNT
+                                 ================================= -->
+
+                            <div class="vp-create-form-group full-width">
+
+                                <label
+                                    for="amount_paid"
+                                    class="vp-create-label"
+                                >
+                                    Amount Paid
+                                    <span class="vp-create-required">*</span>
+                                </label>
+
+
+                                <div class="vp-create-amount-wrap">
+
+                                    <span class="vp-create-amount-prefix">
+                                        ₹
+                                    </span>
+
+
+                                    <input
+                                        type="number"
+                                        id="amount_paid"
+                                        name="amount_paid"
+                                        class="vp-create-input vp-create-amount-input"
+                                        value="{{ form_data.amount_paid|default:'' }}"
+                                        placeholder="0.00"
+                                        min="0.01"
+                                        max="{{ balance }}"
+                                        step="0.01"
+                                        inputmode="decimal"
+                                        required
+                                    >
+
+                                </div>
+
+
+                                <div class="vp-create-balance-hint">
+
+                                    <span>
+                                        Maximum payment allowed
+                                    </span>
+
+                                    <strong>
+                                        ₹{{ balance|floatformat:2 }}
+                                    </strong>
+
+                                </div>
+
+
+                                <div class="vp-create-quick-amounts">
+
+                                    <button
+                                        type="button"
+                                        class="vp-create-quick-btn"
+                                        id="fillFullAmount"
+                                    >
+                                        Pay Full Balance
+                                    </button>
+
+                                    {% if balance > 0 %}
+
+                                        <button
+                                            type="button"
+                                            class="vp-create-quick-btn"
+                                            data-percent="25"
+                                        >
+                                            25%
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="vp-create-quick-btn"
+                                            data-percent="50"
+                                        >
+                                            50%
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="vp-create-quick-btn"
+                                            data-percent="75"
+                                        >
+                                            75%
+                                        </button>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- =================================
+                                 REMARKS
+                                 ================================= -->
+
+                            <div class="vp-create-form-group full-width">
+
+                                <label
+                                    for="remarks"
+                                    class="vp-create-label"
+                                >
+                                    Remarks
+                                </label>
+
+
+                                <textarea
+                                    id="remarks"
+                                    name="remarks"
+                                    class="vp-create-textarea"
+                                    placeholder="Add any additional payment remarks or notes..."
+                                >{{ form_data.remarks|default:'' }}</textarea>
+
+
+                                <div class="vp-create-help">
+                                    Optional. Use this field for internal payment notes.
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+
+                        <!-- =================================
+                             FORM FOOTER
+                             ================================= -->
+
+                        <div class="vp-create-form-footer">
+
+                            <a
+                                href="{% url 'vendor_payment_detail' payable.payment_id %}"
+                                class="vp-create-btn vp-create-btn-secondary"
+                            >
+                                Cancel
+                            </a>
+
+
+                            <button
+                                type="submit"
+                                class="vp-create-btn vp-create-btn-success"
+                                id="submitPaymentBtn"
+                                {% if balance <= 0 %}disabled{% endif %}
+                            >
+                                Record Payment
+                            </button>
+
+                        </div>
+
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =================================================
+             SIDEBAR
+             ================================================= -->
+
+        <div class="vp-create-side">
+
+
+            <!-- =============================================
+                 VENDOR
+                 ============================================= -->
+
+            <div class="vp-create-card">
+
+                <div class="vp-create-card-header">
+
+                    <h2 class="vp-create-card-title">
+                        Vendor
+                    </h2>
+
+                </div>
+
+
+                <div class="vp-create-card-body">
+
+                    {% if payable.vendor %}
+
+                        <div class="vp-create-side-list">
+
+
+                            <div class="vp-create-side-row">
+
+                                <span class="vp-create-side-label">
+                                    Vendor ID
+                                </span>
+
+                                <span class="vp-create-side-value">
+                                    {{ payable.vendor.vendor_code }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="vp-create-side-row">
+
+                                <span class="vp-create-side-label">
+                                    Vendor Name
+                                </span>
+
+                                <span class="vp-create-side-value">
+                                    {{ payable.vendor.vendor_name }}
+                                </span>
+
+                            </div>
+
+
+                            {% if payable.vendor.gstn %}
+
+                                <div class="vp-create-side-row">
+
+                                    <span class="vp-create-side-label">
+                                        GSTN
+                                    </span>
+
+                                    <span class="vp-create-side-value">
+                                        {{ payable.vendor.gstn }}
+                                    </span>
+
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if payable.vendor.pan %}
+
+                                <div class="vp-create-side-row">
+
+                                    <span class="vp-create-side-label">
+                                        PAN
+                                    </span>
+
+                                    <span class="vp-create-side-value">
+                                        {{ payable.vendor.pan }}
+                                    </span>
+
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if payable.vendor.city %}
+
+                                <div class="vp-create-side-row">
+
+                                    <span class="vp-create-side-label">
+                                        City
+                                    </span>
+
+                                    <span class="vp-create-side-value">
+                                        {{ payable.vendor.city }}
+                                    </span>
+
+                                </div>
+
+                            {% endif %}
+
+
+                        </div>
+
+                    {% else %}
+
+                        <span class="vp-create-muted">
+                            Vendor information unavailable.
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 MANIFEST
+                 ============================================= -->
+
+            <div class="vp-create-card">
+
+                <div class="vp-create-card-header">
+
+                    <h2 class="vp-create-card-title">
+                        Manifest
+                    </h2>
+
+                </div>
+
+
+                <div class="vp-create-card-body">
+
+                    {% if payable.manifest %}
+
+                        <div class="vp-create-side-list">
+
+
+                            <div class="vp-create-side-row">
+
+                                <span class="vp-create-side-label">
+                                    Manifest ID
+                                </span>
+
+                                <span class="vp-create-side-value">
+
+                                    <a
+                                        href="{% url 'manifest_detail' pk=payable.manifest.pk %}"
+                                    >
+                                        {{ payable.manifest.manifest_id }}
+                                    </a>
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="vp-create-side-row">
+
+                                <span class="vp-create-side-label">
+                                    Vehicle
+                                </span>
+
+                                <span class="vp-create-side-value">
+
+                                    {% if payable.manifest.vehicle_no %}
+                                        {{ payable.manifest.vehicle_no }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="vp-create-side-row">
+
+                                <span class="vp-create-side-label">
+                                    Origin
+                                </span>
+
+                                <span class="vp-create-side-value">
+
+                                    {% if payable.manifest.origin_branch %}
+                                        {{ payable.manifest.origin_branch }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="vp-create-side-row">
+
+                                <span class="vp-create-side-label">
+                                    Destination
+                                </span>
+
+                                <span class="vp-create-side-value">
+
+                                    {% if payable.manifest.destination_branch %}
+                                        {{ payable.manifest.destination_branch }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+
+                        </div>
+
+                    {% else %}
+
+                        <span class="vp-create-muted">
+                            Manifest information unavailable.
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================================
+                 PAYMENT NOTICE
+                 ============================================= -->
+
+            <div class="vp-create-card">
+
+                <div class="vp-create-card-body">
+
+                    <div class="vp-create-notice">
+
+                        <h3 class="vp-create-notice-title">
+                            Payment Processing
+                        </h3>
+
+                        <p class="vp-create-notice-text">
+                            Payments are recorded as individual transactions.
+                            You can make a partial payment now and pay the
+                            remaining balance later. The payable status will
+                            automatically update to Pending, Partially Paid
+                            or Paid.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('vendorPaymentForm');
+    const amountInput = document.getElementById('amount_paid');
+    const submitButton = document.getElementById('submitPaymentBtn');
+    const fullAmountButton = document.getElementById('fillFullAmount');
+
+    const maxBalance = parseFloat(
+        '{{ balance|default:"0" }}'
+    ) || 0;
+
+
+    /* =====================================================
+       FORMAT DECIMAL
+       ===================================================== */
+
+    function roundAmount(value) {
+
+        return Math.round(
+            (value + Number.EPSILON) * 100
+        ) / 100;
+
+    }
+
+
+    /* =====================================================
+       FULL BALANCE
+       ===================================================== */
+
+    if (fullAmountButton) {
+
+        fullAmountButton.addEventListener(
+            'click',
+            function () {
+
+                if (maxBalance > 0) {
+
+                    amountInput.value =
+                        maxBalance.toFixed(2);
+
+                    validateAmount();
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       PERCENTAGE BUTTONS
+       ===================================================== */
+
+    document
+        .querySelectorAll(
+            '.vp-create-quick-btn[data-percent]'
+        )
+        .forEach(function (button) {
+
+            button.addEventListener(
+                'click',
+                function () {
+
+                    const percentage =
+                        parseFloat(
+                            button.dataset.percent
+                        );
+
+                    if (
+                        isNaN(percentage)
+                        || maxBalance <= 0
+                    ) {
+                        return;
+                    }
+
+
+                    let value =
+                        maxBalance *
+                        percentage /
+                        100;
+
+
+                    value =
+                        roundAmount(value);
+
+
+                    if (value > maxBalance) {
+                        value = maxBalance;
+                    }
+
+
+                    amountInput.value =
+                        value.toFixed(2);
+
+
+                    validateAmount();
+
+                }
+            );
+
+        });
+
+
+    /* =====================================================
+       AMOUNT VALIDATION
+       ===================================================== */
+
+    function validateAmount() {
+
+        const value =
+            parseFloat(
+                amountInput.value
+            );
+
+
+        if (
+            isNaN(value)
+            || value <= 0
+        ) {
+
+            amountInput.setCustomValidity(
+                'Please enter a payment amount greater than zero.'
+            );
+
+            if (submitButton) {
+                submitButton.disabled = true;
+            }
+
+            return false;
+        }
+
+
+        if (value > maxBalance) {
+
+            amountInput.setCustomValidity(
+                'Payment cannot exceed the outstanding balance of ₹'
+                + maxBalance.toFixed(2)
+                + '.'
+            );
+
+            if (submitButton) {
+                submitButton.disabled = true;
+            }
+
+            return false;
+        }
+
+
+        amountInput.setCustomValidity('');
+
+
+        if (submitButton) {
+            submitButton.disabled = false;
+        }
+
+
+        return true;
+
+    }
+
+
+    /* =====================================================
+       INPUT EVENT
+       ===================================================== */
+
+    if (amountInput) {
+
+        amountInput.addEventListener(
+            'input',
+            validateAmount
+        );
+
+        amountInput.addEventListener(
+            'change',
+            validateAmount
+        );
+
+    }
+
+
+    /* =====================================================
+       FORM SUBMIT
+       ===================================================== */
+
+    if (form) {
+
+        form.addEventListener(
+            'submit',
+            function (event) {
+
+                if (!validateAmount()) {
+
+                    event.preventDefault();
+
+                    amountInput.focus();
+
+                    return false;
+
+                }
+
+
+                const reference =
+                    document
+                        .getElementById(
+                            'payment_ref_number'
+                        );
+
+
+                if (
+                    !reference
+                    || !reference.value.trim()
+                ) {
+
+                    event.preventDefault();
+
+                    if (reference) {
+
+                        reference.setCustomValidity(
+                            'Payment reference number is required.'
+                        );
+
+                        reference.reportValidity();
+
+                    }
+
+                    return false;
+
+                }
+
+
+                if (reference) {
+                    reference.setCustomValidity('');
+                }
+
+
+                const paymentDate =
+                    document.getElementById(
+                        'payment_date'
+                    );
+
+
+                if (
+                    !paymentDate
+                    || !paymentDate.value
+                ) {
+
+                    event.preventDefault();
+
+                    if (paymentDate) {
+                        paymentDate.reportValidity();
+                    }
+
+                    return false;
+
+                }
+
+
+                /*
+                 * Prevent accidental double submission.
+                 */
+
+                if (submitButton) {
+
+                    submitButton.disabled = true;
+
+                    submitButton.innerHTML =
+                        'Processing Payment...';
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       INITIAL VALIDATION
+       ===================================================== */
+
+    validateAmount();
+
+});
+</script>
+
+{% endblock %}

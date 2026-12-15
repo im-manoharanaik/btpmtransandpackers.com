@@ -1,0 +1,557 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* =========================================================
+       EMPLOYEE ADD
+       ========================================================= */
+
+    .employee-page {
+        max-width: 1250px;
+        margin: 24px auto;
+        padding: 0 18px 40px;
+    }
+
+    .employee-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    /* =========================================================
+       HEADER
+       ========================================================= */
+
+    .employee-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 18px 22px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .employee-header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .employee-header-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .employee-header h2 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .employee-header p {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    /* =========================================================
+       FORM BODY
+       ========================================================= */
+
+    .employee-body {
+        padding: 22px;
+    }
+
+    /* =========================================================
+       SECTION
+       ========================================================= */
+
+    .form-section {
+        margin-bottom: 26px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        padding-bottom: 9px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .section-heading i {
+        color: #2563eb;
+        font-size: 14px;
+    }
+
+    .section-heading span {
+        color: #1f2937;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    /* =========================================================
+       FORM GRID
+       ========================================================= */
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px 17px;
+    }
+
+    .form-field {
+        min-width: 0;
+    }
+
+    .form-field.full-width {
+        grid-column: 1 / -1;
+    }
+
+    /* =========================================================
+       LABEL
+       ========================================================= */
+
+    .form-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .required {
+        color: #dc2626;
+        margin-left: 2px;
+    }
+
+    /* =========================================================
+       INPUTS
+       ========================================================= */
+
+    .form-field input:not([type="checkbox"]):not([type="radio"]),
+    .form-field select,
+    .form-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 38px;
+        padding: 8px 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 7px;
+        background: #fff;
+        color: #1f2937;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: border-color .15s ease,
+                    box-shadow .15s ease;
+    }
+
+    .form-field textarea {
+        min-height: 82px;
+        resize: vertical;
+    }
+
+    .form-field input:not([type="checkbox"]):not([type="radio"]):focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+    }
+
+    .form-field input[type="file"] {
+        padding: 7px 9px;
+        min-height: 38px;
+    }
+
+    /* =========================================================
+       CHECKBOX
+       ========================================================= */
+
+    .checkbox-field {
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-top: 22px;
+    }
+
+    .checkbox-field input {
+        width: 16px;
+        height: 16px;
+        accent-color: #2563eb;
+    }
+
+    .checkbox-field label {
+        margin: 0;
+        color: #374151;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    /* =========================================================
+       HELP / ERRORS
+       ========================================================= */
+
+    .help-text {
+        margin-top: 4px;
+        font-size: 11px;
+        line-height: 1.4;
+        color: #9ca3af;
+    }
+
+    .field-errors {
+        margin-top: 4px;
+        color: #dc2626;
+        font-size: 11px;
+    }
+
+    .form-errors {
+        margin-bottom: 20px;
+        padding: 12px 14px;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 12px;
+    }
+
+    .form-errors div + div {
+        margin-top: 4px;
+    }
+
+    /* =========================================================
+       ACTIONS
+       ========================================================= */
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 9px;
+        padding-top: 18px;
+        margin-top: 5px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .btn {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 16px;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .15s ease;
+    }
+
+    .btn-secondary {
+        background: #fff;
+        color: #374151;
+        border: 1px solid #d1d5db;
+    }
+
+    .btn-secondary:hover {
+        background: #f8fafc;
+        border-color: #9ca3af;
+    }
+
+    .btn-primary {
+        background: #2563eb;
+        color: #fff;
+        border: 1px solid #2563eb;
+    }
+
+    .btn-primary:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+    }
+
+    /* =========================================================
+       MOBILE
+       ========================================================= */
+
+    @media (max-width: 1050px) {
+
+        .form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 650px) {
+
+        .employee-page {
+            margin: 14px auto;
+            padding: 0 10px 25px;
+        }
+
+        .employee-header {
+            padding: 15px;
+        }
+
+        .employee-body {
+            padding: 15px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-field.full-width {
+            grid-column: auto;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .btn {
+            width: 100%;
+        }
+
+    }
+</style>
+
+
+<div class="employee-page">
+
+    <div class="employee-card">
+
+        <!-- =====================================================
+             HEADER
+             ===================================================== -->
+
+        <div class="employee-header">
+
+            <div class="employee-header-left">
+
+                <div class="employee-header-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+
+                <div>
+
+                    <h2>Add Employee</h2>
+
+                    <p>
+                        Create a new employee record and maintain employee information.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             BODY
+             ===================================================== -->
+
+        <div class="employee-body">
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+                novalidate
+            >
+
+                {% csrf_token %}
+
+
+                <!-- =================================================
+                     NON FIELD ERRORS
+                     ================================================= -->
+
+                {% if form.non_field_errors %}
+
+                    <div class="form-errors">
+
+                        {% for error in form.non_field_errors %}
+
+                            <div>
+                                {{ error }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- =================================================
+                     EMPLOYEE INFORMATION
+                     ================================================= -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+
+                        <i class="fas fa-id-card"></i>
+
+                        <span>
+                            Employee Information
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+                        {% for field in form %}
+
+                            <div
+                                class="
+                                    form-field
+
+                                    {% if field.name == 'address' %}
+                                        full-width
+                                    {% elif field.name == 'current_address' %}
+                                        full-width
+                                    {% elif field.name == 'permanent_address' %}
+                                        full-width
+                                    {% elif field.name == 'remarks' %}
+                                        full-width
+                                    {% elif field.name == 'remark' %}
+                                        full-width
+                                    {% endif %}
+                                "
+                            >
+
+                                {% if field.field.widget.input_type == "checkbox" %}
+
+                                    <div class="checkbox-field">
+
+                                        {{ field }}
+
+                                        <label
+                                            for="{{ field.id_for_label }}"
+                                        >
+
+                                            {{ field.label }}
+
+                                            {% if field.field.required %}
+                                                <span class="required">*</span>
+                                            {% endif %}
+
+                                        </label>
+
+                                    </div>
+
+                                {% else %}
+
+                                    <label
+                                        class="form-label"
+                                        for="{{ field.id_for_label }}"
+                                    >
+
+                                        {{ field.label }}
+
+                                        {% if field.field.required %}
+                                            <span class="required">*</span>
+                                        {% endif %}
+
+                                    </label>
+
+
+                                    {{ field }}
+
+                                {% endif %}
+
+
+                                {% if field.help_text %}
+
+                                    <div class="help-text">
+                                        {{ field.help_text }}
+                                    </div>
+
+                                {% endif %}
+
+
+                                {% if field.errors %}
+
+                                    <div class="field-errors">
+
+                                        {% for error in field.errors %}
+
+                                            <div>
+                                                {{ error }}
+                                            </div>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     ACTIONS
+                     ================================================= -->
+
+                <div class="form-actions">
+
+                    <a
+                        href="{% url 'employee_list' %}"
+                        class="btn btn-secondary"
+                    >
+
+                        <i class="fas fa-arrow-left"></i>
+
+                        Cancel
+
+                    </a>
+
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+
+                        <i class="fas fa-user-plus"></i>
+
+                        Add Employee
+
+                    </button>
+
+                </div>
+
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

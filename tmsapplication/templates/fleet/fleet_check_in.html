@@ -1,0 +1,957 @@
+{% extends "base.html" %}
+
+{% block title %}
+Fleet Check-In - DI - TMS TMS
+{% endblock %}
+
+{% block page_title %}
+Fleet Check-In
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+/* ============================================================
+   PAGE
+============================================================ */
+
+.checkin-page {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+
+/* ============================================================
+   HEADER
+============================================================ */
+
+.checkin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    margin-bottom: 20px;
+}
+
+.checkin-title-area {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.checkin-title {
+    margin: 0;
+
+    color: #071739;
+
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.checkin-subtitle {
+    margin: 0;
+
+    color: #6b7280;
+
+    font-size: 12px;
+}
+
+.checkin-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 9px 13px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+
+    color: #374151;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   CARD
+============================================================ */
+
+.checkin-card {
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+
+    box-shadow:
+        0 2px 8px rgba(15, 23, 42, .05);
+
+    overflow: hidden;
+}
+
+.checkin-card-header {
+    padding: 18px 20px;
+
+    background: #f8fafc;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.checkin-card-title {
+    margin: 0;
+
+    color: #071739;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.checkin-card-subtitle {
+    margin: 4px 0 0;
+
+    color: #6b7280;
+
+    font-size: 10px;
+}
+
+
+/* ============================================================
+   FORM
+============================================================ */
+
+.checkin-form {
+    padding: 22px;
+}
+
+.form-row {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+
+    margin-bottom: 16px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full {
+    grid-column: 1 / -1;
+}
+
+.form-label {
+    margin-bottom: 7px;
+
+    color: #374151;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.required {
+    color: #dc2626;
+}
+
+.form-control {
+    width: 100%;
+
+    min-height: 42px;
+
+    padding: 9px 11px;
+
+    background: #ffffff;
+
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+
+    color: #111827;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    outline: none;
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.form-control:focus {
+    border-color: #2563eb;
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, .10);
+}
+
+textarea.form-control {
+    min-height: 90px;
+
+    resize: vertical;
+}
+
+select.form-control {
+    cursor: pointer;
+}
+
+
+/* ============================================================
+   KM INPUT
+============================================================ */
+
+.km-input-wrapper {
+    position: relative;
+}
+
+.km-input-wrapper .form-control {
+    padding-right: 55px;
+}
+
+.km-unit {
+    position: absolute;
+
+    top: 50%;
+    right: 11px;
+
+    transform: translateY(-50%);
+
+    color: #6b7280;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    pointer-events: none;
+}
+
+
+/* ============================================================
+   CURRENT DATE
+============================================================ */
+
+.current-date-box {
+    min-height: 42px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 9px 11px;
+
+    background: #f8fafc;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+
+    color: #374151;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.current-date-box i {
+    margin-right: 8px;
+
+    color: #2563eb;
+}
+
+
+/* ============================================================
+   PREVIOUS KM
+============================================================ */
+
+.previous-km-box {
+    min-height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding: 9px 11px;
+
+    background: #f0fdf4;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 7px;
+}
+
+.previous-km-label {
+    color: #166534;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.previous-km-value {
+    color: #15803d;
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+
+/* ============================================================
+   HELP TEXT
+============================================================ */
+
+.help-text {
+    margin-top: 5px;
+
+    color: #9ca3af;
+
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+
+/* ============================================================
+   ERRORS
+============================================================ */
+
+.form-errors {
+    margin-bottom: 18px;
+
+    padding: 12px 14px;
+
+    background: #fef2f2;
+
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+
+    color: #991b1b;
+
+    font-size: 11px;
+}
+
+.form-errors ul {
+    margin: 5px 0 0;
+
+    padding-left: 18px;
+}
+
+.field-error {
+    margin-top: 5px;
+
+    color: #dc2626;
+
+    font-size: 9px;
+}
+
+
+/* ============================================================
+   ACTIONS
+============================================================ */
+
+.form-actions {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    padding-top: 20px;
+
+    margin-top: 5px;
+
+    border-top: 1px solid #e5e7eb;
+}
+
+.btn {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    min-height: 40px;
+
+    padding: 9px 16px;
+
+    border: 0;
+    border-radius: 7px;
+
+    font-family: inherit;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        transform .1s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-back {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.btn-back:hover {
+    background: #e5e7eb;
+    color: #111827;
+}
+
+.btn-checkin {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.btn-checkin:hover {
+    background: #15803d;
+    color: #ffffff;
+}
+
+
+/* ============================================================
+   PROCESS INFO
+============================================================ */
+
+.process-info {
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 10px;
+
+    margin-top: 15px;
+}
+
+.process-step {
+    padding: 13px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.process-step-number {
+    width: 25px;
+    height: 25px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 8px;
+
+    background: #eff6ff;
+
+    border-radius: 50%;
+
+    color: #2563eb;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.process-step-title {
+    margin-bottom: 3px;
+
+    color: #111827;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.process-step-text {
+    color: #6b7280;
+
+    font-size: 9px;
+    line-height: 1.4;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+
+@media (max-width: 700px) {
+
+    .checkin-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .checkin-date {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group.full {
+        grid-column: auto;
+    }
+
+    .process-info {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .checkin-form {
+        padding: 16px;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn {
+        width: 100%;
+    }
+
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="checkin-page">
+
+
+    <!-- ========================================================
+         HEADER
+    ========================================================= -->
+
+    <div class="checkin-header">
+
+        <div class="checkin-title-area">
+
+            <h1 class="checkin-title">
+                Fleet Check-In
+            </h1>
+
+            <p class="checkin-subtitle">
+                Record a vehicle movement. Multiple check-ins are allowed each day after the previous movement is checked out.
+            </p>
+
+        </div>
+
+
+        <div class="checkin-date">
+
+            <i class="fas fa-calendar-day"></i>
+
+            {{ today|date:"d M Y" }}
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================================
+         FORM CARD
+    ========================================================= -->
+
+    <div class="checkin-card">
+
+
+        <div class="checkin-card-header">
+
+            <h2 class="checkin-card-title">
+                Vehicle Check-In
+            </h2>
+
+            <p class="checkin-card-subtitle">
+                Date and check-in time are recorded automatically for each movement
+            </p>
+
+            <p class="checkin-card-subtitle" style="margin-top: 8px; color: #166534; font-size: 11px; line-height: 1.5;">
+                Multiple check-ins per day are supported. A vehicle must not have another active OPEN entry.
+                Complete checkout for the previous movement before checking in again.
+            </p>
+
+        </div>
+
+
+        <form
+            method="POST"
+            class="checkin-form"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- =================================================
+                 FORM ERRORS
+            ================================================== -->
+
+            {% if form.non_field_errors %}
+
+                <div class="form-errors">
+
+                    <strong>
+                        Please correct the following:
+                    </strong>
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- =================================================
+                 VEHICLE + DATE
+            ================================================== -->
+
+            <div class="form-row">
+
+
+                <!-- VEHICLE -->
+
+                <div class="form-group">
+
+                    <label
+                        class="form-label"
+                        for="{{ form.fleet.id_for_label }}"
+                    >
+
+                        Vehicle
+
+                        <span class="required">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    {{ form.fleet }}
+
+
+                    {% if form.fleet.errors %}
+
+                        <div class="field-error">
+
+                            {{ form.fleet.errors }}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- DATE -->
+
+                <div class="form-group">
+
+                    <label class="form-label">
+                        Date
+                    </label>
+
+                    <div class="current-date-box">
+
+                        <i class="fas fa-calendar-day"></i>
+
+                        {{ today|date:"d M Y" }}
+
+                    </div>
+
+                    <div class="help-text">
+
+                        Date is automatically set to today's date.
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- =================================================
+                 OPENING KM + PREVIOUS KM
+            ================================================== -->
+
+            <div class="form-row">
+
+
+                <!-- OPENING KM -->
+
+                <div class="form-group">
+
+                    <label
+                        class="form-label"
+                        for="{{ form.opening_km.id_for_label }}"
+                    >
+
+                        Opening KM
+
+                        <span class="required">
+                            *
+                        </span>
+
+                    </label>
+
+
+                    <div class="km-input-wrapper">
+
+                        {{ form.opening_km }}
+
+                        <span class="km-unit">
+                            KM
+                        </span>
+
+                    </div>
+
+
+                    {% if form.opening_km.errors %}
+
+                        <div class="field-error">
+
+                            {{ form.opening_km.errors }}
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <div class="help-text">
+
+                        Enter the current odometer reading. It must not be lower than the last completed closing reading.
+
+                    </div>
+
+                </div>
+
+
+                <!-- PREVIOUS CLOSING KM -->
+
+                <div class="form-group">
+
+                    <label class="form-label">
+                        Last Completed Movement — Closing KM
+                    </label>
+
+
+                    {% if previous_entry %}
+
+                        <div class="previous-km-box">
+
+                            <span class="previous-km-label">
+
+                                Last Completed Closing Reading
+
+                            </span>
+
+                            <span class="previous-km-value">
+
+                                {{ previous_entry.closing_km|floatformat:2 }}
+                                KM
+
+                            </span>
+
+                        </div>
+
+                        <div class="help-text">
+
+                            The new opening KM must be equal to or greater than the last completed closing reading.
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="previous-km-box">
+
+                            <span class="previous-km-label">
+
+                                First Entry
+
+                            </span>
+
+                            <span class="previous-km-value">
+
+                                No Completed Movement
+
+                            </span>
+
+                        </div>
+
+                        <div class="help-text">
+
+                            Enter the current odometer reading. For subsequent movements, use the latest closing KM as a reference.
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+
+            </div>
+
+
+            <!-- =================================================
+                 REMARKS
+            ================================================== -->
+
+            <div class="form-row">
+
+                <div class="form-group full">
+
+                    <label
+                        class="form-label"
+                        for="{{ form.remarks.id_for_label }}"
+                    >
+
+                        Remarks
+
+                    </label>
+
+
+                    {{ form.remarks }}
+
+
+                    {% if form.remarks.errors %}
+
+                        <div class="field-error">
+
+                            {{ form.remarks.errors }}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ACTIONS
+            ================================================== -->
+
+            <div class="form-actions">
+
+
+                <a
+                    href="{% url 'fleet_kilometer_entry' %}"
+                    class="btn btn-back"
+                >
+
+                    <i class="fas fa-arrow-left"></i>
+
+                    Back
+
+                </a>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-checkin"
+                >
+
+                    <i class="fas fa-right-to-bracket"></i>
+
+                    Check In Vehicle
+
+                </button>
+
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+
+    <!-- ========================================================
+         PROCESS INFORMATION
+    ========================================================= -->
+
+    <div class="process-info">
+
+
+        <div class="process-step">
+
+            <div class="process-step-number">
+                1
+            </div>
+
+            <div class="process-step-title">
+                Check-In
+            </div>
+
+            <div class="process-step-text">
+                Select the vehicle and enter its current opening
+                odometer reading.
+            </div>
+
+        </div>
+
+
+        <div class="process-step">
+
+            <div class="process-step-number">
+                2
+            </div>
+
+            <div class="process-step-title">
+                Vehicle Active
+            </div>
+
+            <div class="process-step-text">
+                The kilometer entry remains OPEN while
+                the vehicle is operating.
+            </div>
+
+        </div>
+
+
+        <div class="process-step">
+
+            <div class="process-step-number">
+                3
+            </div>
+
+            <div class="process-step-title">
+                Check-Out
+            </div>
+
+            <div class="process-step-text">
+                Enter the closing KM at the end of the
+                vehicle's operation.
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+{% endblock %}

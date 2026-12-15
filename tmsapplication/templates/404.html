@@ -1,0 +1,153 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Page Not Found </title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #eef4ff, #f8fbff);
+            color: #172554;
+            padding: 20px;
+        }
+
+        .error-container {
+            width: 100%;
+            max-width: 650px;
+            padding: 50px 30px;
+            text-align: center;
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.10);
+            animation: appear 0.7s ease;
+        }
+
+        .error-code {
+            font-size: clamp(90px, 20vw, 150px);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -8px;
+            color: #2563eb;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        h1 {
+            font-size: clamp(25px, 5vw, 36px);
+            margin: 25px 0 15px;
+        }
+
+        p {
+            color: #64748b;
+            line-height: 1.8;
+            margin-bottom: 28px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 23px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.25s ease;
+        }
+
+        .btn-primary {
+            color: #fff;
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            color: #1e293b;
+            background: #f1f5f9;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
+        }
+
+        .brand {
+            margin-top: 35px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .brand strong {
+            color: #1d4ed8;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @media (max-width: 480px) {
+            .error-container {
+                padding: 40px 20px;
+            }
+
+            .error-code {
+                letter-spacing: -4px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="error-container">
+        <div class="error-code">404</div>
+
+        <h1>Oops! Page Not Found</h1>
+
+        <p>
+            The page you are trying to access does not exist,
+            may have been moved, or the URL may be incorrect.
+            Please check the address and try again.
+        </p>
+
+        <div class="actions">
+            <a href="/" class="btn btn-primary">← Back to Home</a>
+            <a href="/login/" class="btn btn-secondary">Login to TMS</a>
+        </div>
+
+        <div class="brand">
+            Powered by <strong>DI - TMS</strong>
+        </div>
+    </main>
+</body>
+</html>

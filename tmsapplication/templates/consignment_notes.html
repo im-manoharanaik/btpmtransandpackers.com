@@ -1,0 +1,780 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Download Consignment Notes
+{% endblock %}
+
+{% block page_title %}
+    Download Consignment Notes
+{% endblock %}
+
+{% block breadcrumb %}
+    Consignment Notes
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* ============================================================
+   CONSIGNMENT NOTE DOWNLOAD
+   ============================================================ */
+
+.consignment-page {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding: 4px 0 24px;
+    color: #172033;
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.consignment-card {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e4e7ec;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(16,24,40,.05);
+    overflow: hidden;
+}
+
+/* HEADER */
+
+.consignment-card-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 76px;
+    padding: 15px 20px;
+    background: #fbfcfe;
+    border-bottom: 1px solid #e4e7ec;
+}
+
+.consignment-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 15px;
+}
+
+.consignment-card-header h2 {
+    margin: 0 0 3px;
+    color: #172033;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 750;
+}
+
+.consignment-card-header p {
+    margin: 0;
+    color: #667085;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* FORM */
+
+.consignment-form {
+    padding: 20px;
+}
+
+.form-group {
+    margin: 0;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 7px;
+    color: #344054;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form-label i {
+    width: 15px;
+    color: #2563eb;
+    text-align: center;
+}
+
+.consignment-textarea {
+    display: block;
+    width: 100%;
+    min-height: 145px;
+    padding: 11px 13px;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    background: #fff;
+    color: #101828;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: .18s ease;
+    box-sizing: border-box;
+}
+
+.consignment-textarea::placeholder {
+    color: #98a2b3;
+}
+
+.consignment-textarea:hover {
+    border-color: #b8c0cc;
+}
+
+.consignment-textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+}
+
+.form-help {
+    margin-top: 6px;
+    color: #667085;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* EXAMPLE BOX */
+
+.example-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    background: #f8fbff;
+    color: #667085;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.example-box i {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: #2563eb;
+}
+
+.example-box strong {
+    color: #344054;
+}
+
+.example-number {
+    color: #2563eb;
+    font-family: "Courier New", monospace;
+    font-weight: 650;
+}
+
+/* ============================================================
+   COPY SELECTION
+   ============================================================ */
+
+.copy-selection {
+    margin-top: 22px;
+    padding: 17px;
+    border: 1px solid #e4e7ec;
+    border-radius: 9px;
+    background: #fbfcfe;
+}
+
+.copy-selection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.copy-selection-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.copy-selection-title i {
+    color: #2563eb;
+    font-size: 15px;
+}
+
+.copy-selection-title h3 {
+    margin: 0;
+    color: #344054;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.copy-selection-subtitle {
+    margin: 4px 0 0 24px;
+    color: #667085;
+    font-size: 11px;
+}
+
+.copy-selection-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.copy-action-btn {
+    padding: 6px 10px;
+    border: 1px solid #d0d5dd;
+    border-radius: 6px;
+    background: #fff;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.copy-action-btn:hover {
+    background: #eff6ff;
+    border-color: #2563eb;
+}
+
+.copy-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.copy-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #e4e7ec;
+    border-radius: 7px;
+    background: #fff;
+    color: #344054;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: .18s ease;
+    box-sizing: border-box;
+}
+
+.copy-option:hover {
+    border-color: #2563eb;
+    background: #f8fbff;
+}
+
+.copy-option:has(input:checked) {
+    border-color: #93b4f8;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.copy-option input {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    margin: 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.copy-option span {
+    flex: 1;
+}
+
+.copy-selection-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 13px;
+    padding-top: 11px;
+    border-top: 1px solid #e4e7ec;
+}
+
+.copy-selection-count {
+    color: #667085;
+    font-size: 11px;
+}
+
+.copy-selection-count strong {
+    color: #2563eb;
+}
+
+/* ACTION BUTTON */
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #eef1f5;
+}
+
+.download-button {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(16,24,40,.08);
+    transition: .18s ease;
+}
+
+.download-button:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 4px 10px rgba(37,99,235,.18);
+    transform: translateY(-1px);
+}
+
+.download-button:active {
+    transform: translateY(0);
+}
+
+.download-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 768px) {
+    .consignment-card-header {
+        padding: 14px 16px;
+    }
+
+    .consignment-form {
+        padding: 16px;
+    }
+
+    .copy-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .form-actions {
+        justify-content: stretch;
+    }
+
+    .download-button {
+        width: 100%;
+    }
+}
+
+@media(max-width: 480px) {
+    .consignment-card-header {
+        align-items: flex-start;
+    }
+
+    .consignment-icon {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+
+    .consignment-card-header h2 {
+        font-size: 15px;
+    }
+
+    .consignment-textarea {
+        min-height: 130px;
+    }
+
+    .copy-selection-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .copy-options {
+        grid-template-columns: 1fr;
+    }
+
+    .copy-selection-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+
+
+<div class="consignment-page">
+
+    <div class="consignment-card">
+
+        <!-- =====================================
+             HEADER
+        ====================================== -->
+
+        <div class="consignment-card-header">
+
+            <div class="consignment-icon">
+                <i class="fas fa-file-lines"></i>
+            </div>
+
+            <div>
+                <h2>Download Consignment Notes</h2>
+
+                <p>
+                    Enter consignment numbers and select the copies
+                    required for printing or downloading.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             FORM
+        ====================================== -->
+
+        <form method="get"
+              action="{% url 'download_consignment_note' %}"
+              class="consignment-form"
+              id="consignmentForm">
+
+            <!-- CONSIGNMENT NUMBERS -->
+
+            <div class="form-group">
+
+                <label for="consignments" class="form-label">
+
+                    <i class="fas fa-list-ol"></i>
+
+                    Consignment Numbers
+
+                </label>
+
+                <textarea
+                    name="consignments"
+                    id="consignments"
+                    class="consignment-textarea"
+                    placeholder="Enter consignment numbers here..."
+                    required
+                >{{ request.GET.consignments|default:'' }}</textarea>
+
+                <div class="form-help">
+                    Enter multiple consignment numbers separated
+                    by spaces, commas or new lines.
+                </div>
+
+                <div class="example-box">
+
+                    <i class="fas fa-circle-info"></i>
+
+                    <div>
+
+                        <strong>Example:</strong>
+
+                        <span class="example-number">
+                            20250000001 20250000002 20250000003
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================
+                 COPY SELECTION
+            ====================================== -->
+
+            <div class="copy-selection">
+
+                <div class="copy-selection-header">
+
+                    <div>
+
+                        <div class="copy-selection-title">
+
+                            <i class="fas fa-copy"></i>
+
+                            <h3>Select Consignment Note Copies</h3>
+
+                        </div>
+
+                        <p class="copy-selection-subtitle">
+                            Choose one or more copies to generate.
+                        </p>
+
+                    </div>
+
+                    <div class="copy-selection-actions">
+
+                        <button type="button"
+                                class="copy-action-btn"
+                                id="selectAllCopies">
+                            Select All
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div class="copy-options">
+
+                    <label class="copy-option">
+
+                        <input
+                            type="checkbox"
+                            name="copies"
+                            value="CONSIGNOR"
+                            checked
+                        >
+
+                        <span>Consignor Copy</span>
+
+                    </label>
+
+
+                    <label class="copy-option">
+
+                        <input
+                            type="checkbox"
+                            name="copies"
+                            value="CONSIGNEE"
+                            checked
+                        >
+
+                        <span>Consignee Copy</span>
+
+                    </label>
+
+
+                    <label class="copy-option">
+
+                        <input
+                            type="checkbox"
+                            name="copies"
+                            value="POD"
+                            checked
+                        >
+
+                        <span>POD Copy</span>
+
+                    </label>
+
+
+                    <label class="copy-option">
+
+                        <input
+                            type="checkbox"
+                            name="copies"
+                            value="DRIVER"
+                        >
+
+                        <span>Driver Copy</span>
+
+                    </label>
+
+
+                    <label class="copy-option">
+
+                        <input
+                            type="checkbox"
+                            name="copies"
+                            value="ACCOUNTS"
+                        >
+
+                        <span>Accounts Copy</span>
+
+                    </label>
+
+                </div>
+
+
+                <div class="copy-selection-footer">
+
+                    <div class="copy-selection-count">
+
+                        Selected copies:
+                        <strong id="selectedCopyCount">3</strong>
+
+                    </div>
+
+                    <div class="copy-selection-count">
+                        You can select multiple copies.
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================
+                 ACTION
+            ====================================== -->
+
+            <div class="form-actions">
+
+                <button type="submit"
+                        class="download-button"
+                        id="downloadButton">
+
+                    <i class="fas fa-download"></i>
+
+                    Download Consignment Notes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =============================================
+     JAVASCRIPT
+============================================== -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const form = document.getElementById('consignmentForm');
+
+    const copyCheckboxes = document.querySelectorAll(
+        'input[name="copies"]'
+    );
+
+    const selectAllButton = document.getElementById(
+        'selectAllCopies'
+    );
+
+    const selectedCount = document.getElementById(
+        'selectedCopyCount'
+    );
+
+    const downloadButton = document.getElementById(
+        'downloadButton'
+    );
+
+
+    // ---------------------------------------------
+    // UPDATE SELECTED COPY COUNT
+    // ---------------------------------------------
+
+    function updateCopyCount() {
+
+        const checked = document.querySelectorAll(
+            'input[name="copies"]:checked'
+        ).length;
+
+        selectedCount.textContent = checked;
+
+        selectAllButton.textContent =
+            checked === copyCheckboxes.length
+                ? 'Deselect All'
+                : 'Select All';
+    }
+
+
+    // ---------------------------------------------
+    // INDIVIDUAL CHECKBOX CHANGE
+    // ---------------------------------------------
+
+    copyCheckboxes.forEach(function (checkbox) {
+
+        checkbox.addEventListener('change', function () {
+
+            updateCopyCount();
+
+        });
+
+    });
+
+
+    // ---------------------------------------------
+    // SELECT ALL / DESELECT ALL
+    // ---------------------------------------------
+
+    selectAllButton.addEventListener('click', function () {
+
+        const allChecked = Array.from(copyCheckboxes).every(
+            checkbox => checkbox.checked
+        );
+
+        copyCheckboxes.forEach(function (checkbox) {
+
+            checkbox.checked = !allChecked;
+
+        });
+
+        updateCopyCount();
+
+    });
+
+
+    // ---------------------------------------------
+    // FORM VALIDATION
+    // ---------------------------------------------
+
+    form.addEventListener('submit', function (event) {
+
+        const consignments = document.getElementById(
+            'consignments'
+        ).value.trim();
+
+        const selectedCopies = document.querySelectorAll(
+            'input[name="copies"]:checked'
+        );
+
+        if (!consignments) {
+
+            event.preventDefault();
+
+            alert('Please enter at least one consignment number.');
+
+            return;
+
+        }
+
+        if (selectedCopies.length === 0) {
+
+            event.preventDefault();
+
+            alert('Please select at least one consignment note copy.');
+
+            return;
+
+        }
+
+        downloadButton.disabled = true;
+
+        downloadButton.innerHTML =
+            '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+    });
+
+
+    // ---------------------------------------------
+    // INITIALIZE
+    // ---------------------------------------------
+
+    updateCopyCount();
+
+});
+</script>
+
+{% endblock %}

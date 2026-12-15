@@ -1,0 +1,1379 @@
+
+{% extends "base.html" %}
+
+{% block title %}Salary Posting | DI - TMS{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --sp-primary: #2563eb;
+        --sp-primary-dark: #1d4ed8;
+        --sp-success: #15803d;
+        --sp-danger: #dc2626;
+        --sp-warning: #b45309;
+        --sp-text: #1e293b;
+        --sp-muted: #64748b;
+        --sp-border: #e2e8f0;
+        --sp-bg: #f8fafc;
+        --sp-card: #ffffff;
+    }
+
+    .salary-page,
+    .salary-page * {
+        box-sizing: border-box;
+    }
+
+    .salary-page {
+        min-height: calc(100vh - 70px);
+        padding: 22px;
+        background: var(--sp-bg);
+        color: var(--sp-text);
+        font-family: inherit;
+    }
+
+    .salary-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .salary-title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .salary-title-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        background: #dbeafe;
+        color: var(--sp-primary);
+        font-size: 21px;
+    }
+
+    .salary-header h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 750;
+        color: var(--sp-text);
+    }
+
+    .salary-header p {
+        margin: 5px 0 0;
+        color: var(--sp-muted);
+        font-size: 13px;
+    }
+
+    .salary-card {
+        background: var(--sp-card);
+        border: 1px solid var(--sp-border);
+        border-radius: 14px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, .045);
+        overflow: hidden;
+    }
+
+    .salary-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--sp-border);
+        background: #fff;
+    }
+
+    .salary-card-header h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 750;
+        color: var(--sp-text);
+    }
+
+    .salary-card-header h2 i {
+        color: var(--sp-primary);
+        margin-right: 8px;
+    }
+
+    .salary-card-body {
+        padding: 20px;
+    }
+
+    .section-subtitle {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: var(--sp-muted);
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: minmax(240px, 1fr) minmax(180px, 240px) auto;
+        gap: 16px;
+        align-items: end;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .form-group label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #475569;
+    }
+
+    .required {
+        color: var(--sp-danger);
+    }
+
+    .form-control {
+        width: 100%;
+        min-width: 0;
+        height: 43px;
+        padding: 0 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--sp-text);
+        font: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-control:focus {
+        border-color: var(--sp-primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .11);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 10px 17px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background .2s, transform .15s;
+        white-space: nowrap;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn-primary {
+        background: var(--sp-primary);
+        color: #fff;
+    }
+
+    .btn-primary:hover {
+        background: var(--sp-primary-dark);
+        color: #fff;
+    }
+
+    .btn-success {
+        background: var(--sp-success);
+        color: #fff;
+    }
+
+    .btn-success:hover {
+        background: #166534;
+        color: #fff;
+    }
+
+    .btn-light {
+        background: #fff;
+        color: #334155;
+        border-color: #cbd5e1;
+    }
+
+    .btn-light:hover {
+        background: #f1f5f9;
+    }
+
+    .message-container {
+        margin-bottom: 18px;
+    }
+
+    .message {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 15px;
+        border-radius: 9px;
+        margin-bottom: 9px;
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .message.success {
+        color: #166534;
+        background: #dcfce7;
+        border: 1px solid #bbf7d0;
+    }
+
+    .message.error {
+        color: #991b1b;
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+    }
+
+    .message.warning {
+        color: #92400e;
+        background: #fef3c7;
+        border: 1px solid #fde68a;
+    }
+
+    .info-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 13px 15px;
+        border: 1px solid #bfdbfe;
+        background: #eff6ff;
+        border-radius: 9px;
+        color: #1e40af;
+        font-size: 12px;
+        line-height: 1.65;
+        margin-bottom: 18px;
+    }
+
+    .info-banner i {
+        margin-top: 2px;
+    }
+
+    .salary-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .summary-item {
+        padding: 17px;
+        border: 1px solid var(--sp-border);
+        border-radius: 11px;
+        background: #fff;
+        min-width: 0;
+    }
+
+    .summary-label {
+        color: var(--sp-muted);
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .summary-value {
+        color: var(--sp-text);
+        font-size: 20px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .summary-item.highlight {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+    }
+
+    .summary-item.highlight .summary-value {
+        color: var(--sp-primary-dark);
+    }
+
+    .summary-item.deduction .summary-value {
+        color: var(--sp-danger);
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .salary-table {
+        width: 100%;
+        min-width: 720px;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+
+    .salary-table th {
+        padding: 13px 12px;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 10px;
+        font-weight: 800;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: .35px;
+        border-bottom: 1px solid var(--sp-border);
+        white-space: nowrap;
+    }
+
+    .salary-table td {
+        padding: 13px 12px;
+        border-bottom: 1px solid #edf2f7;
+        vertical-align: middle;
+    }
+
+    .salary-table tbody tr:hover {
+        background: #fafcff;
+    }
+
+    .salary-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .text-right {
+        text-align: right !important;
+    }
+
+    .amount {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .muted {
+        color: var(--sp-muted);
+    }
+
+    .recovery-input {
+        width: 145px;
+        max-width: 100%;
+        height: 38px;
+        padding: 0 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font: inherit;
+        font-size: 13px;
+        text-align: right;
+    }
+
+    .recovery-input:focus {
+        outline: none;
+        border-color: var(--sp-primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+    }
+
+    .balance-badge {
+        display: inline-block;
+        padding: 5px 8px;
+        border-radius: 6px;
+        background: #fff7ed;
+        color: #9a3412;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .status-posted {
+        color: #1d4ed8;
+        background: #dbeafe;
+    }
+
+    .status-paid {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 30px 15px;
+        color: var(--sp-muted);
+        font-size: 13px;
+    }
+
+    .empty-state i {
+        display: block;
+        font-size: 27px;
+        color: #94a3b8;
+        margin-bottom: 10px;
+    }
+
+    .final-pay-card {
+        border-color: #bfdbfe;
+    }
+
+    .final-pay-card .salary-card-body {
+        background: linear-gradient(135deg, #eff6ff, #ffffff);
+    }
+
+    .final-pay-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .final-pay-label {
+        color: #475569;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+
+    .final-pay-value {
+        color: #1d4ed8;
+        font-size: 32px;
+        line-height: 1.2;
+        font-weight: 850;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .final-pay-note {
+        max-width: 480px;
+        color: #475569;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .final-pay-note strong {
+        color: var(--sp-text);
+    }
+
+    .posting-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .posting-actions .btn {
+        min-width: 150px;
+    }
+
+    .duplicate-warning {
+        margin-bottom: 14px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        color: #92400e;
+        background: #fef3c7;
+        border: 1px solid #fde68a;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .table-heading-note {
+        color: var(--sp-muted);
+        font-size: 11px;
+    }
+
+    .footer-note {
+        margin-top: 12px;
+        color: var(--sp-muted);
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+
+    .remark-field {
+        margin-top: 16px;
+        max-width: 100%;
+    }
+
+    .remark-field textarea {
+        width: 100%;
+        min-height: 76px;
+        resize: vertical;
+        padding: 10px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        color: var(--sp-text);
+        background: #fff;
+        font: inherit;
+        font-size: 13px;
+    }
+
+    .remark-field textarea:focus {
+        outline: none;
+        border-color: var(--sp-primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .11);
+    }
+
+    .salary-slip-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 11px;
+        border-radius: 7px;
+        background: var(--sp-primary);
+        color: #fff;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .salary-slip-btn:hover {
+        background: var(--sp-primary-dark);
+        color: #fff;
+        text-decoration: none;
+    }
+
+    @media (max-width: 1000px) {
+        .salary-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .filter-grid .filter-action {
+            grid-column: 1 / -1;
+        }
+
+        .filter-action .btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .salary-page {
+            padding: 12px;
+        }
+
+        .salary-header h1 {
+            font-size: 20px;
+        }
+
+        .salary-header p {
+            font-size: 12px;
+        }
+
+        .salary-title-icon {
+            width: 42px;
+            height: 42px;
+            font-size: 18px;
+        }
+
+        .salary-card-header {
+            padding: 14px;
+        }
+
+        .salary-card-body {
+            padding: 14px;
+        }
+
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-grid .filter-action {
+            grid-column: auto;
+        }
+
+        .salary-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .summary-item {
+            padding: 13px;
+        }
+
+        .summary-value {
+            font-size: 17px;
+        }
+
+        .final-pay-value {
+            font-size: 27px;
+        }
+
+        .final-pay-inner {
+            align-items: flex-start;
+        }
+
+        .posting-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .posting-actions .btn {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .salary-summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .final-pay-value {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<div class="salary-page">
+
+    <!-- PAGE HEADER -->
+    <div class="salary-header">
+        <div class="salary-title-wrap">
+            <div class="salary-title-icon">
+                <i class="fas fa-money-check-alt"></i>
+            </div>
+
+            <div>
+                <h1>Salary Posting</h1>
+                <p>
+                    Calculate monthly salary, recover outstanding advances,
+                    and post employee salary.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- DJANGO MESSAGES -->
+    {% if messages %}
+        <div class="message-container" aria-live="polite">
+            {% for message in messages %}
+                <div class="message
+                    {% if 'error' in message.tags %}
+                        error
+                    {% elif 'warning' in message.tags %}
+                        warning
+                    {% else %}
+                        success
+                    {% endif %}">
+                    <i class="fas
+                        {% if 'error' in message.tags %}
+                            fa-exclamation-circle
+                        {% elif 'warning' in message.tags %}
+                            fa-exclamation-triangle
+                        {% else %}
+                            fa-check-circle
+                        {% endif %}">
+                    </i>
+                    <div>{{ message }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- MAIN SALARY FORM -->
+    <form method="POST" id="salaryForm">
+        {% csrf_token %}
+
+        <!-- EMPLOYEE AND MONTH -->
+        <div class="salary-card">
+            <div class="salary-card-header">
+                <h2><i class="fas fa-user-clock"></i> Salary Selection</h2>
+            </div>
+
+            <div class="salary-card-body">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="employee_id">
+                            Employee <span class="required">*</span>
+                        </label>
+
+                        <select
+                            name="employee_id"
+                            id="employee_id"
+                            class="form-control"
+                            required
+                        >
+                            <option value="">-- Select Employee --</option>
+
+                            {% for employee in employees %}
+                                <option
+                                    value="{{ employee.pk }}"
+                                    {% if selected_employee_id|stringformat:"s" == employee.pk|stringformat:"s" %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {% if employee.salary_profile.employee_code %}
+                                        {{ employee.salary_profile.employee_code }} -
+                                    {% endif %}
+                                    {{ employee.get_full_name|default:employee.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="salary_month">
+                            Salary Month <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="month"
+                            name="salary_month"
+                            id="salary_month"
+                            class="form-control"
+                            value="{{ selected_month }}"
+                            required
+                        >
+                    </div>
+
+                    <div class="filter-action">
+                        <button
+                            type="submit"
+                            name="action"
+                            value="preview"
+                            class="btn btn-primary"
+                        >
+                            <i class="fas fa-calculator"></i>
+                            Preview Salary
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if salary_data %}
+
+            <!-- EXISTING SALARY WARNING -->
+            {% if existing_salary %}
+                <div class="duplicate-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Salary already exists.</strong>
+                    A salary record for this employee and month already exists.
+                    You cannot post a duplicate salary.
+                    {% if existing_salary.payment_id %}
+                        Payment ID: {{ existing_salary.payment_id }}.
+                    {% endif %}
+                    Status: {{ existing_salary.status }}.
+                </div>
+            {% endif %}
+
+            <!-- SALARY BREAKDOWN -->
+            <div class="salary-card">
+                <div class="salary-card-header">
+                    <div>
+                        <h2><i class="fas fa-file-invoice-dollar"></i> Salary Breakdown</h2>
+                        <p class="section-subtitle">
+                            Amounts are calculated from the employee's salary profile.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="salary-card-body">
+                    <div class="salary-summary-grid">
+                        <div class="summary-item">
+                            <div class="summary-label">Basic Salary</div>
+                            <div class="summary-value">
+                                ₹{{ salary_data.basic_salary|floatformat:2 }}
+                            </div>
+                        </div>
+
+                        <div class="summary-item">
+                            <div class="summary-label">Total Allowances</div>
+                            <div class="summary-value">
+                                ₹{{ salary_data.total_allowance|floatformat:2 }}
+                            </div>
+                        </div>
+
+                        <div class="summary-item">
+                            <div class="summary-label">Gross Salary</div>
+                            <div class="summary-value">
+                                ₹{{ salary_data.gross_salary|floatformat:2 }}
+                            </div>
+                        </div>
+
+                        <div class="summary-item">
+                            <div class="summary-label">Salary Deductions</div>
+                            <div class="summary-value">
+                                ₹{{ salary_data.total_deduction|floatformat:2 }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="salary-summary-grid">
+                        <div class="summary-item highlight">
+                            <div class="summary-label">Net Salary Before Recovery</div>
+                            <div class="summary-value" id="netSalaryDisplay">
+                                ₹{{ salary_data.net_salary|floatformat:2 }}
+                            </div>
+                        </div>
+
+                        <div class="summary-item deduction">
+                            <div class="summary-label">Total Outstanding Advance (All Pending Balances)</div>
+                            <div class="summary-value" id="outstandingAdvanceSummary">
+                                ₹{{ total_outstanding_advance|floatformat:2 }}
+                            </div>
+                        </div>
+
+                        <div class="summary-item highlight">
+                            <div class="summary-label">Final Net Pay</div>
+                            <div class="summary-value" id="finalPaySummary">
+                                ₹{{ final_net_pay|floatformat:2 }}
+                            </div>
+                        </div>
+
+                        <div class="summary-item">
+                            <div class="summary-label">Salary Month</div>
+                            <div class="summary-value" style="font-size:16px;">
+                                {{ selected_month }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-banner">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            <strong>Calculation:</strong>
+                            Net Salary = Gross Salary − Salary Deductions.
+                            Final Net Pay = Net Salary − Advance Recovery − Manual Deduction.
+                            Claims are not included in this salary calculation.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OUTSTANDING ADVANCES -->
+            <div class="salary-card">
+                <div class="salary-card-header">
+                    <div>
+                        <h2><i class="fas fa-hand-holding-usd"></i> Outstanding Employee Advances</h2>
+                        <p class="section-subtitle">
+                            Review outstanding balances and enter the amount to recover this month.
+                            Enter zero to skip recovery.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="salary-card-body">
+                    <div class="info-banner">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            All approved advances with a remaining balance are listed, including advances from previous months.
+                            Outstanding = Total Approved Advance − Total Advance Recoveries. Previous months' balances carry forward automatically.
+                            Recovery cannot exceed an advance's outstanding balance
+                            or the employee's net salary.
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="salary-table">
+                            <thead>
+                                <tr>
+                                    <th>Request ID</th>
+                                    <th>Advance Date</th>
+                                    <th>Category</th>
+                                    <th class="text-right">Total Approved Advance</th>
+                                    <th class="text-right">Previously Recovered</th>
+                                    <th class="text-right">Outstanding Balance</th>
+                                    <th class="text-right">Recover This Month (₹)</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for advance in advances %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ advance.request_id }}</strong>
+                                            {% if advance.description %}
+                                                <div class="muted" style="margin-top:4px;">
+                                                    {{ advance.description|truncatechars:60 }}
+                                                </div>
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {{ advance.created_at|date:"d-m-Y" }}
+                                        </td>
+
+                                        <td>{{ advance.get_category_display }}</td>
+
+                                        <td class="text-right amount">
+                                            ₹{{ advance.amount|floatformat:2 }}
+                                        </td>
+
+                                        <td class="text-right">
+                                            ₹{{ advance.recovered_total|floatformat:2 }}
+                                        </td>
+
+                                        <td class="text-right">
+                                            <span class="balance-badge">
+                                                ₹{{ advance.outstanding_balance|floatformat:2 }}
+                                            </span>
+                                        </td>
+
+                                        <td class="text-right">
+                                            <input
+                                                type="number"
+                                                name="recovery_{{ advance.pk }}"
+                                                class="recovery-input js-recovery"
+                                                value="{{ advance.recovery_suggested|default:'0.00' }}"
+                                                min="0"
+                                                max="{{ advance.outstanding_balance }}"
+                                                step="0.01"
+                                                inputmode="decimal"
+                                                aria-label="Recovery amount for {{ advance.request_id }}"
+                                                data-outstanding="{{ advance.outstanding_balance }}"
+                                            >
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td colspan="7">
+                                            <div class="empty-state">
+                                                <i class="fas fa-check-circle"></i>
+                                                <strong>No outstanding approved advances</strong>
+                                                <div style="margin-top:5px;">
+                                                    There are no eligible advances to recover for this employee.
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="footer-note">
+                        Only the amount entered under “Recover This Month” is recorded against the posted salary. The remaining balance carries forward.
+                        Any remaining balance stays outstanding for a future month.
+                        An advance remains Approved after partial recovery and is marked Settled only when its outstanding balance reaches zero.
+                    </div>
+                </div>
+            </div>
+        
+            <!-- MANUAL DEDUCTION -->
+            <div class="salary-card">
+                <div class="salary-card-header">
+                    <h2><i class="fas fa-minus-circle"></i> Additional Manual Deduction</h2>
+                </div>
+                <div class="salary-card-body">
+                    <div class="form-group" style="max-width:360px;">
+                        <label for="manual_deduction">Manual Deduction (₹)</label>
+                        <input
+                            type="number"
+                            id="manual_deduction"
+                            name="manual_deduction"
+                            class="form-control"
+                            min="0"
+                            step="0.01"
+                            inputmode="decimal"
+                            value="{{ manual_deduction|default:'0.00' }}"
+                        >
+                        <div class="footer-note">This amount is deducted once from net salary, in addition to advance recovery.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FINAL PAY -->
+            <div class="salary-card final-pay-card">
+                <div class="salary-card-body">
+                    <div class="final-pay-inner">
+                        <div>
+                            <div class="final-pay-label">Final Net Pay</div>
+                            <div
+                                class="final-pay-value"
+                                id="finalNetPay"
+                                data-net-salary="{{ salary_data.net_salary }}"
+                            >
+                                ₹{{ final_net_pay|floatformat:2 }}
+                            </div>
+                        </div>
+                        
+
+                        <div class="final-pay-note">
+                            <strong>Final Net Pay = Net Salary − Advance Recovery − Manual Deduction</strong>
+                            <br>
+                            Claims do not affect this calculation. Recovery is recorded
+                            only when you post the salary. Previewing does not save recovery
+                            transactions or change advance status.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+
+            <!-- POST ACTIONS -->
+            <div class="salary-card">
+                
+                <div class="salary-card-body">
+                   
+                    <div class="posting-actions">
+                        <button
+                            type="submit"
+                            name="action"
+                            value="preview"
+                            class="btn btn-light"
+                        >
+                            <i class="fas fa-sync-alt"></i>
+                            Refresh Preview
+                        </button>
+
+                        {% if can_post %}
+                            <button
+                                type="submit"
+                                name="action"
+                                value="post"
+                                class="btn btn-success"
+                                id="postSalaryButton"
+                            >
+                                <i class="fas fa-check-circle"></i>
+                                Post Salary
+                            </button>
+                        {% else %}
+                            <button
+                                type="button"
+                                class="btn btn-light"
+                                disabled
+                                title="Salary already exists for this employee and month."
+                            >
+                                <i class="fas fa-lock"></i>
+                                Already Posted
+                            </button>
+                        {% endif %}
+                
+                    </div>
+                </div>
+                
+            </div>
+
+            <!-- SALARY REMARK: saved with the salary when the view handles hr_remark -->
+            <div class="salary-card">
+                <div class="salary-card-header">
+                    <h2><i class="fas fa-comment-alt"></i> Salary Remark</h2>
+                </div>
+                <div class="salary-card-body">
+                    <div class="form-group remark-field">
+                        <label for="hr_remark">Remark (optional, maximum 50 characters)</label>
+                        <textarea
+                            id="hr_remark"
+                            name="hr_remark"
+                            rows="3"
+                            placeholder="Enter a remark to display on the salary slip">{{ hr_remark|default:'' }}</textarea>
+                        <div class="footer-note">This remark will appear on the salary slip only if the posting view saves it to EmployeeSalary.hr_remark.</div>
+                    </div>
+                </div>
+            </div>
+
+        {% endif %}
+                        
+    </form>
+
+    <!-- RECENTLY POSTED SALARIES -->
+    <div class="salary-card">
+        <div class="salary-card-header">
+            <div>
+                <h2><i class="fas fa-history"></i> Recent Posted Salaries</h2>
+                <p class="section-subtitle">
+                    The latest salary records with Posted or Paid status.
+                </p>
+            </div>
+
+            <span class="table-heading-note">
+                Latest 50 records
+            </span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="salary-table">
+                <thead>
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Employee</th>
+                        <th>Salary Month</th>
+                        <th class="text-right">Net Salary</th>
+                        <th class="text-right">Advance Recovery</th>
+                        <th class="text-right">Final Net Pay</th>
+                        <th>Status</th>
+                        <th>Salary Slip</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for salary in posted_salaries %}
+                        <tr>
+                            <td>
+                                <strong>{{ salary.payment_id|default:"—" }}</strong>
+                            </td>
+
+                            <td>
+                                {% if salary.employee.employee %}
+                                    {{ salary.employee.employee.get_full_name|default:salary.employee.employee.username }}
+                                {% else %}
+                                    {{ salary.employee.employee_code|default:"Employee" }}
+                                {% endif %}
+                                {% if salary.employee.employee_code %}
+                                    <div class="muted" style="margin-top:4px;">
+                                        {{ salary.employee.employee_code }}
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ salary.salary_month|date:"F Y" }}
+                            </td>
+
+                            <td class="text-right amount">
+                                ₹{{ salary.net_salary|floatformat:2 }}
+                            </td>
+
+                            <td class="text-right amount">
+                                ₹{{ salary.advance_amount|floatformat:2 }}
+                            </td>
+
+                            <td class="text-right amount">
+                                ₹{{ salary.final_net_pay|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                {% if salary.status == "Paid" %}
+                                    <span class="status-badge status-paid">Paid</span>
+                                {% else %}
+                                    <span class="status-badge status-posted">
+                                        {{ salary.status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{% url 'salary_payment_detail' payment_id=salary.payment_id %}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="salary-slip-btn"
+                                    aria-label="Open salary slip for {{ salary.payment_id }}">
+                                    <i class="fa-solid fa-file-invoice"></i>
+                                    Salary Slip
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <i class="fas fa-file-invoice"></i>
+                                    <strong>No salary postings found</strong>
+                                    <div style="margin-top:5px;">
+                                        Posted and paid salary records will appear here.
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const salaryForm = document.getElementById("salaryForm");
+    const finalPayElement = document.getElementById("finalNetPay");
+
+    if (!salaryForm || !finalPayElement) return;
+
+    // Handles values such as 20000, "20,000.00" and "₹20,000.00".
+    function toAmount(value) {
+        if (value === null || value === undefined || String(value).trim() === "") {
+            return 0;
+        }
+        const cleaned = String(value).replace(/[₹,\s]/g, "");
+        return Number(cleaned);
+    }
+
+    const netSalary = toAmount(finalPayElement.dataset.netSalary);
+    const manualDeductionInput = document.getElementById("manual_deduction");
+    const recoveryInputs = Array.from(
+        salaryForm.querySelectorAll(".js-recovery")
+    );
+    const finalPaySummary = document.getElementById("finalPaySummary");
+    const postButton = document.getElementById("postSalaryButton");
+
+    const money = new Intl.NumberFormat("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+    function formatRupees(value) {
+        return "₹" + money.format(Number.isFinite(value) ? value : 0);
+    }
+
+    function getValidationMessage(message) {
+        let element = document.getElementById("salaryValidationMessage");
+
+        if (!element) {
+            element = document.createElement("div");
+            element.id = "salaryValidationMessage";
+            element.setAttribute("role", "alert");
+            element.style.cssText =
+                "display:none;margin:0 0 14px;padding:11px 14px;" +
+                "border:1px solid #fecaca;border-radius:8px;" +
+                "background:#fef2f2;color:#991b1b;font-size:12px;line-height:1.5;";
+
+            const actions = salaryForm.querySelector(".posting-actions");
+            const actionCardBody = actions ? actions.parentElement : null;
+            if (actionCardBody) {
+                actionCardBody.insertBefore(element, actions);
+            }
+        }
+
+        element.textContent = message || "";
+        element.style.display = message ? "block" : "none";
+    }
+
+    function calculateSalary() {
+        let totalRecovery = 0;
+        let valid = true;
+        let errorMessage = "";
+
+        const manualDeduction = manualDeductionInput
+            ? toAmount(manualDeductionInput.value)
+            : 0;
+
+        if (!Number.isFinite(netSalary) || netSalary < 0) {
+            valid = false;
+            errorMessage = "The net salary value is invalid. Please refresh the salary preview.";
+        }
+
+        if (!Number.isFinite(manualDeduction) || manualDeduction < 0) {
+            valid = false;
+            errorMessage = "Manual deduction cannot be negative or invalid.";
+            if (manualDeductionInput) {
+                manualDeductionInput.setCustomValidity(errorMessage);
+            }
+        } else if (manualDeductionInput) {
+            manualDeductionInput.setCustomValidity("");
+        }
+
+        recoveryInputs.forEach(function (input) {
+            const amount = toAmount(input.value);
+            const outstanding = toAmount(input.dataset.outstanding);
+
+            input.setCustomValidity("");
+
+            if (!Number.isFinite(amount) || amount < 0) {
+                valid = false;
+                errorMessage = "Recovery amount cannot be negative or invalid.";
+                input.setCustomValidity(errorMessage);
+                return;
+            }
+
+            if (!Number.isFinite(outstanding) || outstanding < 0) {
+                valid = false;
+                errorMessage = "An advance outstanding balance is invalid. Please refresh the preview.";
+                input.setCustomValidity(errorMessage);
+                return;
+            }
+
+            // Small tolerance avoids floating-point rounding errors (e.g. 0.1 + 0.2).
+            if (amount - outstanding > 0.005) {
+                valid = false;
+                errorMessage = "Recovery cannot exceed the outstanding balance for " +
+                    (input.getAttribute("aria-label") || "this advance") + ".";
+                input.setCustomValidity(errorMessage);
+            }
+
+            totalRecovery += amount;
+        });
+
+        const safeManualDeduction =
+            Number.isFinite(manualDeduction) && manualDeduction >= 0
+                ? manualDeduction
+                : 0;
+
+        const totalDeduction = totalRecovery + safeManualDeduction;
+        const finalPay = netSalary - totalDeduction;
+
+        if (Number.isFinite(netSalary) && totalDeduction - netSalary > 0.005) {
+            valid = false;
+            errorMessage =
+                "Total advance recovery and manual deduction (" +
+                formatRupees(totalDeduction) +
+                ") cannot exceed net salary (" +
+                formatRupees(netSalary) + ").";
+        }
+
+        if (finalPaySummary) {
+            finalPaySummary.textContent = formatRupees(finalPay);
+        }
+        finalPayElement.textContent = formatRupees(finalPay);
+
+        if (postButton) {
+            postButton.disabled = !valid;
+            postButton.style.opacity = valid ? "1" : ".55";
+            postButton.style.cursor = valid ? "pointer" : "not-allowed";
+            postButton.title = valid ? "" : errorMessage;
+        }
+
+        getValidationMessage(valid ? "" : errorMessage);
+        return valid;
+    }
+
+    recoveryInputs.forEach(function (input) {
+        input.addEventListener("input", calculateSalary);
+        input.addEventListener("change", calculateSalary);
+    });
+
+    if (manualDeductionInput) {
+        manualDeductionInput.addEventListener("input", calculateSalary);
+        manualDeductionInput.addEventListener("change", calculateSalary);
+    }
+
+    salaryForm.addEventListener("submit", function (event) {
+        const submitter = event.submitter;
+        const action = submitter ? submitter.value : "preview";
+
+        if (action !== "post") return;
+
+        if (!calculateSalary()) {
+            event.preventDefault();
+            const firstInvalid = salaryForm.querySelector(":invalid");
+            if (firstInvalid) firstInvalid.reportValidity();
+            return;
+        }
+
+        const confirmed = window.confirm(
+            "Are you sure you want to post this salary?\n\n" +
+            "Advance recoveries will be recorded and outstanding balances updated. " +
+            "Manual deduction will also be applied. Please verify the final net pay."
+        );
+
+        if (!confirmed) {
+            event.preventDefault();
+        }
+    });
+
+    // Recalculate on load, but only disable posting for a genuine validation error.
+    calculateSalary();
+})();
+</script>
+
+{% endblock %}

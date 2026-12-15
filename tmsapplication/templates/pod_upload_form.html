@@ -1,0 +1,518 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Upload POD | DI - TMS
+{% endblock %}
+
+{% block page_title %}
+    Upload POD
+{% endblock %}
+
+{% block breadcrumb %}
+    Upload POD
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* ============================================================
+   DI - TMS / GTMS
+   UPLOAD POD — FINETUNED DESIGN
+   Presentation only. Backend functionality unchanged.
+   ============================================================ */
+
+.pod-page{
+    width:100%;
+    max-width:none;
+    margin:0 auto;
+    padding:2px 10px 28px;
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    color:#172033;
+}
+
+.pod-card{
+    width:100%;
+    background:#fff;
+    border:1px solid #e4e7ec;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(16,24,40,.05);
+    overflow:hidden;
+}
+
+/* Header */
+.pod-card-header{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    min-height:76px;
+    padding:15px 20px;
+    background:#fbfcfe;
+    border-bottom:1px solid #e4e7ec;
+}
+
+.pod-icon{
+    width:38px;
+    height:38px;
+    flex:0 0 38px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:9px;
+    background:#eff6ff;
+    color:#2563eb;
+    font-size:15px;
+}
+
+.pod-card-header h2{
+    margin:0 0 3px;
+    color:#172033;
+    font-size:17px;
+    line-height:1.3;
+    font-weight:750;
+    letter-spacing:-.01em;
+}
+
+.pod-card-header p{
+    margin:0;
+    color:#667085;
+    font-size:11px;
+    line-height:1.5;
+}
+
+/* Consignment */
+.consignment-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:7px;
+    padding:4px 9px;
+    background:#f8fafc;
+    border:1px solid #e4e7ec;
+    border-radius:999px;
+    color:#344054;
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:10px;
+    font-weight:700;
+}
+
+.consignment-badge i{
+    color:#2563eb;
+    font-size:9px;
+}
+
+/* Form */
+.pod-form{
+    padding:20px;
+}
+
+.pod-form-fields{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px 16px;
+}
+
+/* Django form.as_p output */
+.pod-form-fields p{
+    min-width:0;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.pod-form-fields p:has(textarea),
+.pod-form-fields p:has(input[type="file"]){
+    grid-column:span 2;
+}
+
+.pod-form-fields label{
+    color:#344054;
+    font-size:11px;
+    font-weight:700;
+    line-height:1.4;
+}
+
+.pod-form-fields input,
+.pod-form-fields select,
+.pod-form-fields textarea{
+    width:100%;
+    min-height:36px;
+    padding:8px 10px;
+    box-sizing:border-box;
+    border:1px solid #d0d5dd;
+    border-radius:7px;
+    background:#fff;
+    color:#101828;
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:11px;
+    line-height:1.5;
+    outline:none;
+    transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+
+.pod-form-fields input:hover,
+.pod-form-fields select:hover,
+.pod-form-fields textarea:hover{
+    border-color:#b8c0cc;
+}
+
+.pod-form-fields input:focus,
+.pod-form-fields select:focus,
+.pod-form-fields textarea:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 3px rgba(37,99,235,.10);
+}
+
+.pod-form-fields textarea{
+    min-height:92px;
+    resize:vertical;
+}
+
+.pod-form-fields input[type="file"]{
+    min-height:42px;
+    padding:7px;
+    background:#f8fafc;
+    cursor:pointer;
+}
+
+.pod-form-fields input[type="file"]::file-selector-button{
+    margin-right:8px;
+    padding:6px 9px;
+    border:1px solid #d0d5dd;
+    border-radius:6px;
+    background:#fff;
+    color:#344054;
+    font:600 10px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    cursor:pointer;
+}
+
+.pod-form-fields .helptext{
+    color:#667085;
+    font-size:9px;
+    line-height:1.5;
+}
+
+.pod-form-fields .errorlist{
+    margin:0;
+    padding:0;
+    list-style:none;
+    color:#dc2626;
+    font-size:10px;
+    line-height:1.5;
+}
+
+.pod-form-errors{
+    grid-column:1 / -1;
+    padding:10px 13px;
+    border:1px solid #fecaca;
+    border-radius:7px;
+    background:#fef2f2;
+    color:#b91c1c;
+    font-size:11px;
+}
+
+.pod-form-errors ul{
+    margin:0;
+    padding-left:18px;
+}
+
+/* Information */
+.pod-info{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    margin-top:17px;
+    padding:11px 13px;
+    background:#f8fbff;
+    border:1px solid #dbeafe;
+    border-radius:8px;
+    color:#667085;
+    font-size:10px;
+    line-height:1.55;
+}
+
+.pod-info-icon{
+    width:28px;
+    height:28px;
+    flex:0 0 28px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:7px;
+    background:#eff6ff;
+    color:#2563eb;
+    font-size:11px;
+}
+
+.pod-info strong{
+    color:#344054;
+    font-weight:700;
+}
+
+/* Actions */
+.pod-actions{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+    margin-top:17px;
+    padding-top:15px;
+    border-top:1px solid #eef1f5;
+}
+
+.fullpod_button,
+.partial_button{
+    min-height:37px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:8px 13px;
+    border-radius:7px;
+    border:1px solid transparent;
+    color:#fff;
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:10px;
+    font-weight:700;
+    line-height:1;
+    cursor:pointer;
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
+    transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+
+.fullpod_button{
+    background:#16a34a;
+    border-color:#16a34a;
+}
+
+.fullpod_button:hover{
+    background:#15803d;
+    border-color:#15803d;
+    transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(22,163,74,.18);
+}
+
+.partial_button{
+    background:#d97706;
+    border-color:#d97706;
+}
+
+.partial_button:hover{
+    background:#b45309;
+    border-color:#b45309;
+    transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(217,119,6,.18);
+}
+
+.fullpod_button:active,
+.partial_button:active{
+    transform:translateY(0);
+}
+
+.fullpod_button:focus-visible,
+.partial_button:focus-visible{
+    outline:none;
+    box-shadow:0 0 0 3px rgba(37,99,235,.13);
+}
+
+/* Responsive */
+@media (max-width:768px){
+    .pod-page{
+        padding:2px 6px 22px;
+    }
+
+    .pod-card-header{
+        padding:14px 16px;
+        align-items:flex-start;
+    }
+
+    .pod-form{
+        padding:16px;
+    }
+
+    .pod-form-fields{
+        grid-template-columns:1fr;
+        gap:13px;
+    }
+
+    .pod-form-fields p:has(textarea),
+    .pod-form-fields p:has(input[type="file"]){
+        grid-column:auto;
+    }
+
+    .pod-actions{
+        flex-direction:column-reverse;
+        align-items:stretch;
+    }
+
+    .fullpod_button,
+    .partial_button{
+        width:100%;
+    }
+}
+
+@media (max-width:480px){
+    .pod-icon{
+        width:34px;
+        height:34px;
+        flex-basis:34px;
+        border-radius:8px;
+        font-size:13px;
+    }
+
+    .pod-card-header h2{
+        font-size:15px;
+    }
+
+    .pod-card-header p{
+        font-size:10px;
+    }
+
+    .consignment-badge{
+        font-size:9px;
+    }
+}
+</style>
+
+
+<div class="pod-page">
+
+    <div class="pod-card">
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <div class="pod-card-header">
+
+            <div class="pod-icon">
+
+                <i class="fas fa-cloud-arrow-up"></i>
+
+            </div>
+
+            <div>
+
+                <h2>
+                    Upload Proof of Delivery
+                </h2>
+
+                <p>
+                    Upload the POD document and update
+                    the delivery status for this shipment.
+                </p>
+
+                <div class="consignment-badge">
+
+                    <i class="fas fa-hashtag"></i>
+
+                    Consignment:
+                    
+                    {{ shipment.consignment_no }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             FORM
+        ================================================== -->
+
+        <form
+            method="post"
+            enctype="multipart/form-data"
+            class="pod-form"
+        >
+
+            {% csrf_token %}
+
+
+            <!-- FORM FIELDS -->
+
+            <div class="pod-form-fields">
+
+                {% if form.non_field_errors %}
+                    <div class="pod-form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                {{ form.as_p }}
+
+            </div>
+
+
+            <!-- =================================================
+                 INFORMATION
+            ================================================== -->
+
+            <div class="pod-info">
+
+                <div class="pod-info-icon">
+
+                    <i class="fas fa-circle-info"></i>
+
+                </div>
+
+                <div>
+
+                    <strong>Delivery Status</strong><br>
+
+                    Use <strong>Upload POD</strong> when the
+                    shipment has been completely delivered.
+                    Use <strong>Partially Delivered</strong>
+                    when only part of the shipment has been
+                    delivered.
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 ACTIONS
+            ================================================== -->
+
+            <div class="pod-actions">
+
+                <button
+                    class="partial_button"
+                    type="submit"
+                    name="action"
+                    value="partial"
+                >
+
+                    <i class="fas fa-clock"></i>
+
+                    Partially Delivered
+
+                </button>
+
+
+                <button
+                    class="fullpod_button"
+                    type="submit"
+                    name="action"
+                    value="full"
+                >
+
+                    <i class="fas fa-circle-check"></i>
+
+                    Upload POD
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+{% endblock %}

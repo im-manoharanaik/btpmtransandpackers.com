@@ -1,0 +1,405 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if homepage and homepage.meta_title %}{{ homepage.meta_title }}{% else %}{{ company.name|default:'DIGITALINFRA SOLUTIONS' }} | Logistics & Transportation{% endif %}</title>
+    <meta name="description" content="{% if homepage and homepage.meta_description %}{{ homepage.meta_description|striptags }}{% else %}Reliable transportation, logistics, warehousing and supply chain solutions.{% endif %}">
+    <meta name="theme-color" content="#10243a">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root{--navy:#10243a;--navy2:#173752;--gold:#d9a441;--gold2:#f0c66d;--ink:#172536;--muted:#667586;--paper:#f7f8fa;--white:#fff;--line:#e7ebef;--shadow:0 18px 55px rgba(16,36,58,.11);--radius:18px}
+        *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:'DM Sans',sans-serif;color:var(--ink);background:#fff;line-height:1.65;overflow-x:hidden}a{text-decoration:none;color:inherit}img{max-width:100%;display:block}button{font:inherit}.container{width:min(1160px,calc(100% - 44px));margin:auto}.topbar{background:#0b1c2d;color:#dbe3eb;font-size:12px}.topbar-inner{min-height:39px;display:flex;justify-content:space-between;align-items:center;gap:18px}.top-info{display:flex;gap:23px;flex-wrap:wrap}.top-info span{display:flex;align-items:center;gap:8px}.top-info i{color:var(--gold2)}.top-social{display:flex;gap:15px}.top-social a:hover{color:var(--gold2)}
+        .navbar{height:86px;display:flex;align-items:center;background:#fff;position:sticky;top:0;z-index:1000;border-bottom:1px solid rgba(16,36,58,.07);transition:.3s}.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}.brand{display:flex;align-items:center;gap:12px;min-width:210px}.brand img{width:auto;max-width:170px;max-height:58px;object-fit:contain}.brand-mark{width:46px;height:46px;border-radius:13px;background:var(--navy);display:grid;place-items:center;color:var(--gold2);font-size:21px}.brand-name{font-family:Manrope,sans-serif;font-size:19px;font-weight:800;line-height:1.1;color:var(--navy);letter-spacing:-.5px}.brand-name small{display:block;font-size:9px;letter-spacing:2.5px;color:#8a96a3;margin-top:5px}.nav-links{display:flex;align-items:center;gap:29px;font-size:13px;font-weight:700;color:#425165}.nav-links a{position:relative;padding:9px 0}.nav-links a:after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--gold);transition:.25s}.nav-links a:hover{color:var(--navy)}.nav-links a:hover:after{width:100%}.nav-actions{display:flex;align-items:center;gap:12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 20px;border-radius:7px;font-size:13px;font-weight:800;border:1px solid transparent;transition:.25s;cursor:pointer}.btn-gold{background:var(--gold);color:#172536}.btn-gold:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 9px 20px #d9a44140}.btn-outline{border-color:#d8dee5;color:var(--navy);background:#fff}.btn-outline:hover{border-color:var(--gold);color:var(--navy)}.menu-toggle{display:none;background:none;border:0;color:var(--navy);font-size:23px;cursor:pointer}
+        .hero{min-height:660px;position:relative;display:flex;align-items:center;color:#fff;background:linear-gradient(90deg,rgba(8,25,42,.94) 0%,rgba(8,25,42,.82) 48%,rgba(8,25,42,.28) 100%),url('{% if homepage and homepage.hero_background %}{{ homepage.hero_background.url }}{% else %}https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2000&q=85{% endif %}') center/cover no-repeat;overflow:hidden}.hero:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,20,33,.25),transparent 45%);pointer-events:none}.hero-grid{position:absolute;right:-80px;top:0;width:55%;height:100%;opacity:.12;background-image:linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px);background-size:55px 55px;mask-image:linear-gradient(90deg,transparent,#000)}.hero-content{position:relative;z-index:2;padding:105px 0 115px;max-width:720px;animation:heroIn .9s ease both}.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--gold2);font-size:11px;font-weight:800;letter-spacing:2.2px;text-transform:uppercase}.eyebrow:before{content:'';width:28px;height:2px;background:var(--gold)}.hero-badge{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid rgba(240,198,109,.4);border-radius:30px;background:rgba(217,164,65,.1);color:#f4d28c;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:25px}.pulse{width:7px;height:7px;border-radius:50%;background:#e8b64e;box-shadow:0 0 0 5px #e8b64e25}.hero h1{font-family:Manrope,sans-serif;font-size:clamp(42px,6vw,72px);line-height:1.08;letter-spacing:-2.7px;font-weight:800;margin:18px 0 22px;max-width:800px}.hero h1 .highlight{color:var(--gold2)}.hero-desc{font-size:16px;line-height:1.9;color:#d5dee7;max-width:600px}.hero-buttons{display:flex;gap:13px;flex-wrap:wrap;margin-top:34px}.hero .btn{padding:15px 23px}.hero .btn-outline{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(8px)}.hero .btn-outline:hover{background:#fff;color:var(--navy)}.hero-bottom{position:absolute;bottom:0;left:0;right:0;background:rgba(8,25,42,.68);border-top:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px)}.hero-bottom-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:17px 0}.hero-note{display:flex;align-items:center;gap:11px;color:#d8e0e8;font-size:12px}.hero-note i{color:var(--gold2);font-size:17px}.hero-note strong{color:#fff;display:block;font-size:13px}.hero-scroll{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#d8e0e8;display:flex;align-items:center;gap:10px}.hero-scroll i{color:var(--gold2);animation:bob 1.4s infinite}
+        .stats-wrap{position:relative;z-index:3;margin-top:-1px;background:var(--navy);color:#fff}.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}.stat{padding:28px 24px;border-right:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:15px}.stat:last-child{border:0}.stat-icon{width:45px;height:45px;display:grid;place-items:center;border:1px solid rgba(240,198,109,.35);color:var(--gold2);border-radius:50%;font-size:17px;flex-shrink:0}.stat-value{font:800 27px Manrope,sans-serif;color:#fff;line-height:1.2}.stat-label{font-size:11px;color:#aebdca;letter-spacing:.4px;margin-top:4px}
+        section{padding:100px 0}.section-head{max-width:690px;margin-bottom:45px}.section-head.center{text-align:center;margin-left:auto;margin-right:auto}.section-head.center .eyebrow{justify-content:center}.section-head h2{font:800 clamp(30px,4vw,45px)/1.2 Manrope,sans-serif;letter-spacing:-1.5px;color:var(--navy);margin:15px 0}.section-head h2 .highlight{color:#b9872c}.section-head p{color:var(--muted);font-size:15px;line-height:1.9}.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:75px;align-items:center}.about-visual{min-height:420px;position:relative}.about-photo{position:absolute;inset:0 45px 35px 0;border-radius:5px;background:linear-gradient(135deg,#dce5eb,#a9bbc9);overflow:hidden}.about-photo img{width:100%;height:100%;object-fit:cover}.about-stamp{position:absolute;right:0;bottom:0;width:175px;height:175px;background:var(--gold);color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;border:9px solid #fff;box-shadow:var(--shadow)}.about-stamp strong{font:800 38px Manrope;line-height:1}.about-stamp span{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-top:8px}.about-copy h2{font:800 clamp(30px,4vw,43px)/1.2 Manrope;color:var(--navy);letter-spacing:-1.5px;margin:15px 0 20px}.about-copy h2 .highlight{color:#b9872c}.about-copy p{color:var(--muted);font-size:14px;line-height:1.95;margin-bottom:17px}.trust-list{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:27px 0 30px}.trust-item{display:flex;align-items:flex-start;gap:10px;font-size:12px;font-weight:700;color:#35465a}.trust-item i{color:#bd8a31;margin-top:4px}
+        .features-section{background:var(--paper)}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.feature-card{background:#fff;border:1px solid var(--line);padding:29px 27px;border-radius:12px;transition:.3s;position:relative;overflow:hidden}.feature-card:before{content:'';position:absolute;left:0;bottom:0;width:0;height:3px;background:var(--gold);transition:.35s}.feature-card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:#ead8b5}.feature-card:hover:before{width:100%}.feature-icon{width:53px;height:53px;background:#f8f1e4;color:#a97824;border-radius:13px;display:grid;place-items:center;font-size:21px;margin-bottom:22px}.feature-card h3{font:800 17px Manrope;color:var(--navy);margin-bottom:10px}.feature-card p{font-size:13px;color:var(--muted);line-height:1.85}.feature-link{display:inline-flex;align-items:center;gap:8px;margin-top:18px;color:#a97824;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.service-card{border:1px solid var(--line);border-radius:12px;padding:30px;background:#fff;transition:.3s;position:relative}.service-card:hover{background:var(--navy);color:#fff;transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--navy)}.service-card .service-icon{font-size:25px;color:#b9872c;margin-bottom:21px}.service-card h3{font:800 18px Manrope;color:var(--navy);margin-bottom:10px;transition:.3s}.service-card p{font-size:13px;color:var(--muted);line-height:1.85;transition:.3s}.service-card:hover h3{color:#fff}.service-card:hover p{color:#c1ced9}.service-number{position:absolute;right:24px;top:23px;color:#e8edf1;font:800 30px Manrope;transition:.3s}.service-card:hover .service-number{color:#ffffff20}
+        .process-section{background:var(--navy);color:#fff;overflow:hidden;position:relative}.process-section:after{content:'';position:absolute;width:500px;height:500px;border:1px solid #ffffff0c;border-radius:50%;right:-160px;top:-180px;box-shadow:0 0 0 55px #ffffff08,0 0 0 110px #ffffff05}.process-section .section-head h2{color:#fff}.process-section .section-head p{color:#b8c5d0}.process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;position:relative;z-index:1}.process-step{padding:26px 23px;border:1px solid #ffffff20;border-radius:10px;position:relative;background:#ffffff08}.process-step .step-no{font:800 34px Manrope;color:var(--gold2);opacity:.9}.process-step h3{font:800 16px Manrope;margin:15px 0 8px}.process-step p{font-size:12px;color:#b8c5d0;line-height:1.8}.process-step:after{content:'→';position:absolute;right:-17px;top:48%;color:var(--gold2);font-size:22px;z-index:2}.process-step:last-child:after{display:none}
+        .cta-section{padding:75px 0;background:linear-gradient(110deg,rgba(10,29,47,.96),rgba(20,55,82,.91)),url('https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=1800&q=80') center/cover;color:#fff}.cta-inner{display:flex;align-items:center;justify-content:space-between;gap:35px}.cta-copy{max-width:720px}.cta-copy .eyebrow{color:var(--gold2)}.cta-copy h2{font:800 clamp(29px,4vw,42px)/1.2 Manrope;margin:13px 0}.cta-copy p{color:#c8d3dd;font-size:14px;max-width:650px}.cta-actions{display:flex;gap:12px;flex-wrap:wrap;flex-shrink:0}
+        .footer{background:#091827;color:#b8c5d0;padding:70px 0 0}.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:45px;padding-bottom:50px}.footer .brand-name{color:#fff}.footer-about p{font-size:13px;line-height:1.9;margin:22px 0}.footer-social{display:flex;gap:9px}.footer-social a{width:35px;height:35px;border:1px solid #ffffff25;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;transition:.2s}.footer-social a:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}.footer h4{font:800 14px Manrope;color:#fff;margin:7px 0 22px}.footer-links{list-style:none;display:grid;gap:12px}.footer-links a{font-size:12px;transition:.2s}.footer-links a:hover{color:var(--gold2);padding-left:4px}.footer-contact{display:grid;gap:15px}.footer-contact div{display:flex;gap:11px;font-size:12px;line-height:1.7}.footer-contact i{color:var(--gold2);margin-top:4px}.footer-bottom{border-top:1px solid #ffffff18;padding:19px 0;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;font-size:11px;color:#8494a3}
+        .reveal{opacity:0;transform:translateY(25px);transition:opacity .7s ease,transform .7s ease}.reveal.visible{opacity:1;transform:none}.floating-top{position:fixed;right:22px;bottom:22px;width:43px;height:43px;background:var(--gold);color:var(--navy);border:0;border-radius:50%;display:grid;place-items:center;z-index:900;box-shadow:0 8px 25px #0002;opacity:0;pointer-events:none;transform:translateY(10px);transition:.25s;cursor:pointer}.floating-top.show{opacity:1;pointer-events:auto;transform:none}
+        /* AI assistant widget */
+        .ai-launcher{position:fixed;right:24px;bottom:82px;z-index:1100;border:0;border-radius:50px;background:var(--navy);color:#fff;padding:12px 17px 12px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #10243a40;cursor:pointer}.ai-launcher-icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--navy)}.ai-launcher strong{font-size:12px}.ai-launcher small{display:block;color:#b9c6d1;font-size:10px}.ai-panel{position:fixed;right:24px;bottom:145px;width:min(365px,calc(100vw - 32px));height:490px;max-height:calc(100vh - 175px);z-index:1101;background:#fff;border-radius:17px;box-shadow:0 20px 70px #07182745;overflow:hidden;display:none;flex-direction:column;border:1px solid #e5e9ed}.ai-panel.open{display:flex;animation:panelIn .25s ease}.ai-head{background:var(--navy);color:#fff;padding:18px;display:flex;align-items:center;justify-content:space-between}.ai-head-left{display:flex;align-items:center;gap:11px}.ai-avatar{width:38px;height:38px;background:var(--gold);color:var(--navy);border-radius:50%;display:grid;place-items:center}.ai-head strong{font-size:13px}.ai-head small{display:block;color:#b9c6d1;font-size:10px;margin-top:2px}.ai-close{background:none;border:0;color:#fff;font-size:19px;cursor:pointer}.ai-body{padding:17px;overflow:auto;flex:1;background:#f7f9fb}.ai-message{max-width:90%;padding:12px 14px;border-radius:12px 12px 12px 3px;background:#fff;border:1px solid #e8edf1;font-size:12px;line-height:1.7;color:#465568;margin-bottom:12px}.ai-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.ai-suggestions button{border:1px solid #dce3e9;background:#fff;color:#31445a;border-radius:20px;padding:7px 10px;font-size:10px;cursor:pointer}.ai-suggestions button:hover{border-color:var(--gold);color:#9b7025}.ai-user{margin-left:auto;background:#eaf1f7;border-color:#dce7ef;border-radius:12px 12px 3px 12px}.ai-form{display:flex;gap:8px;padding:12px;border-top:1px solid #e7ebef}.ai-form input{min-width:0;flex:1;border:1px solid #dce3e9;border-radius:7px;padding:11px;font:12px 'DM Sans';outline:none}.ai-form input:focus{border-color:var(--gold)}.ai-form button{width:40px;border:0;border-radius:7px;background:var(--gold);color:var(--navy);cursor:pointer}
+
+        /* Login popup */
+        .login-modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,17,29,.72);backdrop-filter:blur(7px)}
+        .login-modal.open{display:flex;animation:fadeIn .2s ease}
+        .login-dialog{width:min(440px,100%);position:relative;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 28px 90px #0005;animation:panelIn .25s ease}
+        .login-banner{padding:30px 34px 25px;background:linear-gradient(135deg,#10243a,#1d4563);color:#fff;position:relative;overflow:hidden}
+        .login-banner:after{content:'';position:absolute;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;right:-65px;top:-95px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}
+        .login-brand-icon{width:58px;height:58px;border-radius:14px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-size:21px;margin-bottom:17px;position:relative;z-index:1;overflow:hidden}.login-brand-icon.has-logo{width:auto;max-width:190px;height:58px;padding:7px 12px;background:#fff;border:1px solid #ffffff45}.login-brand-icon img{display:block;max-width:166px;max-height:44px;width:auto;height:auto;object-fit:contain}
+        .login-banner h2{font:800 25px/1.2 Manrope,sans-serif;position:relative;z-index:1}
+        .login-banner p{font-size:12px;color:#c7d4df;margin-top:8px;position:relative;z-index:1}
+        .login-dismiss{position:absolute;right:17px;top:16px;width:35px;height:35px;border:1px solid #ffffff35;border-radius:50%;background:#ffffff12;color:#fff;cursor:pointer;z-index:2;font-size:17px}
+        .login-form-wrap{padding:28px 34px 32px}
+        .login-field{margin-bottom:17px}.login-field label{display:block;font-size:11px;font-weight:800;color:#35465a;margin-bottom:7px}
+        .login-input-wrap{position:relative}.login-input-wrap i.field-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8a98a6;font-size:13px}
+        .login-input{width:100%;height:48px;border:1px solid #dce3e9;border-radius:8px;padding:0 43px 0 40px;font:13px 'DM Sans',sans-serif;color:var(--ink);outline:none;transition:.2s;background:#fff}
+        .login-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d9a44120}
+        .password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:none;color:#8794a1;cursor:pointer;padding:5px}
+        .login-submit{width:100%;height:49px;border:0;border-radius:8px;background:var(--gold);color:#172536;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s;margin-top:7px}
+        .login-submit:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 8px 20px #d9a44135}
+        .login-help{display:flex;justify-content:space-between;gap:12px;margin-top:17px;font-size:11px;color:#778594}.login-help a{color:#9a7026;font-weight:800}
+        .login-security{text-align:center;font-size:10px;color:#9aa5af;margin-top:23px}.login-security i{color:#6c9a7c;margin-right:5px}
+        .login-error{padding:10px 12px;margin-bottom:16px;border-radius:7px;background:#fff0ef;color:#a33b32;font-size:11px}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        @media(max-width:480px){.login-form-wrap{padding:24px 22px 27px}.login-banner{padding:26px 24px 22px}}
+        @keyframes heroIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}@keyframes panelIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+        @media(max-width:1000px){.nav-links{gap:17px}.nav-actions .btn{padding:11px 14px}.about-grid{gap:40px}.footer-grid{grid-template-columns:1.3fr 1fr 1fr}.footer-grid>div:last-child{grid-column:2/4}}
+        @media(max-width:800px){.topbar-inner{padding:8px 0}.top-social{display:none}.navbar{height:73px}.menu-toggle{display:block}.nav-links{display:none;position:absolute;top:73px;left:0;right:0;background:#fff;padding:15px 24px 22px;box-shadow:0 15px 25px #10243a18;flex-direction:column;align-items:stretch;gap:5px}.nav-links.open{display:flex}.nav-links a{padding:10px 0}.nav-actions{margin-left:auto}.nav-actions .btn-outline{display:none}.hero{min-height:620px;background-position:58% center}.hero-content{padding:85px 0 120px}.hero h1{letter-spacing:-1.5px}.hero-bottom-inner{align-items:flex-start}.hero-scroll{display:none}.stats-grid{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid #ffffff18}.stat{padding:22px 16px}.about-grid{grid-template-columns:1fr}.about-visual{min-height:370px;order:2}.about-copy{order:1}.feature-grid,.services-grid{grid-template-columns:1fr 1fr}.process-grid{grid-template-columns:1fr 1fr}.process-step:nth-child(2):after{display:none}.cta-inner{align-items:flex-start;flex-direction:column}.footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:last-child{grid-column:auto}}
+        @media(max-width:540px){.container{width:min(100% - 32px,1160px)}.top-info{gap:7px 15px}.top-info span{font-size:10px}.brand{min-width:0}.brand img{max-width:125px;max-height:48px}.brand-name{font-size:16px}.nav-actions .btn{padding:10px 12px;font-size:11px}.hero{min-height:640px}.hero-content{padding:70px 0 125px}.hero h1{font-size:42px}.hero-desc{font-size:14px}.hero-buttons .btn{width:100%}.hero-bottom-inner{padding:13px 0}.hero-note{font-size:10px}.hero-note strong{font-size:11px}.stat{gap:10px;padding:18px 10px}.stat-icon{width:36px;height:36px;font-size:14px}.stat-value{font-size:22px}.stat-label{font-size:9px}section{padding:72px 0}.section-head{margin-bottom:30px}.section-head h2{font-size:31px}.trust-list{grid-template-columns:1fr}.about-visual{min-height:300px}.about-stamp{width:135px;height:135px;border-width:6px}.about-stamp strong{font-size:30px}.feature-grid,.services-grid,.process-grid{grid-template-columns:1fr}.process-step:after{display:none}.footer-grid{grid-template-columns:1fr;gap:32px}.footer-grid>div:last-child{grid-column:auto}.footer-bottom{flex-direction:column}.ai-launcher{right:14px;bottom:76px}.ai-panel{right:12px;bottom:135px}.floating-top{right:16px;bottom:18px}}
+
+
+        /* Dynamic sections: tracking, team and network */
+        .tracking-section{padding:48px 0;background:#f7f8fa;border-bottom:1px solid var(--line)}
+        .tracking-layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:38px;align-items:center}
+        .tracking-copy h2{font:800 clamp(25px,3vw,34px)/1.2 Manrope;color:var(--navy);margin:10px 0}
+        .tracking-copy p{font-size:13px;color:var(--muted)}
+        .tracking-form{padding:22px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+        .tracking-form label{display:block;font-size:11px;font-weight:800;color:var(--navy);margin-bottom:9px}
+        .tracking-input-row{display:flex;gap:9px}
+        .tracking-input-row input{flex:1;min-width:0;height:48px;padding:0 14px;border:1px solid #dce3e9;border-radius:7px;font:13px 'DM Sans',sans-serif;outline:none}
+        .tracking-input-row input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d9a44120}
+        .tracking-form small{display:block;margin-top:11px;color:#8492a0;font-size:10px}
+        .tracking-form small i{color:#57936d;margin-right:5px}
+        .team-section{background:#f7f8fa}
+        .team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+        .team-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.25s}
+        .team-card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+        .team-card>img,.team-placeholder{width:100%;height:245px;object-fit:cover;background:#e9eef2}
+        .team-placeholder{display:grid;place-items:center;color:#9ba9b5;font-size:55px}
+        .team-info{padding:18px}.team-info h3{font:800 15px Manrope;color:var(--navy)}
+        .team-info p{font-size:11px;color:#a97824;font-weight:800;margin:4px 0 8px}
+        .team-info small{display:block;color:var(--muted);font-size:11px;line-height:1.7}
+        .team-info>a{display:inline-block;color:#a97824;margin-top:10px}
+        .network-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+        .network-card{display:flex;align-items:flex-start;gap:14px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:10px}
+        .network-icon{width:42px;height:42px;flex:0 0 42px;border-radius:10px;display:grid;place-items:center;background:#f8f1e4;color:#a97824}
+        .network-card h3{font:800 14px Manrope;color:var(--navy)}
+        .network-card p,.network-card small,.network-card a{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.6}
+        .network-card a{color:#a97824;font-weight:700}
+        @media(max-width:900px){.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.network-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:800px){.tracking-layout{grid-template-columns:1fr;gap:18px}.tracking-input-row{flex-direction:column}.tracking-input-row .btn{width:100%}}
+        @media(max-width:560px){.team-grid,.network-grid{grid-template-columns:1fr}.team-card>img,.team-placeholder{height:260px}}
+        /* Refined Our Network cards */
+        .network-section{position:relative;isolation:isolate;overflow:hidden;padding:100px 0;background:#f5f7fa}
+        .network-section:before{content:"";position:absolute;z-index:-1;top:-190px;right:-150px;width:440px;height:440px;border-radius:50%;background:rgba(201,163,93,.075)}
+        .network-heading{max-width:720px;margin:0 auto 52px;text-align:center}
+        .network-heading .eyebrow{justify-content:center;color:#b58b43}
+        .network-heading h2{margin:15px 0;color:#14243a;font:800 clamp(32px,4vw,48px)/1.15 Manrope,sans-serif;letter-spacing:-1.4px}
+        .network-heading h2 em{color:#b58b43;font-style:normal}
+        .network-heading p{max-width:570px;margin:0 auto;color:#68768a;font-size:14px;line-height:1.8}
+        .network-topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:23px}
+        .network-kicker{color:#b58b43;font-size:10px;font-weight:800;letter-spacing:1.8px}
+        .network-topbar h3{margin:7px 0 0;color:#14243a;font-size:21px;font-weight:800}
+        .network-total{display:flex;align-items:center;gap:11px;padding:11px 16px;border:1px solid #e5eaf0;border-radius:9px;background:#fff}
+        .network-total strong{color:#b58b43;font-size:27px;line-height:1}
+        .network-total span{color:#68768a;font-size:11px;font-weight:700}
+        .network-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+        .network-card{position:relative;display:flex;min-width:0;flex-direction:column;gap:0;padding:24px;border:1px solid #e7ebf0;border-radius:13px;background:#fff;box-shadow:0 8px 28px rgba(20,36,58,.045);transition:transform .28s,box-shadow .28s,border-color .28s}
+        .network-card:before{position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#b58b43,#e4c98d);content:"";transform:scaleX(0);transform-origin:left;transition:transform .28s}
+        .network-card:hover{transform:translateY(-5px);border-color:#d9c18e;box-shadow:0 17px 38px rgba(20,36,58,.09)}
+        .network-card:hover:before{transform:scaleX(1)}
+        .network-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:21px}
+        .network-icon{display:grid;width:47px;height:47px;flex:0 0 47px;place-items:center;border-radius:11px;background:#f8f2e7;color:#b58b43;font-size:19px}
+        .network-active{display:inline-flex;align-items:center;gap:6px;color:#16845b;font-size:10px;font-weight:750}
+        .network-active i{width:7px;height:7px;border-radius:50%;background:#20a36b}
+        .network-branch-code{color:#b58b43;font-size:10px;font-weight:800;letter-spacing:1.2px}
+        .network-card-body h3{margin:8px 0 10px;color:#14243a;font:800 20px/1.3 Manrope,sans-serif;overflow-wrap:anywhere}
+        .network-city{display:flex;align-items:flex-start;gap:8px;margin:0 0 16px;color:#64748b;font-size:12px;line-height:1.65}
+        .network-city i{margin-top:3px;color:#b58b43}
+        .network-detail{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;color:#68768a;font-size:11px;line-height:1.7;overflow-wrap:anywhere;text-decoration:none}
+        .network-detail i{width:14px;flex:0 0 14px;margin-top:3px;color:#b58b43;text-align:center}
+        .network-link:hover{color:#b58b43}
+        .network-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:16px;border-top:1px solid #edf0f3;color:#a0aab7;font-size:9px;font-weight:800;letter-spacing:1.2px}
+        .network-card-footer i{color:#b58b43;font-size:14px}
+        .network-empty{grid-column:1/-1;padding:50px 20px;border:1px dashed #d7dee7;border-radius:13px;background:#fff;text-align:center}
+        .network-empty>i{color:#b58b43;font-size:32px}.network-empty h3{margin:13px 0 7px;color:#14243a}.network-empty p{margin:0;color:#68768a;font-size:13px}
+        .network-bottom{display:flex;align-items:center;gap:19px;margin-top:40px;padding:25px 28px;border-radius:13px;background:#14243a;box-shadow:0 12px 30px rgba(20,36,58,.12)}
+        .network-bottom-icon{display:grid;width:51px;height:51px;flex:0 0 51px;place-items:center;border-radius:11px;background:rgba(201,163,93,.15);color:#d7b66f;font-size:22px}
+        .network-bottom-copy{flex:1}.network-bottom-copy h3{margin:0 0 6px;color:#fff;font:800 17px Manrope}.network-bottom-copy p{margin:0;color:#b9c4d2;font-size:12px;line-height:1.7}
+        .network-contact-btn{display:inline-flex;align-items:center;justify-content:center;gap:11px;padding:13px 18px;border-radius:7px;background:#c9a35d;color:#14243a;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap;transition:.2s}
+        .network-contact-btn:hover{transform:translateY(-2px);background:#e0c487;color:#14243a}
+        @media(max-width:1000px){.network-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:650px){.network-section{padding:72px 0}.network-heading{margin-bottom:38px}.network-topbar{align-items:flex-start}.network-topbar h3{font-size:18px}.network-total{padding:9px 11px}.network-grid{grid-template-columns:1fr;gap:14px}.network-card{padding:21px}.network-bottom{flex-wrap:wrap;padding:21px}.network-bottom-copy{flex-basis:calc(100% - 75px)}.network-contact-btn{width:100%}}
+    </style>
+</head>
+<body>
+    <!-- Top contact strip -->
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <div class="top-info">
+                {% if company and company.email %}<span><i class="fa-regular fa-envelope"></i>{{ company.email }}</span>{% endif %}
+                {% if company and company.address %}<span><i class="fa-solid fa-location-dot"></i>{{ company.address|striptags|truncatechars:75 }}</span>{% endif %}
+            </div>
+            <div class="top-social"><a href="#contact" aria-label="Contact"><i class="fa-solid fa-headset"></i></a><a href="#services" aria-label="Services"><i class="fa-solid fa-truck-fast"></i></a></div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <header class="navbar" id="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="/" aria-label="Homepage">
+                {% if company and company.logo %}
+                    <img src="{{ company.logo.url }}" alt="{{ company.name|default:'Company logo' }}">
+                {% else %}
+                    <span class="brand-mark"><i class="fa-solid fa-truck-fast"></i></span>
+                    <span class="brand-name">{{ company.name|default:'DIGITALINFRA SOLUTIONS'|upper }}<small>LOGISTICS &amp; SUPPLY CHAIN</small></span>
+                {% endif %}
+            </a>
+            <nav class="nav-links" id="navLinks">
+                <a href="#home">Home</a>
+                <a href="#about">About Us</a>
+                <a href="#what-we-do">What We Do</a>
+                <a href="#services">Services</a>
+                <a href="#contact">Contact Us</a>
+                <a href="#track-shipment">Track Shipment</a>
+            </nav>
+            <div class="nav-actions">
+
+                <a class="btn btn-gold" href="/login/" data-open-login>Client Login <i class="fa-solid fa-arrow-right"></i></a>
+                <button class="menu-toggle" id="menuToggle" aria-label="Open navigation"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero -->
+        <section class="hero" id="home">
+            <div class="hero-grid"></div>
+            <div class="container">
+                <div class="hero-content">
+                    {% if homepage and homepage.hero_badge %}<div class="hero-badge"><span class="pulse"></span>{{ homepage.hero_badge }}</div>{% else %}<div class="hero-badge"><span class="pulse"></span>Moving businesses forward</div>{% endif %}
+                    <h1>{% if homepage and homepage.hero_heading %}{{ homepage.hero_heading }}{% else %}Logistics that move <span class="highlight">business forward.</span>{% endif %}{% if homepage and homepage.hero_highlight %} <span class="highlight">{{ homepage.hero_highlight }}</span>{% endif %}</h1>
+                    <p class="hero-desc">{% if homepage and homepage.hero_description %}{{ homepage.hero_description }}{% else %}Dependable transportation, intelligent logistics and end-to-end supply chain solutions designed to keep your business moving.{% endif %}</p>
+                    <div class="hero-buttons">
+                        {% if homepage and homepage.hero_primary_text %}<a class="btn btn-gold" href="{{ homepage.hero_primary_url|default:'#contact' }}">{% if homepage.hero_primary_icon %}<i class="{{ homepage.hero_primary_icon }}"></i>{% endif %}{{ homepage.hero_primary_text }}</a>{% else %}<a class="btn btn-gold" href="#contact">Explore Our Services <i class="fa-solid fa-arrow-right"></i></a>{% endif %}
+                        {% if homepage and homepage.hero_secondary_text %}<a class="btn btn-outline" href="{{ homepage.hero_secondary_url|default:'#about' }}">{% if homepage.hero_secondary_icon %}<i class="{{ homepage.hero_secondary_icon }}"></i>{% endif %}{{ homepage.hero_secondary_text }}</a>{% else %}<a class="btn btn-outline" href="#about"><i class="fa-regular fa-circle-play"></i> Discover Varsha</a>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="hero-bottom"><div class="container hero-bottom-inner"><div class="hero-note"><i class="fa-solid fa-route"></i><span><strong>Connected logistics</strong>From pickup to final delivery</span></div><div class="hero-note"><i class="fa-solid fa-shield-halved"></i><span><strong>Reliable operations</strong>Service you can count on</span></div><div class="hero-scroll">Scroll to explore <i class="fa-solid fa-arrow-down"></i></div></div></div>
+        </section>
+
+        <!-- Shipment Tracking -->
+        <section class="tracking-section" id="track-shipment">
+            <div class="container tracking-layout">
+                <div class="tracking-copy reveal">
+                    <span class="eyebrow">Shipment Visibility</span>
+                    <h2>{{ homepage.tracking_heading|default:"Track your shipment" }}</h2>
+                    <p>{{ homepage.tracking_description|default:"Enter your consignment or tracking number to check the latest shipment status." }}</p>
+                </div>
+                <form class="tracking-form reveal" method="get" action="{% url 'public_track_shipment' %}">
+                    <label for="trackingNumber">Consignment / Tracking Number</label>
+                    <div class="tracking-input-row">
+                        <input type="text" id="trackingNumber" name="cn" placeholder="Enter your LR / CN number" value="{{ request.GET.cn|default:'' }}" required>
+                        <button class="btn btn-gold" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Track Now</button>
+                    </div>
+                    <small><i class="fa-solid fa-lock"></i> Shipment details are displayed securely.</small>
+                </form>
+            </div>
+        </section>
+
+        <!-- Statistics -->
+        {% if stats %}<div class="stats-wrap"><div class="container stats-grid">
+            {% for stat in stats %}<div class="stat"><div class="stat-icon">{% if stat.icon %}<i class="{{ stat.icon }}"></i>{% else %}<i class="fa-solid fa-chart-line"></i>{% endif %}</div><div><div class="stat-value">{{ stat.value }}</div><div class="stat-label">{{ stat.label }}</div></div></div>{% endfor %}
+        </div></div>{% endif %}
+
+        <!-- About -->
+        <section id="about"><div class="container about-grid">
+            <div class="about-visual reveal"><div class="about-photo">{% if homepage.about_image %}<img src="{{ homepage.about_image.url }}" alt="{{ homepage.about_image_alt|default:company.name }}" loading="lazy">{% else %}<img src="https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=1100&q=85" alt="Logistics truck transporting cargo" loading="lazy">{% endif %}</div><div class="about-stamp"><strong><i class="fa-solid fa-truck-fast"></i></strong><span>Moving your business ahead</span></div></div>
+            <div class="about-copy reveal">
+                <span class="eyebrow">{{ homepage.about_eyebrow|default:'About DIGITALINFRA SOLUTIONS' }}</span>
+                <h2>{% if homepage and homepage.about_heading %}{{ homepage.about_heading }}{% else %}A dependable partner for <span class="highlight">every mile.</span>{% endif %}{% if homepage and homepage.about_highlight %} <span class="highlight">{{ homepage.about_highlight }}</span>{% endif %}</h2>
+                <p>{% if homepage and homepage.about_description %}{{ homepage.about_description|linebreaksbr }}{% else %}DIGITALINFRA SOLUTIONS is committed to delivering dependable logistics and transportation solutions. We bring together operational experience, responsive service and a customer-first approach to help businesses move goods with confidence.{% endif %}</p>
+                {% if trust_items %}<div class="trust-list">{% for item in trust_items %}<div class="trust-item"><i class="fa-solid fa-circle-check"></i><span>{{ item.text }}</span></div>{% endfor %}</div>{% else %}<div class="trust-list"><div class="trust-item"><i class="fa-solid fa-circle-check"></i><span>Customer-focused service</span></div><div class="trust-item"><i class="fa-solid fa-circle-check"></i><span>Reliable logistics support</span></div><div class="trust-item"><i class="fa-solid fa-circle-check"></i><span>Operational transparency</span></div><div class="trust-item"><i class="fa-solid fa-circle-check"></i><span>End-to-end coordination</span></div></div>{% endif %}
+                <a href="#services" class="btn btn-gold">Discover Our Solutions <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+        </div></section>
+
+        <!-- Features -->
+        {% if features %}<section class="features-section" id="what-we-do"><div class="container">
+            <div class="section-head center reveal"><span class="eyebrow">{{ homepage.features_eyebrow|default:'The Varsha Advantage' }}</span><h2>{% if homepage.features_heading %}{{ homepage.features_heading }}{% else %}Built around your <span class="highlight">business needs.</span>{% endif %}{% if homepage.features_highlight %} <span class="highlight">{{ homepage.features_highlight }}</span>{% endif %}</h2><p>{{ homepage.features_description }}</p></div>
+            <div class="feature-grid">{% for feature in features %}<article class="feature-card reveal"><div class="feature-icon">{% if feature.icon %}<i class="{{ feature.icon }}"></i>{% else %}<i class="fa-solid fa-star"></i>{% endif %}</div><h3>{{ feature.title }}</h3><p>{{ feature.description }}</p>{% if feature.link_text %}<a class="feature-link" href="{% if feature.open_assistant %}#{% else %}{{ feature.link_url|default:'#contact' }}{% endif %}" {% if feature.open_assistant %}data-open-ai="true"{% endif %}>{{ feature.link_text }} <i class="fa-solid fa-arrow-right"></i></a>{% endif %}</article>{% endfor %}</div>
+        </div></section>{% endif %}
+
+        <!-- Services -->
+        <section id="services"><div class="container">
+            <div class="section-head center reveal"><span class="eyebrow">{{ homepage.services_eyebrow|default:'What We Do' }}</span><h2>{% if homepage.services_heading %}{{ homepage.services_heading }}{% else %}Complete logistics. <span class="highlight">One partner.</span>{% endif %}{% if homepage.services_highlight %} <span class="highlight">{{ homepage.services_highlight }}</span>{% endif %}</h2><p>{{ homepage.services_description|default:'Flexible logistics services designed to support your movement of goods, storage requirements and supply chain operations.' }}</p></div>
+            {% if services %}<div class="services-grid">{% for service in services %}<article class="service-card reveal"><span class="service-number">{% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}</span><div class="service-icon">{% if service.icon %}<i class="{{ service.icon }}"></i>{% else %}<i class="fa-solid fa-truck"></i>{% endif %}</div><h3>{{ service.title }}</h3><p>{{ service.description }}</p></article>{% endfor %}</div>{% else %}<div class="services-grid">
+                <article class="service-card reveal"><span class="service-number">01</span><div class="service-icon"><i class="fa-solid fa-truck-moving"></i></div><h3>Transportation</h3><p>Reliable full truckload and part truckload movement with coordinated pickup, transit and delivery operations.</p></article>
+                <article class="service-card reveal"><span class="service-number">02</span><div class="service-icon"><i class="fa-solid fa-boxes-packing"></i></div><h3>Packers &amp; Movers</h3><p>Careful packing, handling and relocation support for goods, equipment and business requirements.</p></article>
+                <article class="service-card reveal"><span class="service-number">03</span><div class="service-icon"><i class="fa-solid fa-warehouse"></i></div><h3>Warehousing</h3><p>Flexible storage and inventory handling solutions to support your distribution and fulfilment needs.</p></article>
+                <article class="service-card reveal"><span class="service-number">04</span><div class="service-icon"><i class="fa-solid fa-people-arrows-left-right"></i></div><h3>Transportation Consulting</h3><p>Practical logistics guidance to help improve transport planning, processes and operational efficiency.</p></article>
+                <article class="service-card reveal"><span class="service-number">05</span><div class="service-icon"><i class="fa-solid fa-network-wired"></i></div><h3>Distribution &amp; Supply Chain</h3><p>Coordinated distribution support that helps connect suppliers, businesses and customers.</p></article>
+                <article class="service-card reveal"><span class="service-number">06</span><div class="service-icon"><i class="fa-solid fa-truck-fast"></i></div><h3>Fleet &amp; Operations</h3><p>Structured fleet coordination and shipment operations for better visibility and service execution.</p></article>
+            </div>{% endif %}
+        </div></section>
+
+        <!-- How We Work -->
+        {% if process_steps %}<section class="process-section" id="how-we-work"><div class="container">
+            <div class="section-head reveal"><span class="eyebrow">{{ homepage.process_eyebrow|default:"How We Work" }}</span><h2>{{ homepage.process_heading|default:"A smoother journey at every step." }}</h2><p>{{ homepage.process_description|default:"We coordinate each stage of the logistics journey with care, communication and operational focus." }}</p></div>
+            <div class="process-grid">{% for step in process_steps %}<article class="process-step reveal"><div class="step-no">{% if step.step_number %}{{ step.step_number|stringformat:"02d" }}{% else %}{{ forloop.counter|stringformat:"02d" }}{% endif %}</div><h3>{{ step.title }}</h3><p>{{ step.description }}</p></article>{% endfor %}</div>
+        </div></section>{% endif %}
+
+        <!-- Our Team -->
+        {% if team_members %}<section class="team-section" id="team"><div class="container">
+            <div class="section-head center reveal"><span class="eyebrow">{{ homepage.team_eyebrow|default:"Our Team" }}</span><h2>{{ homepage.team_heading|default:"People behind every successful move." }}</h2><p>{{ homepage.team_description|default:"A committed team working together to deliver dependable logistics solutions." }}</p></div>
+            <div class="team-grid">{% for member in team_members %}<article class="team-card reveal">{% if member.photo %}<img src="{{ member.photo.url }}" alt="{{ member.name }}" loading="lazy">{% else %}<div class="team-placeholder"><i class="fa-solid fa-user-tie"></i></div>{% endif %}<div class="team-info"><h3>{{ member.name }}</h3><p>{{ member.designation }}</p>{% if member.short_bio %}<small>{{ member.short_bio }}</small>{% endif %}{% if member.email %}<a href="mailto:{{ member.email }}" aria-label="Email {{ member.name }}"><i class="fa-regular fa-envelope"></i></a>{% endif %}</div></article>{% endfor %}</div>
+        </div></section>{% endif %}
+
+        <!-- Our Network: active TMS branches -->
+        <section class="network-section" id="our-network">
+            <div class="container">
+                <header class="network-heading reveal">
+                    <span class="eyebrow">Our Presence</span>
+                    <h2>Our Network, <em>Closer to You.</em></h2>
+                    <p>A growing network of strategically located branches, connecting businesses, destinations and opportunities.</p>
+                </header>
+
+                <div class="network-topbar">
+                    <div>
+                        <span class="network-kicker">OUR BRANCH LOCATIONS</span>
+                        <h3>Connecting Every Destination</h3>
+                    </div>
+                    <div class="network-total"><strong>{{ branches|length }}</strong><span>Active Branches</span></div>
+                </div>
+
+                <div class="network-grid">
+                    {% for branch in branches %}
+                    <article class="network-card reveal">
+                        <div class="network-card-top">
+                            <span class="network-icon"><i class="fa-solid fa-location-dot"></i></span>
+                            <span class="network-active"><i></i> Active</span>
+                        </div>
+                        <div class="network-card-body">
+                            <span class="network-branch-code">{% if branch.branch_code %}BRANCH {{ branch.branch_code }}{% else %}OUR BRANCH{% endif %}</span>
+                            <h3>{{ branch.name }}</h3>
+                            <p class="network-city"><i class="fa-solid fa-map-pin"></i><span>{{ branch.city }}{% if branch.state %}, {{ branch.state }}{% endif %}{% if branch.pincode %} – {{ branch.pincode }}{% endif %}</span></p>
+                            {% if branch.address %}<div class="network-detail"><i class="fa-regular fa-building"></i><span>{{ branch.address }}</span></div>{% endif %}
+                            {% if branch.phone_number %}<a class="network-detail network-link" href="tel:{{ branch.phone_number }}"><i class="fa-solid fa-phone"></i><span>{{ branch.phone_number }}</span></a>{% endif %}
+                            {% if branch.email %}<a class="network-detail network-link" href="mailto:{{ branch.email }}"><i class="fa-regular fa-envelope"></i><span>{{ branch.email }}</span></a>{% endif %}
+                        </div>
+                        <footer class="network-card-footer"><span>DIGITALINFRA SOLUTIONS</span><i class="fa-solid fa-arrow-right"></i></footer>
+                    </article>
+                    {% empty %}
+                    <div class="network-empty">
+                        <i class="fa-solid fa-building-circle-exclamation"></i>
+                        <h3>Our network is growing</h3>
+                        <p>Our active branch locations will be displayed here once they are added in the TMS.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="network-bottom">
+                    <span class="network-bottom-icon"><i class="fa-solid fa-truck-fast"></i></span>
+                    <div class="network-bottom-copy">
+                        <h3>One Network. Multiple Destinations.</h3>
+                        <p>Our branches work together to deliver reliable transportation and logistics solutions.</p>
+                    </div>
+                    <a href="#contact" class="network-contact-btn">Connect With Us <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA / Contact -->
+        <section class="cta-section" id="contact"><div class="container cta-inner"><div class="cta-copy reveal"><span class="eyebrow">Let's Move Forward</span><h2>{% if homepage and homepage.cta_heading %}{{ homepage.cta_heading }}{% else %}Ready to move your business forward?{% endif %}</h2><p>{% if homepage and homepage.cta_description %}{{ homepage.cta_description }}{% else %}Talk to our team about your transportation, warehousing and logistics requirements. We are ready to help you plan your next move.{% endif %}</p></div><div class="cta-actions reveal">{% if homepage and homepage.cta_button_text %}<a class="btn btn-gold" href="{{ homepage.cta_button_url|default:'mailto:' }}">{% if homepage.cta_button_icon %}<i class="{{ homepage.cta_button_icon }}"></i>{% endif %}{{ homepage.cta_button_text }}</a>{% elif company and company.phone %}<a class="btn btn-gold" href="tel:{{ company.phone }}"><i class="fa-solid fa-phone"></i> Call Our Team</a>{% else %}<a class="btn btn-gold" href="mailto:{{ company.email|default:'' }}">Contact Our Team <i class="fa-solid fa-arrow-right"></i></a>{% endif %}</div></div></section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer"><div class="container">
+        <div class="footer-grid">
+            <div class="footer-about"><a class="brand" href="/">{% if company and company.logo %}<img src="{{ company.logo.url }}" alt="{{ company.name }}">{% else %}<span class="brand-mark"><i class="fa-solid fa-truck-fast"></i></span><span class="brand-name">{{ company.name|default:'DIGITALINFRA SOLUTIONS'|upper }}<small>LOGISTICS &amp; SUPPLY CHAIN</small></span>{% endif %}</a><p>{% if homepage and homepage.footer_description %}{{ homepage.footer_description }}{% else %}Your logistics partner for dependable transportation, warehousing and supply chain support.{% endif %}</p><div class="footer-social"><a href="#contact" aria-label="Contact"><i class="fa-solid fa-envelope"></i></a><a href="#services" aria-label="Services"><i class="fa-solid fa-truck"></i></a><a href="/login/" data-open-login aria-label="Login"><i class="fa-solid fa-user"></i></a></div></div>
+            <div><h4>Quick Links</h4><ul class="footer-links"><li><a href="#home">Home</a></li><li><a href="#about">About Us</a></li><li><a href="#what-we-do">What We Do</a></li><li><a href="#how-we-work">How We Work</a></li><li><a href="#team">Our Team</a></li><li><a href="#our-network">Our Network</a></li><li><a href="#track-shipment">Track Shipment</a></li><li><a href="#services">Our Services</a></li><li><a href="/login/" data-open-login>Client Login</a></li></ul></div>
+            <div><h4>Our Services</h4><ul class="footer-links">{% if services %}{% for service in services %}<li><a href="#services">{{ service.title }}</a></li>{% endfor %}{% else %}<li><a href="#services">Transportation</a></li><li><a href="#services">Packers &amp; Movers</a></li><li><a href="#services">Warehousing</a></li><li><a href="#services">Transportation Consulting</a></li>{% endif %}</ul></div>
+            <div><h4>Contact Information</h4><div class="footer-contact">{% if company and company.address %}<div><i class="fa-solid fa-location-dot"></i><span>{{ company.address|linebreaksbr }}</span></div>{% endif %}{% if company and company.phone %}<div><i class="fa-solid fa-phone"></i><a href="tel:{{ company.phone }}">{{ company.phone }}</a></div>{% endif %}{% if company and company.phone_secondary %}<div><i class="fa-solid fa-phone-volume"></i><a href="tel:{{ company.phone_secondary }}">{{ company.phone_secondary }}</a></div>{% endif %}{% if company and company.email %}<div><i class="fa-regular fa-envelope"></i><a href="mailto:{{ company.email }}">{{ company.email }}</a></div>{% endif %}{% if company and company.website %}<div><i class="fa-solid fa-globe"></i><a href="{{ company.website }}" target="_blank" rel="noopener">{{ company.website }}</a></div>{% endif %}</div></div>
+        </div>
+        <div class="footer-bottom"><span>© {% now "Y" %} {{ company.name|default:'DIGITALINFRA SOLUTIONS' }}. All rights reserved.</span><span>Logistics • Transportation • Supply Chain</span></div>
+    </div></footer>
+
+    <!-- Client Login Popup -->
+    <div class="login-modal" id="loginModal" aria-hidden="true">
+        <section class="login-dialog" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+            <div class="login-banner">
+                <button type="button" class="login-dismiss" id="loginClose" aria-label="Close login"><i class="fa-solid fa-xmark"></i></button>
+                <div class="login-brand-icon{% if company and company.logo %} has-logo{% endif %}">{% if company and company.logo %}<img src="{{ company.logo.url }}" alt="{{ company.name|default:'Company logo' }}">{% else %}<i class="fa-solid fa-truck-fast"></i>{% endif %}</div>
+                <h2 id="loginTitle">Welcome Back</h2>
+                <p>Sign in to access your {{ company.name|default:'DIGITALINFRA SOLUTIONS' }} account.</p>
+            </div>
+            <div class="login-form-wrap">
+                <form method="post" action="/login/" id="homepageLoginForm">
+                    {% csrf_token %}
+                    {% if form.errors %}<div class="login-error"><i class="fa-solid fa-circle-exclamation"></i> Your username or password was incorrect. Please try again.</div>{% endif %}
+                    <div class="login-field">
+                        <label for="loginUsername">Username</label>
+                        <div class="login-input-wrap"><i class="fa-regular fa-user field-icon"></i><input class="login-input" type="text" id="loginUsername" name="username" placeholder="Enter your username" autocomplete="username" required></div>
+                    </div>
+                    <div class="login-field">
+                        <label for="loginPassword">Password</label>
+                        <div class="login-input-wrap"><i class="fa-solid fa-lock field-icon"></i><input class="login-input" type="password" id="loginPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" class="password-toggle" id="toggleLoginPassword" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></div>
+                    </div>
+                    <input type="hidden" name="next" value="/dashboard/">
+                    <button class="login-submit" type="submit">Sign In <i class="fa-solid fa-arrow-right"></i></button>
+                    <div class="login-help"><span>Secure account access</span><a href="/login/">Forgot password?</a></div>
+                    <div class="login-security"><i class="fa-solid fa-shield-halved"></i> Your account information is protected.</div>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <!-- AI Assistant -->
+    {% if homepage %}<button class="ai-launcher" id="aiLauncher" type="button"><span class="ai-launcher-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span><strong>{{ homepage.ai_name|default:'Varsha AI Assistant' }}</strong><small>{{ homepage.ai_status_text|default:'Online' }}</small></span></button>
+    <div class="ai-panel" id="aiPanel" aria-label="AI assistant chat">
+        <div class="ai-head"><div class="ai-head-left"><span class="ai-avatar"><i class="fa-solid fa-robot"></i></span><span><strong>{{ homepage.ai_name|default:'Varsha AI Assistant' }}</strong><small><i class="fa-solid fa-circle" style="font-size:7px;color:#64d69a"></i> {{ homepage.ai_status_text|default:'Online' }}</small></span></div><button class="ai-close" id="aiClose" aria-label="Close assistant"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="ai-body" id="aiBody"><div class="ai-message"><strong>{{ homepage.ai_welcome_title|default:'Hello! How can I help you?' }}</strong><br>{{ homepage.ai_welcome_text|default:'Welcome to DIGITALINFRA SOLUTIONS. Ask us about our logistics and transportation services.' }}</div>{% if ai_suggestions %}<div class="ai-suggestions">{% for suggestion in ai_suggestions %}<button type="button">{{ suggestion.text }}</button>{% endfor %}</div>{% endif %}<div class="ai-message" style="margin-top:12px">{{ homepage.ai_first_message|default:'Choose a suggested question or type your enquiry below.' }}</div></div>
+        <form class="ai-form" id="aiForm"><input type="text" id="aiInput" placeholder="Type your question..." autocomplete="off"><button type="submit" aria-label="Send message"><i class="fa-solid fa-paper-plane"></i></button></form>
+        {% if homepage.ai_disclaimer %}<div style="padding:0 14px 11px;text-align:center;font-size:9px;color:#8794a1">{{ homepage.ai_disclaimer }}</div>{% endif %}
+    </div>{% endif %}
+
+    <button class="floating-top" id="backToTop" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <script>
+        // Mobile navigation
+        const menuToggle=document.getElementById('menuToggle');
+        const navLinks=document.getElementById('navLinks');
+        if(menuToggle&&navLinks){menuToggle.addEventListener('click',()=>{navLinks.classList.toggle('open');menuToggle.innerHTML=navLinks.classList.contains('open')?'<i class="fa-solid fa-xmark"></i>':'<i class="fa-solid fa-bars"></i>';});navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuToggle.innerHTML='<i class="fa-solid fa-bars"></i>';}));}
+
+        // Scroll reveal animations
+        const revealObserver=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target);}})},{threshold:.12});
+        document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+
+        // Back to top
+        const backToTop=document.getElementById('backToTop');
+        window.addEventListener('scroll',()=>{if(backToTop)backToTop.classList.toggle('show',window.scrollY>450);});
+        if(backToTop)backToTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+        // Login popup
+        const loginModal=document.getElementById('loginModal');
+        const loginClose=document.getElementById('loginClose');
+        const loginUsername=document.getElementById('loginUsername');
+        function openLogin(){if(!loginModal)return;loginModal.classList.add('open');loginModal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>loginUsername&&loginUsername.focus(),120);}
+        function closeLogin(){if(!loginModal)return;loginModal.classList.remove('open');loginModal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+        document.querySelectorAll('[data-open-login]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();openLogin();}));
+        if(loginClose)loginClose.addEventListener('click',closeLogin);
+        if(loginModal)loginModal.addEventListener('click',event=>{if(event.target===loginModal)closeLogin();});
+        document.addEventListener('keydown',event=>{if(event.key==='Escape'&&loginModal&&loginModal.classList.contains('open'))closeLogin();});
+        const toggleLoginPassword=document.getElementById('toggleLoginPassword');
+        const loginPassword=document.getElementById('loginPassword');
+        if(toggleLoginPassword&&loginPassword)toggleLoginPassword.addEventListener('click',()=>{const show=loginPassword.type==='password';loginPassword.type=show?'text':'password';toggleLoginPassword.innerHTML=show?'<i class="fa-regular fa-eye-slash"></i>':'<i class="fa-regular fa-eye"></i>';toggleLoginPassword.setAttribute('aria-label',show?'Hide password':'Show password');});
+
+        // AI assistant interface. Connect this form to your AI chat endpoint for live responses.
+        const aiLauncher=document.getElementById('aiLauncher'),aiPanel=document.getElementById('aiPanel'),aiClose=document.getElementById('aiClose'),aiBody=document.getElementById('aiBody'),aiForm=document.getElementById('aiForm'),aiInput=document.getElementById('aiInput');
+        function openAssistant(){if(aiPanel){aiPanel.classList.add('open');aiInput&&aiInput.focus();}}
+        if(aiLauncher)aiLauncher.addEventListener('click',()=>aiPanel.classList.toggle('open'));
+        if(aiClose)aiClose.addEventListener('click',()=>aiPanel.classList.remove('open'));
+        document.querySelectorAll('[data-open-ai="true"]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();openAssistant();}));
+        document.querySelectorAll('.ai-suggestions button').forEach(btn=>btn.addEventListener('click',()=>{if(aiInput){aiInput.value=btn.textContent.trim();aiInput.focus();}}));
+        if(aiForm){aiForm.addEventListener('submit',e=>{e.preventDefault();const value=aiInput.value.trim();if(!value)return;const bubble=document.createElement('div');bubble.className='ai-message ai-user';bubble.textContent=value;aiBody.appendChild(bubble);const reply=document.createElement('div');reply.className='ai-message';reply.textContent='Thank you for your enquiry. Please contact our team using the contact details on this page. Live AI responses can be enabled by connecting this chat form to your Varsha AI Assistant backend.';aiBody.appendChild(reply);aiInput.value='';aiBody.scrollTop=aiBody.scrollHeight;});}
+    </script>
+</body>
+</html>

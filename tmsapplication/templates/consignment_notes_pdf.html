@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Consignment Notes</title>
+
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 0.4cm;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            margin: 0;
+            padding: 0;
+            line-height: 1.35;
+            color: #111;
+        }
+
+        /* One selected copy = one A4 page */
+        .page {
+            width: 100%;
+            page-break-after: always;
+            break-after: page;
+        }
+
+        .page:last-child {
+            page-break-after: auto;
+            break-after: auto;
+        }
+
+        .consignment-copy {
+            border: 1.2px solid #000;
+            padding: 11px;
+            margin: 0;
+            min-height: 95vh;
+            box-sizing: border-box;
+            page-break-inside: avoid;
+            break-inside: avoid;
+            position: relative;
+        }
+
+        .copy-label {
+            position: absolute;
+            top: 4px;
+            right: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            font-style: italic;
+            color: #555;
+            background: #fff;
+            padding: 2px 6px;
+            border: 1px solid #bbb;
+            border-radius: 3px;
+        }
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+
+        .header {
+            border-bottom: 1.2px solid #000;
+            padding-bottom: 5px;
+            margin-bottom: 7px;
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .logo-section {
+            flex: 0 0 125px;
+            text-align: left;
+        }
+
+        .logo-section img {
+            height: 44px;
+            max-width: 125px;
+            object-fit: contain;
+        }
+
+        .company-details {
+            flex: 1;
+            text-align: center;
+            font-size: 10px;
+            color: #222;
+        }
+
+        .company-details strong {
+            display: block;
+            font-size: 15px;
+            margin-bottom: 2px;
+            letter-spacing: 0.2px;
+        }
+
+        .company-details a {
+            color: #111;
+            text-decoration: none;
+        }
+
+        .date-status {
+            flex: 0 0 170px;
+            text-align: right;
+            padding-top: 15px;
+        }
+
+        .date-status-main {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .tracking-info {
+            font-size: 10px;
+            margin-top: 2px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 6px;
+            border-radius: 3px;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .status-badge.booked {
+            background: #2196F3;
+        }
+
+        .status-badge.in-transit {
+            background: #ff9800;
+        }
+
+        .status-badge.delivered {
+            background: #4CAF50;
+        }
+
+        .status-badge.cancelled {
+            background: #f44336;
+        }
+
+        /* =====================================================
+           BLOCKS & TABLES
+        ===================================================== */
+
+        .content-block {
+            margin-bottom: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid #000;
+            padding: 4px 6px;
+            vertical-align: top;
+            font-size: 10px;
+        }
+
+        th {
+            background: #f4f4f4;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .table-compact td {
+            padding: 4px 6px;
+        }
+
+        .package-details {
+            background: #fafafa;
+            border: 1px solid #000;
+            margin-bottom: 8px;
+        }
+
+        .package-details table {
+            margin: 0;
+        }
+
+        .package-details th {
+            background: #e9e9e9;
+        }
+
+        /* =====================================================
+           BARCODE
+        ===================================================== */
+
+        .shipment-barcode-section {
+            margin: 9px 0;
+            padding: 8px 12px 7px;
+            border: 1px solid #000;
+            background: #fff;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+
+        .barcode-label {
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+            color: #444;
+            margin-bottom: 3px;
+        }
+
+        .consignment-display {
+            font-family: "Courier New", monospace;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 3px;
+        }
+
+        .barcode-wrap {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3px 0;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .barcode-html {
+            display: block;
+            width: max-content;
+            max-width: 100%;
+            height: 18mm;
+            margin: 0 auto;
+            padding: 0;
+            background: #fff;
+            white-space: nowrap;
+            font-size: 0;
+            line-height: 0;
+            overflow: hidden;
+        }
+
+        .barcode-bar {
+            display: inline-block;
+            height: 18mm;
+            background: #000;
+            vertical-align: top;
+        }
+
+        .barcode-space {
+            display: inline-block;
+            height: 18mm;
+            background: #fff;
+            vertical-align: top;
+        }
+
+        .barcode-number {
+            font-family: "Courier New", monospace;
+            font-size: 10px;
+            letter-spacing: 1.8px;
+            margin-top: 3px;
+            color: #111;
+        }
+
+        /* =====================================================
+           CONTENT DETAILS
+        ===================================================== */
+
+        .content-details {
+            background: #fcfcfc;
+            border: 1px solid #000;
+            margin-bottom: 8px;
+        }
+
+        .content-title {
+            background: #d9d9d9;
+            font-weight: 700;
+            text-align: center;
+            padding: 6px;
+            font-size: 12px;
+            border-bottom: 1px solid #000;
+        }
+
+        .content-details th {
+            background: #ededed;
+            font-size: 9px;
+        }
+
+        .content-details td {
+            text-align: center;
+            font-size: 10px;
+        }
+
+        /* =====================================================
+           SIGNATURES & FOOTER
+        ===================================================== */
+
+        .signature-section {
+            margin-top: 10px;
+            border: 1px solid #000;
+        }
+
+        .signature-section td {
+            height: 90px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 11px;
+            vertical-align: top;
+            padding-top: 8px;
+        }
+
+        .signature-area {
+            margin-top: 54px;
+            font-size: 10px;
+            font-weight: 400;
+            border-top: 1px dotted #999;
+            padding-top: 7px;
+            line-height: 1.4;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #000;
+            padding: 7px;
+            background: linear-gradient(135deg, #f4f4f4, #ececec);
+            border: 1px solid #000;
+        }
+
+        .footer a {
+            color: #111;
+            text-decoration: none;
+        }
+
+        /* =====================================================
+           PRINT
+        ===================================================== */
+
+        @media print {
+
+            @page {
+                size: A4 portrait;
+                margin: 0.4cm;
+            }
+
+            html, body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .page {
+                page-break-after: always;
+                break-after: page;
+            }
+
+            .page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+
+            .consignment-copy {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .shipment-barcode-section {
+                background: #fff !important;
+                page-break-inside: avoid;
+            }
+
+            .barcode-html {
+                height: 18mm !important;
+                max-width: none !important;
+                overflow: visible !important;
+                background: #fff !important;
+            }
+
+            .barcode-bar {
+                height: 18mm !important;
+                background: #000 !important;
+            }
+
+            .barcode-space {
+                height: 18mm !important;
+                background: #fff !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% for shipment in shipments %}
+
+    {% for copy_label in copy_labels %}
+
+    <div class="page">
+
+        <div class="consignment-copy">
+
+        <!-- =================================================
+             COPY LABEL
+        ================================================== -->
+
+        <div class="copy-label">
+            {{ copy_label }}
+        </div>
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <div class="header">
+
+            <div class="header-flex">
+
+                <!-- COMPANY LOGO -->
+                <div class="logo-section">
+
+                    {% if shipment.user_company and shipment.user_company.logo %}
+
+                        <img
+                            src="{{ shipment.user_company.logo.url }}"
+                            alt="{{ shipment.user_company.name }}"
+                        >
+
+                    {% else %}
+
+                        <!-- Fallback logo -->
+                        <img
+                            src="{% static 'logo.png' %}"
+                            alt="Company Logo"
+                        >
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- DYNAMIC COMPANY INFORMATION -->
+
+                <div class="company-details">
+
+                    {% if shipment.user_company %}
+
+                        {% if shipment.user_company.name %}
+                            <strong>
+                                {{ shipment.user_company.name }}
+                            </strong>
+                        {% endif %}
+
+
+                        {% if shipment.user_company.address %}
+                            {{ shipment.user_company.address|linebreaksbr }}<br>
+                        {% endif %}
+
+
+                        {% if shipment.user_company.gstin %}
+                            GSTIN: {{ shipment.user_company.gstin }}
+                        {% endif %}
+
+
+                        {% if shipment.user_company.phone %}
+                            | MOB: {{ shipment.user_company.phone }}
+                        {% endif %}
+
+
+                        {% if shipment.user_company.phone_secondary %}
+                            , {{ shipment.user_company.phone_secondary }}
+                        {% endif %}
+
+
+                        <br>
+
+
+                        {% if shipment.user_company.email %}
+
+                            Email:
+                            <a href="mailto:{{ shipment.user_company.email }}">
+                                {{ shipment.user_company.email }}
+                            </a>
+
+                        {% endif %}
+
+
+                        {% if shipment.user_company.website %}
+
+                            | Website:
+                            <a href="{{ shipment.user_company.website }}">
+                                {{ shipment.user_company.website }}
+                            </a>
+
+                        {% endif %}
+
+
+                    {% else %}
+
+                        <strong>
+                            Company Information Not Available
+                        </strong>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- DATE & STATUS -->
+
+                <div class="date-status">
+
+                    <div class="date-status-main">
+                        Date:
+                        {{ shipment.date|date:"d-m-Y" }}
+                    </div>
+
+                    <span class="status-badge {{ shipment.status|lower|slugify }}">
+                        {{ shipment.status|default:"BOOKED"|upper }}
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             PARTIES
+        ================================================== -->
+
+        <div class="content-block">
+
+            <table class="table-compact">
+
+                <tr>
+
+                    <th style="width: 18%;">
+                        Shipped By
+                    </th>
+
+                    <td style="width: 32%;">
+
+                        <strong>
+                            {{ shipment.consignor_name }}
+                        </strong>
+
+                        <br>
+
+                        {{ shipment.consignor_address|default:"-"|truncatechars:150 }}
+
+                        <br>
+
+                        {% if shipment.consignor_contact_person %}
+                            Contact Person:
+                            {{ shipment.consignor_contact_person }}
+                            <br>
+                        {% endif %}
+
+                        {% if shipment.consignor_gst %}
+                            GST: {{ shipment.consignor_gst }} |
+                        {% endif %}
+
+                        Ph:
+                        {{ shipment.consignor_contact|default:"-" }}
+
+                    </td>
+
+
+                    <th style="width: 18%;">
+                        Shipped To
+                    </th>
+
+                    <td style="width: 32%;">
+
+                        <strong>
+                            {{ shipment.consignee_name }}
+                        </strong>
+
+                        <br>
+
+                        {{ shipment.consignee_address|default:"-"|truncatechars:150 }}
+
+                        <br>
+
+                        {% if shipment.consignee_contact_person %}
+                            Contact Person:
+                            {{ shipment.consignee_contact_person }}
+                            <br>
+                        {% endif %}
+
+                        {% if shipment.consignee_gst %}
+                            GST: {{ shipment.consignee_gst }} |
+                        {% endif %}
+
+                        Ph:
+                        {{ shipment.consignee_contact|default:"-" }}
+
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+
+        <!-- =================================================
+             ROUTE & BILLING
+        ================================================== -->
+
+        <div class="content-block">
+
+            <table class="table-compact">
+
+                <tr>
+
+                    <th>Origin</th>
+                    <th>Destination</th>
+                    <th>Vehicle</th>
+                    <th>Service</th>
+                    <th>Mode</th>
+                    <th>Payment</th>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            {{ shipment.origin }}
+                        </strong>
+
+                        {% if shipment.origin_pin %}
+                            <br>
+                            {{ shipment.origin_pin }}
+                        {% endif %}
+                    </td>
+
+
+                    <td>
+                        <strong>
+                            {{ shipment.destination }}
+                        </strong>
+
+                        {% if shipment.destination_pin %}
+                            <br>
+                            {{ shipment.destination_pin }}
+                        {% endif %}
+                    </td>
+
+
+                    <td>
+
+                        {{ shipment.vehicle_no|default:"-" }}
+
+                        <br>
+
+                        <small>
+                            {{ shipment.vehicle_type|default:"" }}
+                        </small>
+
+                    </td>
+
+
+                    <td>
+                        {{ shipment.shipment_type|default:"-" }}
+                    </td>
+
+
+                    <td>
+                        {{ shipment.shipment_mode|default:"-" }}
+                    </td>
+
+
+                    <td>
+                        {{ shipment.payment_mode|default:"-" }}
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+
+        <!-- =================================================
+             REFERENCES
+        ================================================== -->
+
+        <div class="content-block">
+
+            <table class="table-compact">
+
+                <tr>
+
+                    <th>Invoice No</th>
+                    <th>SO No</th>
+                    <th>RO No</th>
+                    <th>PO No</th>
+                    <th>E-Way Bill</th>
+                    <th>Value (₹)</th>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        {{ shipment.invoice_ref_number|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ shipment.so_number|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ shipment.ro_number|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ shipment.additional_ref_number|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ shipment.ewaybill_number|default:"-" }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            {{ shipment.value|default:0|floatformat:0 }}
+                        </strong>
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+
+        <!-- =================================================
+             PACKAGE SUMMARY
+        ================================================== -->
+
+        <div class="package-details">
+
+            <table class="table-compact">
+
+                <tr>
+
+                    <th>No. of Articles</th>
+                    <th>Actual Wt (kg)</th>
+                    <th>Charged Wt (kg)</th>
+                    <th>Items</th>
+                    <th>Pack Type</th>
+
+                </tr>
+
+                <tr>
+
+                    <td>
+                        {{ shipment.no_article|default:0 }}
+                    </td>
+
+                    <td>
+                        {{ shipment.actual_weight|default:shipment.charged_weight|floatformat:1 }}
+                    </td>
+
+                    <td>
+                        {{ shipment.charged_weight|default:0|floatformat:1 }}
+                    </td>
+
+                    <td>
+                        {{ shipment.total_quantity|default:0 }}
+                    </td>
+
+                    <td>
+                        {{ shipment.pack_type|default:"-" }}
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+
+        <!-- =================================================
+             BARCODE
+        ================================================== -->
+
+        <div class="shipment-barcode-section">
+
+            <div class="barcode-label">
+                CONSIGNMENT / TRACKING BARCODE
+            </div>
+
+
+            <div class="consignment-display">
+                {{ shipment.consignment_no|default:"-" }}
+            </div>
+
+
+            <div class="barcode-wrap">
+
+                <div
+                    class="barcode-html"
+                    data-value="{{ shipment.consignment_no|default:''|escapejs }}"
+                    role="img"
+                    aria-label="Barcode for {{ shipment.consignment_no|default:'consignment' }}"
+                ></div>
+
+            </div>
+
+
+            <div class="barcode-number">
+                {{ shipment.consignment_no|default:"-" }}
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SHIPMENT CONTENT DETAILS
+        ================================================== -->
+
+        {% if shipment.boxes.exists %}
+
+        <div class="content-details">
+
+            <div class="content-title">
+                SHIPMENT CONTENT DETAILS
+            </div>
+
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th style="width: 15%;">
+                            Batch ID
+                        </th>
+
+                        <th style="width: 16%;">
+                            Box/Package Type
+                        </th>
+
+                        <th style="width: 8%;">
+                            Count
+                        </th>
+
+                        <th style="width: 11%;">
+                            Weight (kg)
+                        </th>
+
+                        <th style="width: 18%;">
+                            Dimensions (L×W×H ft)
+                        </th>
+
+                        <th style="width: 32%;">
+                            Remarks
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% for content in shipment.boxes.all %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ content.batch_id|default:content.id|stringformat:"s" }}
+                            </strong>
+                        </td>
+
+
+                        <td>
+                            {{ content.box_type|default:"Package" }}
+                        </td>
+
+
+                        <td>
+                            <strong>
+                                {{ content.count_of_box|default:0 }}
+                            </strong>
+                        </td>
+
+
+                        <td>
+                            {{ content.box_weight|default:0|floatformat:1 }}
+                        </td>
+
+
+                        <td>
+                            {{ content.box_length|default:0|floatformat:1 }}
+                            ×
+                            {{ content.box_width|default:0|floatformat:1 }}
+                            ×
+                            {{ content.box_height|default:0|floatformat:1 }}
+                        </td>
+
+
+                        <td style="text-align:left;">
+
+                            {{ content.remark|default:"-"|truncatechars:90 }}
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             SIGNATURES
+        ================================================== -->
+
+        <div class="signature-section">
+
+            <table>
+
+                <tr>
+
+                    <td style="width: 33%;">
+
+                        <strong>
+                            CONSIGNOR SIGNATURE
+                        </strong>
+
+                        <div class="signature-area">
+                            <br>
+                            Signature: ______________________
+                        </div>
+
+                    </td>
+
+
+                    <td style="width: 34%;">
+
+                        <strong>
+                            DELIVERY CONFIRMATION
+                        </strong>
+
+                        <div class="signature-area">
+
+                            Received By: ____________________
+
+                            <br>
+
+                            Condition:
+                            ☐ Good
+                            &nbsp;
+                            ☐ Damaged
+
+                        </div>
+
+                    </td>
+
+
+                    <td style="width: 33%;">
+
+                        <strong>
+                            CONSIGNEE SIGNATURE
+                        </strong>
+
+                        <div class="signature-area">
+
+                            Authorized Signatory
+
+                            <br>
+
+                            Date: ______________________
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+
+        <!-- =================================================
+             DYNAMIC FOOTER
+        ================================================== -->
+
+        <div class="footer">
+
+            {% if shipment.user_company %}
+
+                {{ shipment.user_company.name }}
+
+                {% if shipment.user_company.footer_text %}
+                    — {{ shipment.user_company.footer_text }}
+                {% endif %}
+
+
+                {% if shipment.user_company.tracking_url %}
+
+                    | Track @
+
+                    <a href="{{ shipment.user_company.tracking_url }}">
+                        {{ shipment.user_company.tracking_url }}
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                Consignment Note
+
+            {% endif %}
+
+        </div>
+
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+{% endfor %}
+
+
+<!-- =========================================================
+     CODE 128 BARCODE JAVASCRIPT
+========================================================= -->
+
+<script>
+
+(function () {
+
+    const CODE128 = [
+
+        "212222","222122","222221","121223","121322","131222",
+        "122213","122312","132212","221213","221312","231212",
+        "112232","122132","122231","113222","123122","123221",
+        "223211","221132","221231","213212","223112","312131",
+        "311222","321122","321221","312212","322112","322211",
+        "212123","212321","232121","111323","131123","131321",
+        "112313","132113","132311","211313","231113","231311",
+        "112133","112331","132131","113123","113321","133121",
+        "313121","211331","231131","213113","213311","213131",
+        "311123","311321","331121","312113","312311","332111",
+        "314111","221411","431111","111224","111422","121124",
+        "121421","141122","141221","112214","112412","122114",
+        "122411","142112","142211","241211","221114","413111",
+        "241112","134111","111242","121142","121241","114212",
+        "124112","124211","411212","421112","421211","212141",
+        "214121","412121","111143","111341","131141","114113",
+        "114311","411113","411311","113141","114131","311141",
+        "411131","211412","211214","211232","2331112"
+
+    ];
+
+
+    function makeBarcode(container, value) {
+
+        value = String(value || "").trim();
+
+        if (!container || !value) {
+            return;
+        }
+
+
+        value = Array.from(value)
+            .filter(function (ch) {
+
+                const n = ch.charCodeAt(0);
+
+                return n >= 32 && n <= 126;
+
+            })
+            .join("");
+
+
+        if (!value) {
+            return;
+        }
+
+
+        let codes = [104];
+
+        let checksum = 104;
+
+
+        for (let i = 0; i < value.length; i++) {
+
+            const code = value.charCodeAt(i) - 32;
+
+            codes.push(code);
+
+            checksum += code * (i + 1);
+
+        }
+
+
+        codes.push(checksum % 103);
+
+        codes.push(106);
+
+
+        let sequence = "";
+
+
+        codes.forEach(function (code) {
+
+            sequence += CODE128[code];
+
+        });
+
+
+        container.innerHTML = "";
+
+
+        const moduleMM = 0.42;
+
+        const quietMM = 5;
+
+
+        const left = document.createElement("span");
+
+        left.className = "barcode-space";
+
+        left.style.width = quietMM + "mm";
+
+        container.appendChild(left);
+
+
+        let isBar = true;
+
+
+        for (const digit of sequence) {
+
+            const width = Number(digit) * moduleMM;
+
+            const part = document.createElement("span");
+
+            part.className = isBar
+                ? "barcode-bar"
+                : "barcode-space";
+
+            part.style.width = width + "mm";
+
+            container.appendChild(part);
+
+            isBar = !isBar;
+
+        }
+
+
+        const right = document.createElement("span");
+
+        right.className = "barcode-space";
+
+        right.style.width = quietMM + "mm";
+
+        container.appendChild(right);
+
+    }
+
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            document
+                .querySelectorAll(".barcode-html")
+                .forEach(function (el) {
+
+                    makeBarcode(
+                        el,
+                        el.getAttribute("data-value") || ""
+                    );
+
+                });
+
+        }
+    );
+
+})();
+
+</script>
+
+
+</body>
+</html>

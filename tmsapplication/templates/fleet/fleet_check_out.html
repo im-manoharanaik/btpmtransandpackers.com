@@ -1,0 +1,596 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .km-checkout-container {
+        max-width: 850px;
+        margin: 30px auto;
+        padding: 0 15px;
+    }
+
+    .km-card {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .km-card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    .km-card-header h2 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .km-card-body {
+        padding: 24px;
+    }
+
+    .vehicle-info {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .info-box {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 9px;
+        padding: 14px;
+    }
+
+    .info-label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 12px;
+        color: #6b7280;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .02em;
+    }
+
+    .info-value {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111827;
+        word-break: break-word;
+    }
+
+    .readonly-field {
+        background: #f3f4f6;
+    }
+
+    .status-open {
+        color: #b45309;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        color: #374151;
+        font-weight: 700;
+    }
+
+    .form-control,
+    .km-card-body input[name="closing_km"],
+    .km-card-body textarea[name="remarks"],
+    .km-card-body select[name="remarks"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 11px 13px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #fff;
+        color: #111827;
+        font-size: 15px;
+    }
+
+    .form-control:focus,
+    .km-card-body input[name="closing_km"]:focus,
+    .km-card-body textarea[name="remarks"]:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+    }
+
+    .km-card-body textarea[name="remarks"] {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    .edit-hint {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .errorlist {
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+        color: #dc2626;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .field-error {
+        border-color: #dc2626 !important;
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, .08) !important;
+    }
+
+    .total-box {
+        margin-top: 20px;
+        padding: 18px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    .total-label {
+        color: #166534;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .total-value {
+        color: #15803d;
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .total-invalid {
+        color: #dc2626 !important;
+    }
+
+    .button-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 11px 20px;
+        border: 0;
+        border-radius: 8px;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 700;
+        box-sizing: border-box;
+    }
+
+    .btn-back {
+        background: #f3f4f6;
+        color: #374151;
+    }
+
+    .btn-back:hover {
+        background: #e5e7eb;
+    }
+
+    .btn-checkout {
+        background: #dc2626;
+        color: #fff;
+    }
+
+    .btn-checkout:hover {
+        background: #b91c1c;
+    }
+
+    .btn-checkout:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
+    .checkout-errors {
+        margin-bottom: 20px;
+        padding: 14px 16px;
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+        border-radius: 9px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .checkout-errors-title {
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .field-error-message {
+        margin-top: 5px;
+    }
+
+    .process-info {
+        margin-top: 25px;
+        padding: 15px 18px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 9px;
+        color: #1e40af;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .process-info strong {
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    @media (max-width: 700px) {
+        .km-checkout-container {
+            margin: 15px auto;
+        }
+
+        .km-card-body,
+        .km-card-header {
+            padding: 18px;
+        }
+
+        .vehicle-info {
+            grid-template-columns: 1fr;
+        }
+
+        .button-row {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="km-checkout-container">
+    <div class="km-card">
+
+        <div class="km-card-header">
+            <h2>🚚 Fleet Check-Out</h2>
+        </div>
+
+        <div class="km-card-body">
+
+            <!-- Existing OPEN Entry Information -->
+            <div class="vehicle-info">
+
+                <div class="info-box">
+                    <span class="info-label">Vehicle Number</span>
+                    <span class="info-value readonly-field">
+                        {{ entry.fleet.vehicle_number }}
+                    </span>
+                </div>
+
+                <div class="info-box">
+                    <span class="info-label">Vehicle Type</span>
+                    <span class="info-value readonly-field">
+                        {{ entry.fleet.vehicle_type|default:"—" }}
+                    </span>
+                </div>
+
+                <div class="info-box">
+                    <span class="info-label">Entry Date</span>
+                    <span class="info-value readonly-field">
+                        {{ entry.date|date:"d M Y" }}
+                    </span>
+                </div>
+
+                <div class="info-box">
+                    <span class="info-label">Check-In Time</span>
+                    <span class="info-value readonly-field">
+                        {% if entry.check_in_time %}
+                            {{ entry.check_in_time|date:"d M Y, h:i A" }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="info-box">
+                    <span class="info-label">Opening KM</span>
+                    <span class="info-value readonly-field">
+                        {{ entry.opening_km|floatformat:2 }}
+                    </span>
+                </div>
+
+                <div class="info-box">
+                    <span class="info-label">Status</span>
+                    <span class="info-value readonly-field status-open">
+                        {{ entry.status }}
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- IMPORTANT: submit to the exact Django URL -->
+            <form
+                method="post"
+                action="{% url 'fleet_check_out' entry.pk %}"
+                id="fleetCheckoutForm"
+            >
+                {% csrf_token %}
+
+                <!-- FORM ERRORS -->
+                {% if form.errors %}
+                    <div class="checkout-errors">
+                        <div class="checkout-errors-title">
+                            <i class="fas fa-circle-exclamation"></i>
+                            Please correct the following errors
+                        </div>
+
+                        {% if form.non_field_errors %}
+                            {% for error in form.non_field_errors %}
+                                <div class="field-error-message">{{ error }}</div>
+                            {% endfor %}
+                        {% endif %}
+
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <div class="field-error-message">
+                                    <strong>{{ field.label }}:</strong> {{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Closing KM: field expected by FleetCheckOutForm and view -->
+                <div class="form-group">
+                    <label for="closingKmInput">
+                        Closing KM <span style="color:#dc2626;">*</span>
+                    </label>
+
+                    {% if form.closing_km %}
+                        {{ form.closing_km }}
+                    {% else %}
+                        <input
+                            type="number"
+                            name="closing_km"
+                            id="closingKmInput"
+                            class="form-control"
+                            step="0.01"
+                            min="{{ entry.opening_km }}"
+                            required
+                            inputmode="decimal"
+                            autocomplete="off"
+                            autofocus
+                        >
+                    {% endif %}
+
+                    <span class="edit-hint">
+                        Enter the final odometer reading. It must be greater than or equal to Opening KM.
+                    </span>
+
+                    {% if form.closing_km.errors %}
+                        {{ form.closing_km.errors }}
+                    {% endif %}
+                </div>
+
+                <!-- Remarks: field expected by FleetCheckOutForm and view -->
+                <div class="form-group">
+                    <label for="remarksInput">Remarks</label>
+
+                    {% if form.remarks %}
+                        {{ form.remarks }}
+                    {% else %}
+                        <textarea
+                            name="remarks"
+                            id="remarksInput"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Enter checkout remarks (optional)..."
+                        ></textarea>
+                    {% endif %}
+
+                    <span class="edit-hint">
+                        Optional checkout notes or remarks.
+                    </span>
+
+                    {% if form.remarks.errors %}
+                        {{ form.remarks.errors }}
+                    {% endif %}
+                </div>
+
+                <!-- Total KM -->
+                <div class="total-box">
+                    <span class="total-label">Total KM</span>
+                    <span class="total-value" id="totalKm">0.00 KM</span>
+                </div>
+
+                <div class="button-row">
+                    <a href="{% url 'fleet_kilometer_entry' %}" class="btn btn-back">
+                        ← Back
+                    </a>
+
+                    <button
+                        type="submit"
+                        id="checkoutButton"
+                        class="btn btn-checkout"
+                    >
+                        ✓ Check-Out Vehicle
+                    </button>
+                </div>
+            </form>
+
+            <div class="process-info">
+                <strong>Check-Out Process</strong>
+                Closing KM must be greater than or equal to Opening KM.
+                <br><br>
+                <strong>Closing KM − Opening KM = Total KM</strong>
+                <br>
+                When the checkout is successfully submitted, the backend sets:
+                <strong>CLOSED</strong> status and records the current check-out time.
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form = document.getElementById("fleetCheckoutForm");
+        const checkoutButton = document.getElementById("checkoutButton");
+        const totalKmElement = document.getElementById("totalKm");
+
+        /*
+         * IMPORTANT:
+         * Find the Django form field by NAME, not by generated ID.
+         * The view reads request.POST through FleetCheckOutForm,
+         * and specifically expects cleaned_data['closing_km'].
+         */
+        const closingInput = form
+            ? form.querySelector('[name="closing_km"]')
+            : null;
+
+        const remarksInput = form
+            ? form.querySelector('[name="remarks"]')
+            : null;
+
+        const openingKm = parseFloat(
+            "{{ entry.opening_km|default:'0'|escapejs }}"
+        ) || 0;
+
+        function calculateTotalKm() {
+            if (!closingInput || !totalKmElement) {
+                return false;
+            }
+
+            const rawValue = String(closingInput.value || "").trim();
+
+            if (rawValue === "") {
+                totalKmElement.textContent = "0.00 KM";
+                totalKmElement.classList.remove("total-invalid");
+                return false;
+            }
+
+            const closingKm = parseFloat(rawValue);
+
+            if (isNaN(closingKm)) {
+                totalKmElement.textContent = "Invalid KM";
+                totalKmElement.classList.add("total-invalid");
+                return false;
+            }
+
+            const totalKm = closingKm - openingKm;
+
+            if (totalKm < 0) {
+                totalKmElement.textContent = "Invalid KM";
+                totalKmElement.classList.add("total-invalid");
+                return false;
+            }
+
+            totalKmElement.textContent = totalKm.toFixed(2) + " KM";
+            totalKmElement.classList.remove("total-invalid");
+            return true;
+        }
+
+        if (closingInput) {
+            closingInput.classList.add("form-control");
+            closingInput.setAttribute("required", "required");
+            closingInput.setAttribute("min", String(openingKm));
+            closingInput.setAttribute("step", "0.01");
+            closingInput.setAttribute("inputmode", "decimal");
+
+            closingInput.addEventListener("input", calculateTotalKm);
+            closingInput.addEventListener("change", calculateTotalKm);
+
+            calculateTotalKm();
+        }
+
+        if (!form) {
+            return;
+        }
+
+        form.addEventListener("submit", function (event) {
+
+            /* Never allow submission without the required field. */
+            if (!closingInput) {
+                event.preventDefault();
+                alert("Closing KM field could not be found.");
+                return;
+            }
+
+            const rawValue = String(closingInput.value || "").trim();
+            const closingKm = parseFloat(rawValue);
+
+            if (rawValue === "" || isNaN(closingKm)) {
+                event.preventDefault();
+                alert("Please enter Closing KM.");
+                closingInput.focus();
+                closingInput.classList.add("field-error");
+                return;
+            }
+
+            if (closingKm < openingKm) {
+                event.preventDefault();
+                alert(
+                    "Closing KM cannot be less than Opening KM (" +
+                    openingKm.toFixed(2) + ")."
+                );
+                closingInput.focus();
+                closingInput.classList.add("field-error");
+                return;
+            }
+
+            closingInput.classList.remove("field-error");
+
+            const totalKm = closingKm - openingKm;
+
+            const confirmed = window.confirm(
+                "Confirm vehicle check-out?\n\n" +
+                "Vehicle: {{ entry.fleet.vehicle_number|escapejs }}\n" +
+                "Opening KM: " + openingKm.toFixed(2) + "\n" +
+                "Closing KM: " + closingKm.toFixed(2) + "\n" +
+                "Total KM: " + totalKm.toFixed(2)
+            );
+
+            if (!confirmed) {
+                event.preventDefault();
+                return;
+            }
+
+            /*
+             * Do not prevent submission here.
+             * The browser will POST to:
+             * /kilometer-entry/<pk>/check-out/
+             */
+            checkoutButton.disabled = true;
+            checkoutButton.textContent = "⏳ Checking Out...";
+        });
+    });
+})();
+</script>
+
+{% endblock %}

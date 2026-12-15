@@ -1,0 +1,3076 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {% block title %}
+            {{company_name}} - TMS
+        {% endblock %}
+    </title>
+
+
+    <!-- =====================================================
+         FONT AWESOME
+    ====================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    >
+
+
+    <!-- =====================================================
+         GLOBAL STYLES
+    ====================================================== -->
+
+    <style>
+
+        :root {
+
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+
+            --red: #e10600;
+            --red-dark: #b40000;
+
+            --dark: #071739;
+            --dark-light: #10264f;
+
+            --bg: #f5f7fa;
+            --white: #ffffff;
+
+            --text: #1f2937;
+            --muted: #6b7280;
+
+            --border: #e5e7eb;
+
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+
+            --sidebar-width: 250px;
+            --sidebar-collapsed: 70px;
+
+            --topbar-height: 64px;
+
+            --shadow:
+                0 1px 3px rgba(15, 23, 42, .06),
+                0 6px 18px rgba(15, 23, 42, .04);
+
+        }
+
+
+        /* =====================================================
+           RESET
+        ====================================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        html,
+        body {
+
+            margin: 0;
+            padding: 0;
+
+            width: 100%;
+            min-height: 100%;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: var(--bg);
+            color: var(--text);
+
+        }
+
+
+        body {
+
+            overflow-x: hidden;
+
+        }
+
+
+        a {
+
+            text-decoration: none;
+
+        }
+
+
+        button {
+
+            font-family: inherit;
+
+        }
+
+
+        /* =====================================================
+           SIDEBAR
+        ====================================================== */
+
+        .sidebar {
+
+            position: fixed;
+
+            top: 0;
+            left: 0;
+
+            width: var(--sidebar-width);
+            height: 100vh;
+
+            background: var(--white);
+
+            border-right: 1px solid var(--border);
+
+            z-index: 1100;
+
+            display: flex;
+            flex-direction: column;
+
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            transition:
+                width .25s ease,
+                transform .25s ease;
+
+        }
+
+
+        /* =====================================================
+           COLLAPSED SIDEBAR
+        ====================================================== */
+
+        .sidebar.collapsed {
+
+            width: var(--sidebar-collapsed);
+
+        }
+
+
+        .sidebar.collapsed .sidebar-brand-text,
+        .sidebar.collapsed .nav-section-title,
+        .sidebar.collapsed .nav-label,
+        .sidebar.collapsed .nav-arrow {
+
+            display: none;
+
+        }
+
+
+        .sidebar.collapsed .sidebar-logo {
+
+            justify-content: center;
+
+            padding: 0;
+
+        }
+
+
+        .sidebar.collapsed .sidebar-logo a {
+
+            justify-content: center;
+
+        }
+
+
+        .sidebar.collapsed .nav-item,
+        .sidebar.collapsed .nav-parent {
+
+            justify-content: center;
+
+            padding-left: 0;
+            padding-right: 0;
+
+        }
+
+
+        .sidebar.collapsed .nav-icon {
+
+            margin: 0;
+
+        }
+
+
+        /* =====================================================
+           LOGO
+        ====================================================== */
+
+        .sidebar-logo {
+
+            height: 72px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: flex-start;
+
+            padding: 0 18px;
+
+            border-bottom: 1px solid var(--border);
+
+            flex-shrink: 0;
+
+        }
+
+
+        .sidebar-logo a {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+
+            color: var(--dark);
+
+            width: 100%;
+
+        }
+
+
+        .sidebar-logo-icon {
+
+            width: 36px;
+            height: 36px;
+
+            min-width: 36px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            background: var(--blue);
+
+            color: var(--white);
+
+            border-radius: 9px;
+
+            font-size: 17px;
+
+        }
+
+
+        .sidebar-brand-text {
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            color: var(--dark);
+
+            white-space: nowrap;
+
+        }
+
+
+        /* =====================================================
+           NAVIGATION
+        ====================================================== */
+
+        .sidebar-nav {
+
+            flex: 1;
+
+            padding: 14px 10px 20px;
+
+        }
+
+
+        .nav-section-title {
+
+            padding:
+
+                15px 10px
+                7px;
+
+            color: #9ca3af;
+
+            font-size: 9px;
+
+            font-weight: 800;
+
+            letter-spacing: 1px;
+
+            text-transform: uppercase;
+
+        }
+
+
+        /* =====================================================
+           NORMAL NAV ITEM
+        ====================================================== */
+
+        .nav-item {
+
+            position: relative;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+
+            width: 100%;
+
+            min-height: 43px;
+
+            padding:
+                9px 11px;
+
+            margin-bottom: 3px;
+
+            border-radius: 8px;
+
+            color: #374151;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            transition:
+                background .2s ease,
+                color .2s ease;
+
+        }
+
+
+        .nav-item:hover {
+
+            background: #eff6ff;
+
+            color: var(--blue);
+
+        }
+
+
+        .nav-item.active {
+
+            background: #eff6ff;
+
+            color: var(--blue);
+
+        }
+
+
+        /* =====================================================
+           ICON
+        ====================================================== */
+
+        .nav-icon {
+
+            width: 20px;
+
+            min-width: 20px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            font-size: 14px;
+
+        }
+
+
+        .nav-label {
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+        }
+
+
+        /* =====================================================
+           PARENT BUTTON
+        ====================================================== */
+
+        .nav-parent {
+
+            position: relative;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+
+            width: 100%;
+
+            min-height: 43px;
+
+            padding:
+                9px 11px;
+
+            margin-bottom: 3px;
+
+            border: 0;
+
+            border-radius: 8px;
+
+            background: transparent;
+
+            color: #374151;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            text-align: left;
+
+            transition:
+                background .2s ease,
+                color .2s ease;
+
+        }
+
+
+        .nav-parent:hover {
+
+            background: #eff6ff;
+
+            color: var(--blue);
+
+        }
+
+
+        .nav-parent.open {
+
+            background: #eff6ff;
+
+            color: var(--blue);
+
+        }
+
+
+        .nav-arrow {
+
+            margin-left: auto;
+
+            font-size: 9px;
+
+            transition:
+                transform .2s ease;
+
+        }
+
+
+        .nav-parent.open .nav-arrow {
+
+            transform: rotate(180deg);
+
+        }
+
+
+        /* =====================================================
+           SUBMENU
+        ====================================================== */
+
+        .nav-submenu {
+
+            display: none;
+
+            padding-left: 13px;
+
+            margin-bottom: 4px;
+
+        }
+
+
+        .nav-submenu.open {
+
+            display: block;
+
+        }
+
+
+        .nav-submenu .nav-item {
+
+            min-height: 38px;
+
+            font-size: 11px;
+
+            padding:
+                8px 10px;
+
+        }
+
+
+        .nav-submenu .nav-icon {
+
+            font-size: 11px;
+
+        }
+
+
+        /* =====================================================
+           NESTED SUBMENU
+        ====================================================== */
+
+        .nav-submenu .nav-submenu {
+
+            padding-left: 12px;
+
+        }
+
+
+        /* =====================================================
+           SIDEBAR FOOTER
+        ====================================================== */
+
+        .sidebar-footer {
+
+            padding:
+                10px;
+
+            border-top: 1px solid var(--border);
+
+            flex-shrink: 0;
+
+        }
+
+
+        /* =====================================================
+           MAIN WRAPPER
+        ====================================================== */
+
+        .main-wrapper {
+
+            min-height: 100vh;
+
+            margin-left: var(--sidebar-width);
+
+            transition:
+                margin-left .25s ease;
+
+        }
+
+
+        .main-wrapper.expanded {
+
+            margin-left: var(--sidebar-collapsed);
+
+        }
+
+
+        /* =====================================================
+           TOPBAR
+        ====================================================== */
+
+        .topbar {
+
+            position: sticky;
+
+            top: 0;
+
+            height: var(--topbar-height);
+
+            background: var(--white);
+
+            border-bottom: 1px solid var(--border);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding:
+                0 22px;
+
+            z-index: 1000;
+
+            box-shadow: var(--shadow);
+
+        }
+
+
+        .topbar-left {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            min-width: 0;
+
+        }
+
+
+        /* =====================================================
+           MOBILE MENU
+        ====================================================== */
+
+        .menu-toggle {
+
+            display: none;
+
+            width: 36px;
+            height: 36px;
+
+            border: 1px solid var(--border);
+
+            background: var(--white);
+
+            color: var(--dark);
+
+            border-radius: 8px;
+
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+        }
+
+
+        /* =====================================================
+           COLLAPSE BUTTON
+        ====================================================== */
+
+        .sidebar-collapse-btn {
+
+            width: 34px;
+            height: 34px;
+
+            border: 1px solid var(--border);
+
+            background: var(--white);
+
+            color: var(--dark);
+
+            border-radius: 8px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            transition:
+                background .2s ease,
+                color .2s ease;
+
+        }
+
+
+        .sidebar-collapse-btn:hover {
+
+            background: #eff6ff;
+
+            color: var(--blue);
+
+        }
+
+
+        /* =====================================================
+           PAGE TITLE
+        ====================================================== */
+
+        .page-title {
+
+            color: var(--dark);
+
+            font-size: 17px;
+
+            font-weight: 800;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+        }
+
+
+        /* =====================================================
+           TOPBAR RIGHT
+        ====================================================== */
+
+        .topbar-right {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 15px;
+
+        }
+
+
+        /* =====================================================
+           NOTIFICATION
+        ====================================================== */
+
+        .notification-link {
+
+            position: relative;
+
+            width: 34px;
+            height: 34px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            color: var(--muted);
+
+            border-radius: 8px;
+
+            transition:
+                background .2s ease,
+                color .2s ease;
+
+        }
+
+
+        .notification-link:hover {
+
+            background: #eff6ff;
+
+            color: var(--blue);
+
+        }
+
+
+        .notification-badge {
+
+            position: absolute;
+
+            top: 1px;
+            right: 0;
+
+            min-width: 15px;
+            height: 15px;
+
+            padding: 0 4px;
+
+            background: var(--red);
+
+            color: var(--white);
+
+            border-radius: 20px;
+
+            font-size: 8px;
+
+            font-weight: 700;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+        }
+
+
+        /* =====================================================
+           USER AREA
+        ====================================================== */
+
+        .user-profile {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+        }
+
+
+        .user-avatar {
+
+            width: 34px;
+            height: 34px;
+
+            border-radius: 50%;
+
+            background: #eff6ff;
+
+            color: var(--blue);
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+        }
+
+
+        .user-details {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 2px;
+
+        }
+
+
+        .user-name {
+
+            color: var(--dark);
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+        }
+
+
+        .user-role {
+
+            color: var(--muted);
+
+            font-size: 9px;
+
+        }
+
+
+        /* =====================================================
+           CONTENT
+        ====================================================== */
+
+        .content {
+
+            min-height:
+                calc(100vh - var(--topbar-height));
+
+            padding: 22px;
+
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ====================================================== */
+
+        .footer {
+
+            padding:
+                15px 22px;
+
+            background: var(--white);
+
+            border-top: 1px solid var(--border);
+
+            color: var(--muted);
+
+            font-size: 10px;
+
+            text-align: center;
+
+        }
+
+
+        /* =====================================================
+           MOBILE OVERLAY
+        ====================================================== */
+
+        .sidebar-overlay {
+
+            position: fixed;
+
+            inset: 0;
+
+            background:
+                rgba(15,23,42,.35);
+
+            z-index: 1050;
+
+            display: none;
+
+        }
+
+
+        .sidebar-overlay.show {
+
+            display: block;
+
+        }
+
+
+        /* =====================================================
+           SCROLLBAR
+        ====================================================== */
+
+        .sidebar::-webkit-scrollbar {
+
+            width: 5px;
+
+        }
+
+
+        .sidebar::-webkit-scrollbar-thumb {
+
+            background: #d1d5db;
+
+            border-radius: 10px;
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ====================================================== */
+
+        @media (max-width: 900px) {
+
+            .sidebar {
+
+                transform:
+                    translateX(-100%);
+
+                width:
+                    var(--sidebar-width);
+
+            }
+
+
+            .sidebar.mobile-open {
+
+                transform:
+                    translateX(0);
+
+            }
+
+
+            .sidebar.collapsed {
+
+                width:
+                    var(--sidebar-width);
+
+            }
+
+
+            .sidebar.collapsed
+            .sidebar-brand-text,
+            .sidebar.collapsed
+            .nav-section-title,
+            .sidebar.collapsed
+            .nav-label,
+            .sidebar.collapsed
+            .nav-arrow {
+
+                display: block;
+
+            }
+
+
+            .sidebar.collapsed
+            .sidebar-logo {
+
+                justify-content:
+                    flex-start;
+
+                padding:
+                    0 18px;
+
+            }
+
+
+            .sidebar.collapsed
+            .nav-item,
+            .sidebar.collapsed
+            .nav-parent {
+
+                justify-content:
+                    flex-start;
+
+                padding-left:
+                    11px;
+
+                padding-right:
+                    11px;
+
+            }
+
+
+            .sidebar.collapsed
+            .nav-icon {
+
+                margin: 0;
+
+            }
+
+
+            .main-wrapper,
+            .main-wrapper.expanded {
+
+                margin-left: 0;
+
+            }
+
+
+            .menu-toggle {
+
+                display: flex;
+
+            }
+
+
+            .sidebar-collapse-btn {
+
+                display: none;
+
+            }
+
+
+            .content {
+
+                padding: 16px;
+
+            }
+
+        }
+
+
+        @media (max-width: 600px) {
+
+            .topbar {
+
+                padding:
+                    0 13px;
+
+            }
+
+
+            .page-title {
+
+                font-size: 15px;
+
+            }
+
+
+            .user-details {
+
+                display: none;
+
+            }
+
+
+            .content {
+
+                padding: 12px;
+
+            }
+
+        }
+
+    </style>
+
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     SIDEBAR
+========================================================= -->
+
+<aside
+    class="sidebar"
+    id="sidebar"
+>
+
+
+    <!-- =====================================================
+         LOGO
+    ====================================================== -->
+
+    <div class="sidebar-logo">
+
+        <a href="{% url 'dashboard' %}">
+
+            <span class="sidebar-logo-icon">
+
+                <i class="fas fa-truck-fast"></i>
+
+            </span>
+
+            <span class="sidebar-brand-text">
+
+                Global - TMS
+
+            </span>
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         NAVIGATION
+    ====================================================== -->
+
+    <nav class="sidebar-nav">
+
+
+        <!-- =================================================
+             MAIN
+        ================================================== -->
+
+        <div class="nav-section-title">
+            Main
+        </div>
+
+
+        <!-- =================================================
+             DASHBOARD
+             ALL LOGGED-IN USERS
+        ================================================== -->
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="nav-item"
+            data-tooltip="Dashboard"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-chart-line"></i>
+            </span>
+
+            <span class="nav-label">
+                Dashboard
+            </span>
+
+        </a>
+
+
+        <!-- =================================================
+             EXECUTIVE ONLY
+             ATTENDANCE
+        ================================================== -->
+
+        
+        {% if request.user.role == 'Executive' or request.user.role == 'Driver' %}
+
+        <button
+            type="button"
+            class="nav-parent"
+            data-menu="attendanceMenu"
+            data-tooltip="Attendance"
+            aria-expanded="false"
+        >
+            <span class="nav-icon">
+                <i class="fas fa-calendar-check"></i>
+            </span>
+
+            <span class="nav-label">Attendance</span>
+
+            <span class="nav-arrow">
+                <i class="fas fa-chevron-down"></i>
+            </span>
+        </button>
+
+        <div class="nav-submenu" id="attendanceMenu">
+
+            <a
+                href="{% url 'driver_attendance' %}"
+                class="nav-item"
+                data-tooltip="My Attendance"
+            >
+                <span class="nav-icon">
+                    <i class="fas fa-user-check"></i>
+                </span>
+                <span class="nav-label">My Attendance</span>
+            </a>
+
+            {% if request.user.role == 'Driver' %}
+            
+            <a
+                href="{% url 'driver_leave_list' %}"
+                class="nav-item"
+                data-tooltip="My Leave Requests"
+            >
+                <span class="nav-icon">
+                    <i class="fas fa-calendar-days"></i>
+                </span>
+                <span class="nav-label">My Leave Requests</span>
+            </a>
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+
+
+        <!-- =================================================
+             OPERATIONS
+             ALL ROLES
+        ================================================== -->
+
+        <div class="nav-section-title">
+            Operations
+        </div>
+
+
+        <!-- =================================================
+             EXECUTIVE OPERATIONS
+        ================================================== -->
+
+        {% if request.user.role == 'Executive' %}
+
+
+            <!-- SHIPMENTS -->
+
+            <a
+                href="{% url 'shipment_list' %}"
+                class="nav-item"
+                data-tooltip="Shipments"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-truck"></i>
+                </span>
+
+                <span class="nav-label">
+                    Shipments
+                </span>
+
+            </a>
+
+
+            <!-- PRINT CONSIGNMENT NOTES -->
+
+            <a
+                href="{% url 'consignment_note' %}"
+                class="nav-item"
+                data-tooltip="Print Consignment Notes"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-print"></i>
+                </span>
+
+                <span class="nav-label">
+                    Print Consignment Notes
+                </span>
+
+            </a>
+
+          
+
+
+            <!-- MANIFEST -->
+
+            <button
+                type="button"
+                class="nav-parent"
+                data-menu="executiveManifestMenu"
+                data-tooltip="Manifest"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-file-invoice"></i>
+                </span>
+
+                <span class="nav-label">
+                    Manifest
+                </span>
+
+                <span class="nav-arrow">
+                    <i class="fas fa-chevron-down"></i>
+                </span>
+
+            </button>
+
+
+            <div
+                class="nav-submenu"
+                id="executiveManifestMenu"
+            >
+
+
+                <!-- CREATE MANIFEST -->
+
+                <a
+                    href="{% url 'create_manifest' %}"
+                    class="nav-item"
+                    data-tooltip="Create Manifest"
+                >
+
+                    <span class="nav-icon">
+                        <i class="fas fa-plus"></i>
+                    </span>
+
+                    <span class="nav-label">
+                        Create Manifest
+                    </span>
+
+                </a>
+
+
+                <!-- MANIFEST LIST -->
+
+                <a
+                    href="{% url 'manifest_list' %}"
+                    class="nav-item"
+                    data-tooltip="Manifest List"
+                >
+
+                    <span class="nav-icon">
+                        <i class="fas fa-list"></i>
+                    </span>
+
+                    <span class="nav-label">
+                        Manifest List
+                    </span>
+
+                </a>
+
+
+                <!-- CREATE TRIP -->
+
+                <a
+                    href="{% url 'trip-create' %}"
+                    class="nav-item"
+                    data-tooltip="Create Trip"
+                >
+
+                    <span class="nav-icon">
+                        <i class="fas fa-route"></i>
+                    </span>
+
+                    <span class="nav-label">
+                        Create Trip
+                    </span>
+
+                </a>
+
+
+                <!-- TRIP LIST -->
+
+                <a
+                    href="{% url 'trip-list' %}"
+                    class="nav-item"
+                    data-tooltip="Trip List"
+                >
+
+                    <span class="nav-icon">
+                        <i class="fas fa-road"></i>
+                    </span>
+
+                    <span class="nav-label">
+                        Trip List
+                    </span>
+
+                </a>
+
+            </div>
+
+    
+
+            <!-- TRACKING -->
+
+            <a
+                href="{% url 'tracking' %}"
+                class="nav-item"
+                data-tooltip="Tracking"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-location-crosshairs"></i>
+                </span>
+
+                <span class="nav-label">
+                    Tracking
+                </span>
+
+            </a>
+
+
+            <!-- POD UPLOAD -->
+
+            <a
+                href="{% url 'pod_upload_search' %}"
+                class="nav-item"
+                data-tooltip="POD Upload"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-file-arrow-up"></i>
+                </span>
+
+                <span class="nav-label">
+                    POD Upload
+                </span>
+
+            </a>
+
+
+        {% else %}
+
+
+            <!-- =================================================
+                 NORMAL OPERATIONS
+                 ALL ROLES
+            ================================================== -->
+
+
+            <!-- SHIPMENTS -->
+
+            <a
+                href="{% url 'shipment_list' %}"
+                class="nav-item"
+                data-tooltip="Shipments"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-box"></i>
+                </span>
+
+                <span class="nav-label">
+                    Shipments
+                </span>
+
+            </a>
+
+
+            <!-- PRINT CONSIGNMENT NOTES -->
+
+            <a
+                href="{% url 'consignment_note' %}"
+                class="nav-item"
+                data-tooltip="Print Consignment Notes"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-print"></i>
+                </span>
+
+                <span class="nav-label">
+                    Print Consignment Notes
+                </span>
+
+            </a>
+
+                          <!-- PRINT LABELS -->
+
+            <a
+                href="{% url 'print_label' %}"
+                class="nav-item"
+                data-tooltip="Print Labels"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-print"></i>
+                </span>
+
+                <span class="nav-label">
+                    Print Labels
+                </span>
+
+            </a>
+
+            {% if request.user.role != 'Customer' %}
+            <!-- Out For delivery Scan -->
+
+            <a
+                href="{% url 'outfordelivery_scan' %}"
+                class="nav-item"
+                data-tooltip="OFD Scan"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-print"></i>
+                </span>
+
+                <span class="nav-label">
+                    OFD Scan
+                </span>
+
+            </a>
+
+
+
+            <!-- MANIFEST -->
+
+            <button
+                type="button"
+                class="nav-parent"
+                data-menu="manifestMenu"
+                data-tooltip="Manifest"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-file-invoice"></i>
+                </span>
+
+                <span class="nav-label">
+                    Manifest
+                </span>
+
+                <span class="nav-arrow">
+                    <i class="fas fa-chevron-down"></i>
+                </span>
+
+            </button>
+
+
+            <div
+                class="nav-submenu"
+                id="manifestMenu"
+            >
+
+                <a
+                    href="{% url 'create_manifest' %}"
+                    class="nav-item"
+                    data-tooltip="Create Manifest"
+                >
+
+                    <span class="nav-icon">
+                        <i class="fas fa-plus"></i>
+                    </span>
+
+                    <span class="nav-label">
+                        Create Manifest
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{% url 'manifest_list' %}"
+                    class="nav-item"
+                    data-tooltip="Manifest List"
+                >
+
+                    <span class="nav-icon">
+                        <i class="fas fa-list"></i>
+                    </span>
+
+                    <span class="nav-label">
+                        Manifest List
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{% url 'trip-create' %}"
+                    class="nav-item"
+                    data-tooltip="Create Trip"
+                >
+
+                    <span class="nav-icon">
+                        <i class="fas fa-route"></i>
+                    </span>
+
+                    <span class="nav-label">
+                        Create Trip
+                    </span>
+
+                </a>
+
+
+                <a
+                    href="{% url 'trip-list' %}"
+                    class="nav-item"
+                    data-tooltip="Trip List"
+                >
+
+                    <span class="nav-icon">
+                        <i class="fas fa-road"></i>
+                    </span>
+
+                    <span class="nav-label">
+                        Trip List
+                    </span>
+
+                </a>
+            {% endif %}
+            </div>
+
+
+            <!-- TRACKING -->
+
+            <a
+                href="{% url 'tracking' %}"
+                class="nav-item"
+                data-tooltip="Tracking"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-location-crosshairs"></i>
+                </span>
+
+                <span class="nav-label">
+                    Tracking
+                </span>
+
+            </a>
+
+
+            <!-- POD UPLOAD -->
+
+            <a
+                href="{% url 'pod_upload_search' %}"
+                class="nav-item"
+                data-tooltip="POD Upload"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-file-arrow-up"></i>
+                </span>
+
+                <span class="nav-label">
+                    POD Upload
+                </span>
+
+            </a>
+
+
+        {% endif %}
+
+
+        <!-- =================================================
+             EXECUTIVE EXPENSE CLAIMS
+        ================================================== -->
+
+        {% if request.user.role == 'Executive' or request.user.role == 'Driver' %}
+
+        <div class="nav-section-title">
+            Finance
+        </div>
+
+
+        <a
+            href="{% url 'reimbursement_list' %}"
+            class="nav-item"
+            data-tooltip="Expense Claims"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-wallet"></i>
+            </span>
+
+            <span class="nav-label">
+                Expense Claims
+            </span>
+
+        </a>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             FLEET MANAGEMENT
+             NON-EXECUTIVE
+        ================================================== -->
+
+        {% if request.user.role != 'Executive' %}
+
+        <div class="nav-section-title">
+            Fleet Management
+        </div>
+
+        <button
+            type="button"
+            class="nav-parent"
+            data-menu="fleetMenu"
+            data-tooltip="Fleet Management"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-truck"></i>
+            </span>
+
+            <span class="nav-label">
+                Fleet Management
+            </span>
+
+            <span class="nav-arrow">
+                <i class="fas fa-chevron-down"></i>
+            </span>
+
+        </button>
+
+        <div
+            class="nav-submenu"
+            id="fleetMenu"
+        >
+{% if user.role == 'Admin' %}
+
+            <!-- FLEET MASTER -->
+
+            <!-- <a
+                href="{% url 'fleet_list' %}"
+                class="nav-item"
+                data-tooltip="Fleet Master"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-truck"></i>
+                </span>
+
+                <span class="nav-label">
+                    Fleet Master
+                </span>
+
+            </a> -->
+
+            <!-- ADD FLEET
+
+            <a
+                href="{% url 'add_fleet' %}"
+                class="nav-item"
+                data-tooltip="Add Fleet"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-plus"></i>
+                </span>
+
+                <span class="nav-label">
+                    Add Fleet
+                </span>
+
+            </a> -->
+{% endif %}
+
+
+            <!-- KILOMETER ENTRY DASHBOARD -->
+
+            <a
+                href="{% url 'fleet_kilometer_entry' %}"
+                class="nav-item"
+                data-tooltip="Kilometer Entry"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-gauge-high"></i>
+                </span>
+
+                <span class="nav-label">
+                    Kilometer Entry
+                </span>
+
+            </a>
+
+            <!-- CHECK-IN -->
+
+            <a
+                href="{% url 'fleet_check_in' %}"
+                class="nav-item"
+                data-tooltip="Fleet Check-In"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-right-to-bracket"></i>
+                </span>
+
+                <span class="nav-label">
+                    Fleet Check-In
+                </span>
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             HR OPERATIONS
+             ADMIN ONLY
+        ================================================== -->
+
+        {% if request.user.role == 'Admin' %}
+
+        <div class="nav-section-title">
+            HR Operations
+        </div>
+
+
+        <button
+            type="button"
+            class="nav-parent"
+            data-menu="hrMenu"
+            data-tooltip="HR Operations"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-users-gear"></i>
+            </span>
+
+            <span class="nav-label">
+                HR Operations
+            </span>
+
+            <span class="nav-arrow">
+                <i class="fas fa-chevron-down"></i>
+            </span>
+
+        </button>
+
+
+        <div
+            class="nav-submenu"
+            id="hrMenu"
+        >
+
+
+            <!-- TIME SHEET -->
+
+            <a
+                href="{% url 'driver_attendance_admin' %}"
+                class="nav-item"
+                data-tooltip="Time Sheet"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-user-check"></i>
+                </span>
+
+                <span class="nav-label">
+                    Time Sheet
+                </span>
+
+            </a>
+
+
+            <!-- EMPLOYEE RECORDS -->
+
+            <a
+                href="{% url 'employee_list' %}"
+                class="nav-item"
+                data-tooltip="Employee Records"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-id-card"></i>
+                </span>
+
+                <span class="nav-label">
+                    Employee Records
+                </span>
+
+            </a>
+
+            <!-- LEAVE APPROVAL -->
+
+            <a
+                href="{% url 'admin_leave_list' %}"
+                class="nav-item"
+                data-tooltip="Leave Approval"
+            >
+                <span class="nav-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </span>
+                <span class="nav-label">
+                    Leave Approval
+                </span>
+            </a>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             FINANCE
+             ADMIN ONLY
+        ================================================== -->
+
+        {% if request.user.role == 'Admin' %}
+
+        <div class="nav-section-title">
+            Finance
+        </div>
+
+
+        <button
+            type="button"
+            class="nav-parent"
+            data-menu="financeMenu"
+            data-tooltip="Finance"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-coins"></i>
+            </span>
+
+            <span class="nav-label">
+                Finance
+            </span>
+
+            <span class="nav-arrow">
+                <i class="fas fa-chevron-down"></i>
+            </span>
+
+        </button>
+
+
+        <div
+            class="nav-submenu"
+            id="financeMenu"
+        >
+
+
+            <!-- REIMBURSEMENT -->
+
+            <a
+                href="{% url 'reimbursement_list' %}"
+                class="nav-item"
+                data-tooltip="Reimbursement"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-hand-holding-dollar"></i>
+                </span>
+
+                <span class="nav-label">
+                    Reimbursement
+                </span>
+
+            </a>
+
+
+            <!-- VENDOR PAYMENT -->
+
+            <a
+                href="{% url 'vendor_payment_list' %}"
+                class="nav-item"
+                data-tooltip="Vendor Payment"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-money-bill-transfer"></i>
+                </span>
+
+                <span class="nav-label">
+                    Payments
+                </span>
+
+            </a>
+
+
+            <!-- SALARY POSTING -->
+
+            <a
+                href="{% url 'salary_posting' %}"
+                class="nav-item"
+                data-tooltip="Salary Posting"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                </span>
+
+                <span class="nav-label">
+                    Salary Posting
+                </span>
+
+            </a>
+
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- =================================================
+             COMMERCIAL
+             ADMIN ONLY
+        ================================================== -->
+
+        {% if request.user.role == 'Admin' %}
+
+        <div class="nav-section-title">
+            Commercial
+        </div>
+
+
+        <!-- BILLING -->
+
+        <button
+            type="button"
+            class="nav-parent"
+            data-menu="billingMenu"
+            data-tooltip="Billing"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </span>
+
+            <span class="nav-label">
+                Billing
+            </span>
+
+            <span class="nav-arrow">
+                <i class="fas fa-chevron-down"></i>
+            </span>
+
+        </button>
+
+
+        <div
+            class="nav-submenu"
+            id="billingMenu"
+        >
+
+
+            <a
+                href="#"
+                class="nav-item"
+                data-tooltip="Billing"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-receipt"></i>
+                </span>
+
+                <span class="nav-label">
+                    Billing
+                </span>
+
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item"
+                data-tooltip="Billing History"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-clock-rotate-left"></i>
+                </span>
+
+                <span class="nav-label">
+                    Billing History
+                </span>
+
+            </a>
+
+
+        </div>
+
+
+        <!-- CONTRACT -->
+
+        <button
+            type="button"
+            class="nav-parent"
+            data-menu="contractMenu"
+            data-tooltip="Contract"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-file-signature"></i>
+            </span>
+
+            <span class="nav-label">
+                Contract
+            </span>
+
+            <span class="nav-arrow">
+                <i class="fas fa-chevron-down"></i>
+            </span>
+
+        </button>
+
+
+        <div
+            class="nav-submenu"
+            id="contractMenu"
+        >
+
+
+            <a
+                href="#"
+                class="nav-item"
+                data-tooltip="Contracts"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-file-contract"></i>
+                </span>
+
+                <span class="nav-label">
+                    Contracts
+                </span>
+
+            </a>
+
+
+            <a
+                href="#"
+                class="nav-item"
+                data-tooltip="Contract History"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-clock-rotate-left"></i>
+                </span>
+
+                <span class="nav-label">
+                    Contract History
+                </span>
+
+            </a>
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             REPORTS
+             AVAILABLE TO ALL ROLES
+        ================================================== -->
+
+        {% comment %} <div class="nav-section-title">
+            Reports
+        </div>
+
+
+        <button
+            type="button"
+            class="nav-parent"
+            data-menu="reportsMenu"
+            data-tooltip="Reports"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-chart-pie"></i>
+            </span>
+
+            <span class="nav-label">
+                Reports
+            </span>
+
+            <span class="nav-arrow">
+                <i class="fas fa-chevron-down"></i>
+            </span>
+
+        </button>
+
+
+        <div
+            class="nav-submenu"
+            id="reportsMenu"
+        >
+
+
+            <!-- MANIFEST REPORT -->
+
+            <a
+                href="{% url 'manifest_report_download' %}"
+                class="nav-item"
+                data-tooltip="Manifest Report"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-file-lines"></i>
+                </span>
+
+                <span class="nav-label">
+                    Manifest Report
+                </span>
+
+            </a>
+
+
+            <!-- TRIP REPORT -->
+
+            <a
+                href="{% url 'trip_report_download' %}"
+                class="nav-item"
+                data-tooltip="Trip Report"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-route"></i>
+                </span>
+
+                <span class="nav-label">
+                    Trip Report
+                </span>
+
+            </a>
+
+
+            <!-- ATTENDANCE REPORT -->
+
+            <a
+                href="{% url 'attendance_report_download' %}"
+                class="nav-item"
+                data-tooltip="Attendance Report"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-user-clock"></i>
+                </span>
+
+                <span class="nav-label">
+                    Attendance Report
+                </span>
+
+            </a>
+
+
+            <!-- EXPENSE REPORT -->
+
+            <a
+                href="{% url 'expenses_report_download' %}"
+                class="nav-item"
+                data-tooltip="Expense Report"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-file-invoice"></i>
+                </span>
+
+                <span class="nav-label">
+                    Expense Report
+                </span>
+
+            </a>
+
+
+            <!-- SALARY REPORT -->
+
+            <a
+                href="{% url 'salary_report_download' %}"
+                class="nav-item"
+                data-tooltip="Salary Report"
+            >
+
+                <span class="nav-icon">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </span>
+
+                <span class="nav-label">
+                    Salary Report
+                </span>
+
+            </a> {% endcomment %}
+
+
+        </div>
+
+        {% endif %}
+
+       
+
+        <!-- =================================================
+             SYSTEM
+             ALL LOGGED-IN USERS
+        ================================================== -->
+
+        <div class="nav-section-title">
+            System
+        </div>
+
+
+        <a
+            href="{% url 'notifications' %}"
+            class="nav-item"
+            data-tooltip="Notifications"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-bell"></i>
+            </span>
+
+            <span class="nav-label">
+                Notifications
+            </span>
+
+        </a>
+
+
+    </nav>
+
+
+    <!-- =====================================================
+         SIDEBAR FOOTER
+    ====================================================== -->
+
+    <div class="sidebar-footer">
+
+        <a
+            href="{% url 'logout' %}"
+            class="nav-item"
+            data-tooltip="Logout"
+        >
+
+            <span class="nav-icon">
+                <i class="fas fa-right-from-bracket"></i>
+            </span>
+
+            <span class="nav-label">
+                Logout
+            </span>
+
+        </a>
+
+    </div>
+
+
+</aside>
+
+
+<!-- =========================================================
+     MOBILE OVERLAY
+========================================================= -->
+
+<div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+></div>
+
+
+<!-- =========================================================
+     MAIN WRAPPER
+========================================================= -->
+
+<div
+    class="main-wrapper"
+    id="mainWrapper"
+>
+
+
+    <!-- =====================================================
+         TOPBAR
+    ====================================================== -->
+
+    <header class="topbar">
+
+
+        <div class="topbar-left">
+
+
+            <!-- MOBILE -->
+
+            <button
+                type="button"
+                class="menu-toggle"
+                id="menuToggle"
+                aria-label="Open menu"
+            >
+
+                <i class="fas fa-bars"></i>
+
+            </button>
+
+
+            <!-- DESKTOP COLLAPSE -->
+
+            <button
+                type="button"
+                class="sidebar-collapse-btn"
+                id="sidebarCollapseBtn"
+                title="Collapse sidebar"
+                aria-label="Collapse sidebar"
+            >
+
+                <i class="fas fa-angles-left"></i>
+
+            </button>
+
+
+            <!-- PAGE TITLE -->
+
+            <div class="page-title">
+
+                {% block page_title %}
+
+                    {{ pagename|default:"Dashboard" }}
+
+                {% endblock %}
+
+            </div>
+
+
+        </div>
+
+
+        <!-- =================================================
+             TOPBAR RIGHT
+        ================================================== -->
+
+        <div class="topbar-right">
+
+
+            <!-- NOTIFICATIONS -->
+
+            <a
+                href="{% url 'notifications' %}"
+                class="notification-link"
+                title="Notifications"
+            >
+
+                <i class="fas fa-bell"></i>
+
+
+                {% if unread_notifications_count %}
+
+                    <span class="notification-badge">
+
+                        {{ unread_notifications_count }}
+
+                    </span>
+
+                {% endif %}
+
+            </a>
+
+
+            <!-- USER PROFILE -->
+
+            <div class="user-profile">
+
+
+                <div class="user-avatar">
+
+                    {% if request.user.first_name %}
+
+                        {{ request.user.first_name|first|upper }}
+
+                    {% elif request.user.username %}
+
+                        {{ request.user.username|first|upper }}
+
+                    {% else %}
+
+                        U
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="user-details">
+
+                    <span class="user-name">
+
+                        {% if request.user.get_full_name %}
+
+                            {{ request.user.get_full_name }}
+
+                        {% else %}
+
+                            {{ request.user.username }}
+
+                        {% endif %}
+
+                    </span>
+
+
+                    <span class="user-role">
+
+                        {% if request.user.is_superuser %}
+
+                            Administrator
+
+                        {% elif request.user.is_staff %}
+
+                            Staff
+
+                        {% elif request.user.role %}
+
+                            {{ request.user.role }}
+
+                        {% else %}
+
+                            Employee
+
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </header>
+
+
+    <!-- =====================================================
+         PAGE CONTENT
+    ====================================================== -->
+
+    <main class="content">
+
+        {% block content %}
+
+        {% endblock %}
+
+    </main>
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer class="footer">
+
+        © 2026 {{ company.name|default:"Company Name" }}.
+        All Rights Reserved.
+
+    </footer>
+
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+
+        const sidebar =
+            document.getElementById("sidebar");
+
+        const mainWrapper =
+            document.getElementById("mainWrapper");
+
+        const collapseButton =
+            document.getElementById("sidebarCollapseBtn");
+
+        const menuToggle =
+            document.getElementById("menuToggle");
+
+        const overlay =
+            document.getElementById("sidebarOverlay");
+
+
+        /* =================================================
+           DESKTOP COLLAPSE
+        ================================================== */
+
+        function collapseSidebar() {
+
+            if (!sidebar || !mainWrapper) {
+                return;
+            }
+
+
+            sidebar.classList.toggle(
+                "collapsed"
+            );
+
+
+            mainWrapper.classList.toggle(
+                "expanded"
+            );
+
+
+            const collapsed =
+                sidebar.classList.contains(
+                    "collapsed"
+                );
+
+
+            if (collapseButton) {
+
+                collapseButton.innerHTML =
+                    collapsed
+                    ? '<i class="fas fa-angles-right"></i>'
+                    : '<i class="fas fa-angles-left"></i>';
+
+
+                collapseButton.title =
+                    collapsed
+                    ? "Expand sidebar"
+                    : "Collapse sidebar";
+
+            }
+
+
+            /* Close dropdowns when collapsed */
+
+            if (collapsed) {
+
+                document
+                    .querySelectorAll(
+                        ".nav-submenu.open"
+                    )
+                    .forEach(
+                        function (menu) {
+
+                            menu.classList.remove(
+                                "open"
+                            );
+
+                        }
+                    );
+
+
+                document
+                    .querySelectorAll(
+                        ".nav-parent.open"
+                    )
+                    .forEach(
+                        function (parent) {
+
+                            parent.classList.remove(
+                                "open"
+                            );
+
+                        }
+                    );
+
+            }
+
+        }
+
+
+        if (collapseButton) {
+
+            collapseButton.addEventListener(
+                "click",
+                collapseSidebar
+            );
+
+        }
+
+
+        /* =================================================
+           MOBILE SIDEBAR
+        ================================================== */
+
+        function openMobileSidebar() {
+
+            if (!sidebar) {
+                return;
+            }
+
+
+            sidebar.classList.add(
+                "mobile-open"
+            );
+
+
+            if (overlay) {
+
+                overlay.classList.add(
+                    "show"
+                );
+
+            }
+
+        }
+
+
+        function closeMobileSidebar() {
+
+            if (!sidebar) {
+                return;
+            }
+
+
+            sidebar.classList.remove(
+                "mobile-open"
+            );
+
+
+            if (overlay) {
+
+                overlay.classList.remove(
+                    "show"
+                );
+
+            }
+
+        }
+
+
+        if (menuToggle) {
+
+            menuToggle.addEventListener(
+                "click",
+                openMobileSidebar
+            );
+
+        }
+
+
+        if (overlay) {
+
+            overlay.addEventListener(
+                "click",
+                closeMobileSidebar
+            );
+
+        }
+
+
+        /* =================================================
+           DROPDOWN MENUS
+        ================================================== */
+
+        document
+            .querySelectorAll(
+                ".nav-parent"
+            )
+            .forEach(
+                function (parent) {
+
+
+                    parent.addEventListener(
+                        "click",
+                        function () {
+
+
+                            /*
+                             * Don't open submenu
+                             * when desktop sidebar
+                             * is collapsed.
+                             */
+
+                            if (
+                                window.innerWidth > 900 &&
+                                sidebar.classList.contains(
+                                    "collapsed"
+                                )
+                            ) {
+
+                                return;
+
+                            }
+
+
+                            const menuId =
+                                this.getAttribute(
+                                    "data-menu"
+                                );
+
+
+                            const menu =
+                                document.getElementById(
+                                    menuId
+                                );
+
+
+                            if (!menu) {
+                                return;
+                            }
+
+
+                            const currentlyOpen =
+                                menu.classList.contains(
+                                    "open"
+                                );
+
+
+                            /*
+                             * Close all other menus.
+                             */
+
+                            document
+                                .querySelectorAll(
+                                    ".nav-submenu.open"
+                                )
+                                .forEach(
+                                    function (
+                                        otherMenu
+                                    ) {
+
+                                        if (
+                                            otherMenu !==
+                                            menu
+                                        ) {
+
+                                            otherMenu.classList.remove(
+                                                "open"
+                                            );
+
+                                        }
+
+                                    }
+                                );
+
+
+                            document
+                                .querySelectorAll(
+                                    ".nav-parent.open"
+                                )
+                                .forEach(
+                                    function (
+                                        otherParent
+                                    ) {
+
+                                        if (
+                                            otherParent !==
+                                            parent
+                                        ) {
+
+                                            otherParent.classList.remove(
+                                                "open"
+                                            );
+
+                                        }
+
+                                    }
+                                );
+
+
+                            /*
+                             * Toggle current menu.
+                             */
+
+                            if (currentlyOpen) {
+
+                                menu.classList.remove(
+                                    "open"
+                                );
+
+                                parent.classList.remove(
+                                    "open"
+                                );
+
+                            } else {
+
+                                menu.classList.add(
+                                    "open"
+                                );
+
+                                parent.classList.add(
+                                    "open"
+                                );
+
+                            }
+
+                        }
+                    );
+
+                }
+            );
+
+
+        /* =================================================
+           ACTIVE URL
+        ================================================== */
+
+        const currentPath =
+            window.location.pathname;
+
+
+        document
+            .querySelectorAll(
+                ".nav-item"
+            )
+            .forEach(
+                function (item) {
+
+
+                    const href =
+                        item.getAttribute(
+                            "href"
+                        );
+
+
+                    if (
+                        href &&
+                        href !== "#" &&
+                        href !== "javascript:void(0)" &&
+                        href !== ""
+                    ) {
+
+
+                        try {
+
+                            const url =
+                                new URL(
+                                    href,
+                                    window.location.origin
+                                );
+
+
+                            if (
+                                url.pathname ===
+                                currentPath
+                            ) {
+
+                                item.classList.add(
+                                    "active"
+                                );
+
+
+                                /*
+                                 * Open parent
+                                 * submenu automatically.
+                                 */
+
+                                const submenu =
+                                    item.closest(
+                                        ".nav-submenu"
+                                    );
+
+
+                                if (submenu) {
+
+                                    submenu.classList.add(
+                                        "open"
+                                    );
+
+
+                                    const parent =
+                                        document.querySelector(
+                                            '[data-menu="' +
+                                            submenu.id +
+                                            '"]'
+                                        );
+
+
+                                    if (parent) {
+
+                                        parent.classList.add(
+                                            "open"
+                                        );
+
+                                    }
+
+                                }
+
+                            }
+
+                        } catch (error) {
+
+                            console.warn(
+                                "Invalid navigation URL:",
+                                href
+                            );
+
+                        }
+
+                    }
+
+                }
+            );
+
+
+        /* =================================================
+           MOBILE LINK CLICK
+        ================================================== */
+
+        document
+            .querySelectorAll(
+                ".nav-item"
+            )
+            .forEach(
+                function (item) {
+
+                    item.addEventListener(
+                        "click",
+                        function () {
+
+                            if (
+                                window.innerWidth <= 900
+                            ) {
+
+                                closeMobileSidebar();
+
+                            }
+
+                        }
+                    );
+
+                }
+            );
+
+
+        /* =================================================
+           ESCAPE KEY
+        ================================================== */
+
+        document.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (
+                    event.key === "Escape"
+                ) {
+
+                    closeMobileSidebar();
+
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           WINDOW RESIZE
+        ================================================== */
+
+        window.addEventListener(
+            "resize",
+            function () {
+
+                if (
+                    window.innerWidth > 900
+                ) {
+
+                    closeMobileSidebar();
+
+                }
+
+            }
+        );
+
+
+    }
+);
+
+</script>
+
+
+{% block extra_js %}{% endblock %}
+
+</body>
+
+</html>

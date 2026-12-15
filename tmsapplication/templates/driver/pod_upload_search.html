@@ -1,0 +1,309 @@
+{% extends "driverbase.html" %}
+
+{% block content %}
+
+<style>
+
+    /* =====================================================
+       PAGE HEADING
+    ===================================================== */
+
+    h2 {
+        color: #2c3e50;
+        margin: 0 0 20px 0;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+
+
+    /* =====================================================
+       DETAILS GRID
+    ===================================================== */
+
+    .details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+
+    /* =====================================================
+       LABELS
+    ===================================================== */
+
+    label {
+        display: block;
+
+        margin-bottom: 6px;
+
+        color: #374151;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        line-height: 1.4;
+    }
+
+
+    /* =====================================================
+       FORM CONTROLS
+    ===================================================== */
+
+    input,
+    select,
+    textarea {
+        padding: 10px 12px;
+
+        width: 100%;
+
+        border: 1px solid #d1d5db;
+
+        border-radius: 6px;
+
+        background-color: #ffffff;
+
+        color: #374151;
+
+        font-size: 14px;
+
+        font-family: inherit;
+
+        outline: none;
+
+        box-sizing: border-box;
+
+        transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: #1ABCFE;
+
+        box-shadow:
+            0 0 0 3px rgba(26, 188, 254, 0.12);
+    }
+
+
+    input::placeholder,
+    textarea::placeholder {
+        color: #9ca3af;
+    }
+
+
+    textarea {
+        min-height: 100px;
+
+        resize: vertical;
+    }
+
+
+    /* =====================================================
+       FULL WIDTH
+    ===================================================== */
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+
+    /* =====================================================
+       SEARCH FORM
+    ===================================================== */
+
+    form {
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        margin: 0;
+
+        padding: 0;
+
+        width: 100%;
+    }
+
+
+    /* Search input specifically */
+
+    form input[type="text"] {
+        width: 350px;
+
+        max-width: 100%;
+    }
+
+
+    /* =====================================================
+       SEARCH BUTTON
+    ===================================================== */
+
+    .back-button {
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        padding: 10px 20px;
+
+        margin: 0;
+
+        background-color: #ff6f61;
+
+        color: #ffffff;
+
+        border: none;
+
+        border-radius: 6px;
+
+        font-size: 14px;
+
+        font-weight: 600;
+
+        font-family: inherit;
+
+        line-height: 1.4;
+
+        cursor: pointer;
+
+        white-space: nowrap;
+
+        transition:
+            background-color 0.2s ease,
+            transform 0.1s ease,
+            box-shadow 0.2s ease;
+    }
+
+
+    .back-button:hover {
+        background-color: #e65b50;
+
+        box-shadow:
+            0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+
+    .back-button:active {
+        transform: translateY(1px);
+    }
+
+
+    .back-button:focus {
+        outline: none;
+
+        box-shadow:
+            0 0 0 3px rgba(255, 111, 97, 0.20);
+    }
+
+
+    /* =====================================================
+       DJANGO MESSAGES
+    ===================================================== */
+
+    form p {
+        margin: 0;
+
+        padding: 9px 12px;
+
+        background-color: #fef2f2;
+
+        border: 1px solid #fecaca;
+
+        border-radius: 6px;
+
+        color: #dc2626 !important;
+
+        font-size: 13px;
+
+        line-height: 1.4;
+    }
+
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media (max-width: 768px) {
+
+        .details {
+            grid-template-columns: 1fr;
+        }
+
+        .full-width {
+            grid-column: auto;
+        }
+
+    }
+
+
+    @media (max-width: 600px) {
+
+        form {
+            flex-direction: column;
+
+            align-items: stretch;
+        }
+
+
+        form input[type="text"] {
+            width: 100%;
+
+            max-width: none;
+        }
+
+
+        .back-button {
+            width: 100%;
+        }
+
+
+        form p {
+            width: 100%;
+
+            box-sizing: border-box;
+        }
+
+    }
+
+</style>
+
+
+<form method="post">
+
+    {% csrf_token %}
+
+    <input
+        type="text"
+        name="consignment_no"
+        placeholder="Enter Consignment No"
+        required
+    >
+
+    <br>
+
+    <button
+        class="back-button"
+        type="submit"
+    >
+        Search
+    </button>
+
+
+    {% for message in messages %}
+
+        <p style="color: red;">
+            {{ message }}
+        </p>
+
+    {% endfor %}
+
+</form>
+
+
+{% endblock %}

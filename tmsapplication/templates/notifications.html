@@ -1,0 +1,534 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Notifications - DI - TMS
+{% endblock %}
+
+{% block page_title %}
+    Notifications
+{% endblock %}
+
+{% block breadcrumb %}
+    Notifications
+{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    .notification-header {
+
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+
+        margin-bottom:24px;
+
+    }
+
+    .notification-header-left h2 {
+
+        font-size:22px;
+        font-weight:800;
+        color:var(--dark);
+
+    }
+
+    .notification-header-left p {
+
+        margin-top:6px;
+        color:var(--muted);
+        font-size:14px;
+
+    }
+
+    .notification-count {
+
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+
+        min-width:28px;
+        height:28px;
+
+        padding:0 9px;
+
+        border-radius:999px;
+
+        background:#fee2e2;
+        color:#b91c1c;
+
+        font-size:12px;
+        font-weight:800;
+
+    }
+
+    .notification-actions {
+
+        display:flex;
+        gap:10px;
+
+    }
+
+    .notification-btn {
+
+        border:none;
+
+        padding:11px 16px;
+
+        border-radius:12px;
+
+        font-family:inherit;
+
+        font-size:13px;
+        font-weight:700;
+
+        cursor:pointer;
+
+        transition:0.3s;
+
+    }
+
+    .notification-btn-primary {
+
+        background:var(--blue);
+        color:white;
+
+    }
+
+    .notification-btn-primary:hover {
+
+        background:var(--blue-dark);
+
+    }
+
+    .notification-card {
+
+        display:flex;
+
+        align-items:flex-start;
+
+        gap:16px;
+
+        padding:20px;
+
+        background:white;
+
+        border:1px solid var(--border);
+
+        border-radius:18px;
+
+        margin-bottom:14px;
+
+        transition:0.3s;
+
+    }
+
+    .notification-card:hover {
+
+        box-shadow:var(--shadow);
+
+        transform:translateY(-1px);
+
+    }
+
+    .notification-card.unread {
+
+        border-left:4px solid var(--blue);
+
+        background:#f8fbff;
+
+    }
+
+    .notification-icon {
+
+        width:46px;
+        height:46px;
+
+        flex-shrink:0;
+
+        border-radius:14px;
+
+        display:flex;
+        align-items:center;
+        justify-content:center;
+
+        background:#eff6ff;
+        color:var(--blue);
+
+        font-size:18px;
+
+    }
+
+    .notification-card.success .notification-icon {
+
+        background:#dcfce7;
+        color:#15803d;
+
+    }
+
+    .notification-card.warning .notification-icon {
+
+        background:#fef3c7;
+        color:#b45309;
+
+    }
+
+    .notification-card.error .notification-icon {
+
+        background:#fee2e2;
+        color:#b91c1c;
+
+    }
+
+    .notification-content {
+
+        flex:1;
+
+    }
+
+    .notification-title {
+
+        font-size:15px;
+        font-weight:800;
+
+        color:var(--dark);
+
+        margin-bottom:6px;
+
+    }
+
+    .notification-message {
+
+        color:var(--muted);
+
+        font-size:14px;
+
+        line-height:1.6;
+
+    }
+
+    .notification-meta {
+
+        margin-top:9px;
+
+        display:flex;
+        align-items:center;
+
+        gap:10px;
+
+        font-size:12px;
+
+        color:var(--muted);
+
+    }
+
+    .notification-reference {
+
+        padding:3px 8px;
+
+        border-radius:999px;
+
+        background:#f1f5f9;
+
+        color:#475569;
+
+        font-weight:600;
+
+    }
+
+    .notification-read-form {
+
+        margin-left:auto;
+
+    }
+
+    .mark-read-btn {
+
+        border:1px solid var(--border);
+
+        background:white;
+
+        color:var(--blue);
+
+        padding:8px 12px;
+
+        border-radius:10px;
+
+        cursor:pointer;
+
+        font-size:12px;
+
+        font-weight:700;
+
+    }
+
+    .mark-read-btn:hover {
+
+        background:#eff6ff;
+
+    }
+
+    .notification-empty {
+
+        text-align:center;
+
+        padding:70px 20px;
+
+        color:var(--muted);
+
+    }
+
+    .notification-empty i {
+
+        font-size:48px;
+
+        margin-bottom:18px;
+
+        color:#cbd5e1;
+
+    }
+
+    .notification-empty h3 {
+
+        color:var(--dark);
+
+        margin-bottom:8px;
+
+    }
+
+    @media(max-width:768px){
+
+        .notification-header {
+
+            align-items:flex-start;
+
+            flex-direction:column;
+
+            gap:16px;
+
+        }
+
+        .notification-card {
+
+            padding:16px;
+
+        }
+
+        .notification-read-form {
+
+            display:none;
+
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="notification-header">
+
+    <div class="notification-header-left">
+
+        <h2>
+
+            Notifications
+
+            {% if unread_count > 0 %}
+
+                <span class="notification-count">
+                    {{ unread_count }}
+                </span>
+
+            {% endif %}
+
+        </h2>
+
+        <p>
+            Stay updated with your TMS activities and approvals.
+        </p>
+
+    </div>
+
+
+    {% if unread_count > 0 %}
+
+    <div class="notification-actions">
+
+        <form method="POST"
+              action="{% url 'notification_mark_all_read' %}">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="notification-btn notification-btn-primary">
+
+                <i class="fas fa-check-double"></i>
+
+                Mark All as Read
+
+            </button>
+
+        </form>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+{% if notifications %}
+
+    {% for notification in notifications %}
+
+        <div class="notification-card
+            {% if not notification.is_read %}
+                unread
+            {% endif %}
+
+            {% if notification.notification_type == 'SUCCESS' %}
+                success
+            {% elif notification.notification_type == 'WARNING' %}
+                warning
+            {% elif notification.notification_type == 'ERROR' %}
+                error
+            {% endif %}
+        ">
+
+            <div class="notification-icon">
+
+                {% if notification.notification_type == 'SUCCESS' %}
+
+                    <i class="fas fa-circle-check"></i>
+
+                {% elif notification.notification_type == 'WARNING' %}
+
+                    <i class="fas fa-triangle-exclamation"></i>
+
+                {% elif notification.notification_type == 'ERROR' %}
+
+                    <i class="fas fa-circle-exclamation"></i>
+
+                {% else %}
+
+                    <i class="fas fa-bell"></i>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="notification-content">
+
+                <div class="notification-title">
+
+                    {{ notification.title }}
+
+                </div>
+
+
+                <div class="notification-message">
+
+                    {{ notification.message }}
+
+                </div>
+
+
+                <div class="notification-meta">
+
+                    <span>
+
+                        <i class="far fa-clock"></i>
+
+                        {{ notification.created_at|date:"d M Y, h:i A" }}
+
+                    </span>
+
+
+                    {% if notification.reference_type %}
+
+                        <span class="notification-reference">
+
+                            {{ notification.reference_type }}
+
+                            {% if notification.reference_id %}
+                                #{{ notification.reference_id }}
+                            {% endif %}
+
+                        </span>
+
+                    {% endif %}
+
+
+                    {% if not notification.is_read %}
+
+                        <span style="color:var(--blue);font-weight:700;">
+                            Unread
+                        </span>
+
+                    {% else %}
+
+                        <span>
+                            Read
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            {% if not notification.is_read %}
+
+                <form method="POST"
+                      action="{% url 'notification_mark_read' notification.id %}"
+                      class="notification-read-form">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="mark-read-btn">
+
+                        <i class="fas fa-check"></i>
+
+                        Read
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <div class="card">
+
+        <div class="notification-empty">
+
+            <i class="far fa-bell-slash"></i>
+
+            <h3>
+                No Notifications
+            </h3>
+
+            <p>
+                You're all caught up. New notifications will appear here.
+            </p>
+
+        </div>
+
+    </div>
+
+{% endif %}
+
+{% endblock %}

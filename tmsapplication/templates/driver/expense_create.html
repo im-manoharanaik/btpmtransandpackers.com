@@ -1,0 +1,1159 @@
+{% extends "driverbase.html" %}
+
+{% block title %}
+    Submit Expense - DI - TMS
+{% endblock %}
+
+{% block page_title %}
+    Submit Expense Claim
+{% endblock %}
+
+{% block breadcrumb %}
+    Expenses / New Claim
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   EXPENSE HEADER
+========================================================= */
+
+.expense-header {
+    background: linear-gradient(
+        135deg,
+        #667eea 0%,
+        #764ba2 100%
+    );
+
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.expense-header h2 {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+}
+
+.expense-header p {
+    margin: 0;
+    opacity: .9;
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   FORM CARD
+========================================================= */
+
+.expense-form-card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+
+/* =========================================================
+   FORM SECTION
+========================================================= */
+
+.form-section {
+    margin-bottom: 28px;
+}
+
+.form-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    color: #2c3e50;
+    font-size: 17px;
+    font-weight: 700;
+
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.form-section-title i {
+    color: #1ABCFE;
+}
+
+
+/* =========================================================
+   FORM GRID
+========================================================= */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+
+/* =========================================================
+   LABEL
+========================================================= */
+
+.form-group label {
+    display: block;
+    margin-bottom: 7px;
+
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.required {
+    color: #dc2626;
+}
+
+
+/* =========================================================
+   INPUTS
+========================================================= */
+
+.form-control {
+    width: 100%;
+    padding: 12px 13px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+
+    background: #fff;
+    color: #1f2937;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+
+    transition: .2s;
+
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    border-color: #1ABCFE;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(26,188,254,.12);
+}
+
+textarea.form-control {
+    min-height: 110px;
+    resize: vertical;
+}
+
+select.form-control {
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   AMOUNT
+========================================================= */
+
+.amount-wrapper {
+    position: relative;
+}
+
+.currency {
+    position: absolute;
+
+    left: 13px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    color: #64748b;
+    font-weight: 700;
+
+    pointer-events: none;
+}
+
+.amount-input {
+    padding-left: 32px;
+}
+
+
+/* =========================================================
+   INFORMATION BOX
+========================================================= */
+
+.info-box {
+    background: #eff6ff;
+
+    border-left: 4px solid #1ABCFE;
+
+    border-radius: 8px;
+
+    padding: 14px 16px;
+
+    color: #475569;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+
+    margin-bottom: 25px;
+}
+
+.info-box i {
+    color: #1ABCFE;
+    margin-right: 6px;
+}
+
+
+/* =========================================================
+   SUPPORTING BILL UPLOAD
+========================================================= */
+
+.upload-box {
+    display: flex !important;
+
+    width: 100% !important;
+    min-height: 190px;
+
+    box-sizing: border-box;
+
+    border: 2px dashed #cbd5e1;
+
+    border-radius: 12px;
+
+    padding: 25px;
+
+    background: #f8fafc;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-direction: column;
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+
+    position: relative;
+
+    overflow: hidden;
+}
+
+.upload-box:hover {
+    border-color: #1ABCFE;
+    background: #f0f9ff;
+}
+
+
+/* Upload icon */
+
+.upload-box > i {
+    display: block;
+
+    font-size: 42px;
+
+    line-height: 1;
+
+    color: #1ABCFE;
+
+    margin-bottom: 12px;
+}
+
+
+/* Upload heading */
+
+.upload-box h4 {
+    display: block;
+
+    width: 100%;
+
+    margin: 0 0 6px 0;
+
+    padding: 0;
+
+    color: #334155;
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+    line-height: 1.4;
+}
+
+
+/* Upload description */
+
+.upload-box p {
+    display: block;
+
+    width: 100%;
+
+    margin: 3px 0;
+
+    padding: 0;
+
+    color: #94a3b8;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+}
+
+
+/* File input */
+
+.upload-box input[type="file"] {
+    display: none !important;
+}
+
+
+/* Selected file */
+
+.file-name {
+    display: none;
+
+    width: 100%;
+
+    margin-top: 12px;
+
+    color: #16a34a;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    text-align: center;
+}
+
+
+/* Image preview */
+
+.bill-preview {
+    display: none;
+
+    max-width: 250px;
+    max-height: 180px;
+
+    margin: 15px auto 0;
+
+    object-fit: contain;
+
+    border-radius: 8px;
+
+    border: 1px solid #e5e7eb;
+}
+
+
+/* =========================================================
+   FORM ACTIONS
+========================================================= */
+
+.form-actions {
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 12px;
+
+    padding-top: 20px;
+
+    border-top: 1px solid #e5e7eb;
+}
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.btn {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 12px 20px;
+
+    border-radius: 8px;
+
+    border: none;
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.btn-cancel {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.btn-cancel:hover {
+    background: #e2e8f0;
+}
+
+.btn-submit {
+    background: #1ABCFE;
+    color: white;
+}
+
+.btn-submit:hover {
+    background: #0ea5e9;
+}
+
+.btn-submit:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   DJANGO MESSAGES
+========================================================= */
+
+.messages {
+    margin-bottom: 20px;
+}
+
+.message {
+    padding: 12px 15px;
+
+    border-radius: 8px;
+
+    margin-bottom: 10px;
+
+    font-size: 13px;
+}
+
+.message.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.message.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.message.warning {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media(max-width: 768px) {
+
+    .expense-form-card {
+        padding: 20px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .form-group.full-width {
+        grid-column: auto;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .btn {
+        width: 100%;
+    }
+
+    .upload-box {
+        min-height: 180px;
+        padding: 20px;
+    }
+
+}
+
+</style>
+
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+
+<div class="expense-header">
+
+    <h2>
+        <i class="fas fa-file-invoice-dollar"></i>
+        Submit Expense Claim
+    </h2>
+
+    <p>
+        Enter your expense details and upload the supporting bill.
+    </p>
+
+</div>
+
+
+<!-- =========================================================
+     DJANGO MESSAGES
+========================================================= -->
+
+{% if messages %}
+
+<div class="messages">
+
+    {% for message in messages %}
+
+        <div class="message {{ message.tags }}">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+
+<!-- =========================================================
+     INFORMATION
+========================================================= -->
+
+<div class="info-box">
+
+    <i class="fas fa-circle-info"></i>
+
+    Please enter the actual expense amount and upload a clear
+    photograph or scan of the bill wherever applicable.
+    Your claim will be submitted for approval.
+
+</div>
+
+
+<!-- =========================================================
+     FORM
+========================================================= -->
+
+<div class="expense-form-card">
+
+    <form
+        method="POST"
+        enctype="multipart/form-data"
+        id="expense-form"
+        action="{% url 'driver_expense_create' %}"
+    >
+
+        {% csrf_token %}
+
+
+        <!-- =================================================
+             EXPENSE DETAILS
+        ================================================== -->
+
+        <div class="form-section">
+
+            <div class="form-section-title">
+
+                <i class="fas fa-receipt"></i>
+
+                Expense Details
+
+            </div>
+
+
+            <div class="form-grid">
+
+
+                <!-- DATE -->
+
+                <div class="form-group">
+
+                    <label for="expense_date">
+
+                        Expense Date
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <input
+                        type="date"
+                        name="expense_date"
+                        id="expense_date"
+                        class="form-control"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- EXPENSE TYPE -->
+
+                <div class="form-group">
+
+                    <label for="expense_type">
+
+                        Expense Type
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <select
+                        name="expense_type"
+                        id="expense_type"
+                        class="form-control"
+                        required
+                    >
+
+                        <option value="">
+                            Select Expense Type
+                        </option>
+
+                        <option value="Diesel">
+                            Diesel
+                        </option>
+
+                        <option value="Toll">
+                            Toll
+                        </option>
+
+                        <option value="Food">
+                            Food
+                        </option>
+
+                        <option value="Parking">
+                            Parking
+                        </option>
+
+                        <option value="Repair">
+                            Repair
+                        </option>
+
+                        <option value="Loading">
+                            Loading
+                        </option>
+
+                        <option value="Unloading">
+                            Unloading
+                        </option>
+
+                        <option value="Other">
+                            Other
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- AMOUNT -->
+
+                <div class="form-group">
+
+                    <label for="amount">
+
+                        Amount
+                        <span class="required">*</span>
+
+                    </label>
+
+                    <div class="amount-wrapper">
+
+                        <span class="currency">
+                            ₹
+                        </span>
+
+                        <input
+                            type="number"
+                            name="amount"
+                            id="amount"
+                            class="form-control amount-input"
+                            placeholder="0.00"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- SHIPMENT -->
+
+                <div class="form-group">
+
+                    <label for="shipment">
+
+                        Related Shipment
+
+                    </label>
+
+                    <select
+                        name="shipment"
+                        id="shipment"
+                        class="form-control"
+                    >
+
+                        <option value="">
+                            Not linked to a shipment
+                        </option>
+
+                        {% for shipment in shipments %}
+
+                            <option value="{{ shipment.id }}">
+
+                                {{ shipment.consignment_no }}
+
+                                {% if shipment.origin and shipment.destination %}
+
+                                    — {{ shipment.origin }}
+                                    → {{ shipment.destination }}
+
+                                {% endif %}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <small style="
+                        display:block;
+                        margin-top:6px;
+                        color:#94a3b8;
+                        font-size:11px;
+                    ">
+
+                        Select the shipment if this expense is related
+                        to a particular consignment.
+
+                    </small>
+
+                </div>
+
+
+                <!-- REMARKS -->
+
+                <div class="form-group full-width">
+
+                    <label for="remarks">
+
+                        Remarks
+
+                    </label>
+
+                    <textarea
+                        name="remarks"
+                        id="remarks"
+                        class="form-control"
+                        placeholder="Enter any additional details about this expense..."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SUPPORTING BILL
+        ================================================== -->
+
+        <div class="form-section">
+
+            <div class="form-section-title">
+
+                <i class="fas fa-file-image"></i>
+
+                Supporting Bill
+
+            </div>
+
+
+            <label
+                for="bill"
+                class="upload-box"
+                id="upload-box"
+            >
+
+                <i class="fas fa-cloud-arrow-up"></i>
+
+                <h4>
+                    Upload Bill / Receipt
+                </h4>
+
+                <p>
+                    Click here to select a bill or receipt
+                </p>
+
+                <p>
+                    JPG, JPEG or PNG
+                </p>
+
+
+                <input
+                    type="file"
+                    name="bill"
+                    id="bill"
+                    accept="image/*"
+                >
+
+
+                <div
+                    id="file-name"
+                    class="file-name"
+                ></div>
+
+
+                <img
+                    id="bill-preview"
+                    class="bill-preview"
+                    alt="Bill Preview"
+                >
+
+            </label>
+
+        </div>
+
+
+        <!-- =================================================
+             FORM ACTIONS
+        ================================================== -->
+
+        <div class="form-actions">
+
+            <a
+                href="{% url 'driver_expenses' %}"
+                class="btn btn-cancel"
+            >
+
+                <i class="fas fa-arrow-left"></i>
+
+                Cancel
+
+            </a>
+
+
+            <button
+                type="submit"
+                class="btn btn-submit"
+                id="submit-button"
+            >
+
+                <i class="fas fa-paper-plane"></i>
+
+                Submit Expense Claim
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+
+        /* ==================================================
+           DEFAULT DATE
+        ================================================== */
+
+        const dateInput =
+            document.getElementById(
+                "expense_date"
+            );
+
+        if (dateInput) {
+
+            const today =
+                new Date();
+
+            const year =
+                today.getFullYear();
+
+            const month =
+                String(
+                    today.getMonth() + 1
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+            const day =
+                String(
+                    today.getDate()
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+            dateInput.value =
+                `${year}-${month}-${day}`;
+
+        }
+
+
+        /* ==================================================
+           BILL UPLOAD
+        ================================================== */
+
+        const billInput =
+            document.getElementById(
+                "bill"
+            );
+
+        const billPreview =
+            document.getElementById(
+                "bill-preview"
+            );
+
+        const fileName =
+            document.getElementById(
+                "file-name"
+            );
+
+
+        if (billInput) {
+
+            billInput.addEventListener(
+                "change",
+                function () {
+
+                    if (
+                        !this.files ||
+                        this.files.length === 0
+                    ) {
+
+                        fileName.style.display =
+                            "none";
+
+                        billPreview.style.display =
+                            "none";
+
+                        return;
+
+                    }
+
+
+                    const file =
+                        this.files[0];
+
+
+                    fileName.innerHTML =
+                        '<i class="fas fa-check-circle"></i> ' +
+                        file.name;
+
+
+                    fileName.style.display =
+                        "block";
+
+
+                    /* IMAGE PREVIEW */
+
+                    if (
+                        file.type.startsWith(
+                            "image/"
+                        )
+                    ) {
+
+                        const reader =
+                            new FileReader();
+
+
+                        reader.onload =
+                            function (event) {
+
+                                billPreview.src =
+                                    event.target.result;
+
+                                billPreview.style.display =
+                                    "block";
+
+                            };
+
+
+                        reader.readAsDataURL(
+                            file
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* ==================================================
+           AMOUNT VALIDATION
+        ================================================== */
+
+        const amount =
+            document.getElementById(
+                "amount"
+            );
+
+
+        if (amount) {
+
+            amount.addEventListener(
+                "input",
+                function () {
+
+                    if (
+                        parseFloat(
+                            this.value
+                        ) < 0
+                    ) {
+
+                        this.value = "";
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* ==================================================
+           FORM SUBMIT
+        ================================================== */
+
+        const form =
+            document.getElementById(
+                "expense-form"
+            );
+
+        const submitButton =
+            document.getElementById(
+                "submit-button"
+            );
+
+
+        if (form) {
+
+            form.addEventListener(
+                "submit",
+                function (event) {
+
+
+                    if (
+                        !dateInput.value
+                    ) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "Please select the expense date."
+                        );
+
+                        return;
+
+                    }
+
+
+                    const expenseType =
+                        document.getElementById(
+                            "expense_type"
+                        );
+
+
+                    if (
+                        !expenseType.value
+                    ) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "Please select the expense type."
+                        );
+
+                        return;
+
+                    }
+
+
+                    if (
+                        !amount.value ||
+                        parseFloat(
+                            amount.value
+                        ) <= 0
+                    ) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "Please enter a valid expense amount."
+                        );
+
+                        return;
+
+                    }
+
+
+                    /* Prevent double submission */
+
+                    if (submitButton) {
+
+                        submitButton.disabled =
+                            true;
+
+                        submitButton.innerHTML =
+                            '<i class="fas fa-spinner fa-spin"></i> ' +
+                            'Submitting...';
+
+                    }
+
+                }
+            );
+
+        }
+
+    }
+
+);
+
+</script>
+
+{% endblock %}

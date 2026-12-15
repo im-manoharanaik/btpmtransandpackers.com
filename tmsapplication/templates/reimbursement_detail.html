@@ -1,0 +1,2331 @@
+{% extends "base.html" %}
+
+{% block title %}Reimbursement Details{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --warning: #d97706;
+        --text: #172033;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --bg: #f8fafc;
+        --card: #ffffff;
+    }
+
+    .reimbursement-page {
+        padding: 22px;
+        background: var(--bg);
+        min-height: calc(100vh - 70px);
+    }
+
+    /* =====================================================
+       PAGE HEADER
+    ===================================================== */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 22px;
+        flex-wrap: wrap;
+    }
+
+    .page-header-left {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .back-btn {
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+        color: #475569;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .back-btn:hover {
+        color: var(--primary);
+        background: #eff6ff;
+        border-color: #bfdbfe;
+    }
+
+    .page-title h1 {
+        margin: 0;
+        color: var(--text);
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .page-title p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    /* =====================================================
+       BUTTONS
+    ===================================================== */
+
+    .btn {
+        min-height: 38px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-primary {
+        color: #fff;
+        background: var(--primary);
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-dark);
+        color: #fff;
+    }
+
+    .btn-success {
+        color: #fff;
+        background: var(--success);
+    }
+
+    .btn-success:hover {
+        background: #15803d;
+        color: #fff;
+    }
+
+    .btn-danger {
+        color: #fff;
+        background: var(--danger);
+    }
+
+    .btn-danger:hover {
+        background: #b91c1c;
+        color: #fff;
+    }
+
+    .btn-secondary {
+        color: #475569;
+        background: #fff;
+        border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+        background: #f8fafc;
+        color: var(--text);
+    }
+
+    /* =====================================================
+       STATUS
+    ===================================================== */
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-badge::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .status-pending {
+        color: #b45309;
+        background: #fef3c7;
+    }
+
+    .status-approved {
+        color: #15803d;
+        background: #dcfce7;
+    }
+
+    .status-rejected {
+        color: #b91c1c;
+        background: #fee2e2;
+    }
+
+    .status-settled {
+        color: #0369a1;
+        background: #e0f2fe;
+    }
+
+    /* =====================================================
+       SUMMARY
+    ===================================================== */
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .summary-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    }
+
+    .summary-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .summary-value {
+        color: var(--text);
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .summary-value.amount {
+        color: var(--primary);
+    }
+
+    .summary-meta {
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    /* =====================================================
+       CARD
+    ===================================================== */
+
+    .detail-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+        overflow: hidden;
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 18px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h3 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .card-header h3 i {
+        color: var(--primary);
+    }
+
+    .card-body {
+        padding: 18px;
+    }
+
+    /* =====================================================
+       ACTION CARD
+    ===================================================== */
+
+    .action-card {
+        background: #f8fbff;
+        border-color: #dbeafe;
+    }
+
+    .action-card .card-header {
+        background: #eff6ff;
+        border-color: #dbeafe;
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .action-note {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    /* =====================================================
+       DETAIL GRID
+    ===================================================== */
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px 24px;
+    }
+
+    .detail-item {
+        min-width: 0;
+    }
+
+    .detail-label {
+        display: block;
+        margin-bottom: 5px;
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    .detail-value {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    .detail-value.normal {
+        font-weight: 500;
+    }
+
+    /* =====================================================
+       DATE TIME
+    ===================================================== */
+
+    .datetime-box {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .datetime-date {
+        color: var(--text);
+        font-weight: 600;
+    }
+
+    .datetime-time {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    /* =====================================================
+       DESCRIPTION
+    ===================================================== */
+
+    .description-box {
+        padding: 14px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: #334155;
+        font-size: 13px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    /* =====================================================
+       DOCUMENT
+    ===================================================== */
+
+    .document-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 13px 14px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+    }
+
+    .document-info {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .document-icon {
+        width: 38px;
+        height: 38px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #eff6ff;
+        color: var(--primary);
+    }
+
+    .document-name {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        word-break: break-all;
+    }
+
+    .document-label {
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .document-actions {
+        display: flex;
+        gap: 7px;
+    }
+
+    .document-btn {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        color: #475569;
+        text-decoration: none;
+    }
+
+    .document-btn:hover {
+        color: var(--primary);
+        background: #eff6ff;
+        border-color: #bfdbfe;
+    }
+
+    .no-document {
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    /* =====================================================
+       AUDIT
+    ===================================================== */
+
+    .audit-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .audit-item {
+        padding: 13px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+    }
+
+    .audit-label {
+        margin-bottom: 5px;
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .audit-value {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* =====================================================
+       REMARKS
+    ===================================================== */
+
+    .remarks-box {
+        padding: 14px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    /* =====================================================
+       MODAL
+    ===================================================== */
+
+    .modal-backdrop-custom {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(15, 23, 42, .55);
+    }
+
+    .modal-backdrop-custom.show {
+        display: flex;
+    }
+
+    .custom-modal {
+        width: min(700px, 100%);
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 20px 60px rgba(15, 23, 42, .25);
+        animation: modalIn .18s ease;
+    }
+
+    .reject-modal {
+        width: min(520px, 100%);
+    }
+
+    @keyframes modalIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px) scale(.98);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .modal-header-custom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 17px 18px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header-content h3 {
+        margin: 0;
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .modal-subtitle {
+        margin-top: 3px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .modal-close {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border: 0;
+        border-radius: 7px;
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: pointer;
+    }
+
+    .modal-close:hover {
+        background: #e2e8f0;
+        color: var(--text);
+    }
+
+    .modal-body-custom {
+        overflow-y: auto;
+        padding: 18px;
+    }
+
+    .modal-footer-custom {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 18px;
+        border-top: 1px solid var(--border);
+    }
+
+    /* =====================================================
+       UPDATE FORM
+    ===================================================== */
+
+    .update-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .form-group-custom {
+        min-width: 0;
+    }
+
+    .form-group-full {
+        grid-column: 1 / -1;
+    }
+
+    .form-label-custom {
+        display: block;
+        margin-bottom: 6px;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .required {
+        color: var(--danger);
+    }
+
+    .form-control-custom {
+        width: 100%;
+        min-height: 40px;
+        box-sizing: border-box;
+        padding: 9px 11px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+        background: #fff;
+        color: var(--text);
+        font-size: 13px;
+        transition: .2s;
+    }
+
+    .form-control-custom:focus {
+        border-color: #93c5fd;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+    }
+
+    textarea.form-control-custom {
+        min-height: 90px;
+        resize: vertical;
+    }
+
+    .status-help {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .remarks-help {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media (max-width: 900px) {
+
+        .summary-grid,
+        .detail-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 640px) {
+
+        .reimbursement-page {
+            padding: 14px;
+        }
+
+        .page-title h1 {
+            font-size: 20px;
+        }
+
+        .summary-grid,
+        .detail-grid,
+        .audit-grid,
+        .update-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group-full {
+            grid-column: auto;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .header-actions .btn {
+            flex: 1;
+        }
+
+        .action-buttons .btn,
+        .action-buttons form {
+            width: 100%;
+        }
+
+        .action-buttons form .btn {
+            width: 100%;
+        }
+
+        .document-box {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .document-actions {
+            width: 100%;
+        }
+
+        .document-actions .document-btn {
+            flex: 1;
+        }
+    }
+
+    /* =====================================================
+       REFINED LAYOUT & ACCESSIBILITY
+    ===================================================== */
+
+    .reimbursement-page,
+    .reimbursement-page * {
+        box-sizing: border-box;
+    }
+
+    .reimbursement-page {
+        width: 100%;
+        color: var(--text);
+        overflow-wrap: anywhere;
+    }
+
+    .page-title h1 {
+        letter-spacing: -.025em;
+        line-height: 1.25;
+    }
+
+    .summary-card,
+    .detail-card {
+        transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .summary-card:hover,
+    .detail-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 5px 18px rgba(15, 23, 42, .06);
+    }
+
+    .summary-value {
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-value,
+    .audit-value {
+        line-height: 1.55;
+    }
+
+    .btn:focus-visible,
+    .back-btn:focus-visible,
+    .document-btn:focus-visible,
+    .modal-close:focus-visible,
+    .form-control-custom:focus-visible {
+        outline: 3px solid rgba(37, 99, 235, .25);
+        outline-offset: 2px;
+    }
+
+    .btn:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    .modal-backdrop-custom {
+        overscroll-behavior: contain;
+    }
+
+    .custom-modal {
+        width: min(700px, calc(100vw - 28px));
+    }
+
+    .reject-modal {
+        width: min(520px, calc(100vw - 28px));
+    }
+
+    .modal-body-custom {
+        overscroll-behavior: contain;
+    }
+
+    .document-name {
+        overflow-wrap: anywhere;
+    }
+
+    .form-control-custom:disabled {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 900px) {
+        .reimbursement-page {
+            padding: 18px;
+        }
+
+        .detail-grid {
+            gap: 16px;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .reimbursement-page {
+            padding: 12px;
+        }
+
+        .page-header {
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .page-header-left {
+            align-items: flex-start;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
+        }
+
+        .page-title h1 {
+            font-size: 19px;
+        }
+
+        .page-title p {
+            overflow-wrap: anywhere;
+        }
+
+        .summary-grid,
+        .detail-grid,
+        .audit-grid,
+        .update-form-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .summary-card {
+            padding: 15px;
+        }
+
+        .card-header {
+            padding: 13px 14px;
+        }
+
+        .card-body {
+            padding: 14px;
+        }
+
+        .modal-backdrop-custom {
+            padding: 10px;
+            align-items: flex-end;
+        }
+
+        .custom-modal,
+        .reject-modal {
+            width: 100%;
+            max-height: 92dvh;
+            border-radius: 14px 14px 10px 10px;
+        }
+
+        .modal-header-custom,
+        .modal-footer-custom {
+            padding: 13px 14px;
+        }
+
+        .modal-body-custom {
+            padding: 14px;
+        }
+
+        .modal-footer-custom {
+            flex-wrap: wrap;
+        }
+
+        .modal-footer-custom .btn {
+            flex: 1 1 auto;
+        }
+
+        .action-buttons {
+            align-items: stretch;
+        }
+
+        .action-buttons form {
+            display: block !important;
+        }
+
+        .action-buttons .btn,
+        .action-buttons form .btn {
+            width: 100%;
+        }
+
+        .document-box {
+            gap: 12px;
+        }
+
+        .document-info {
+            width: 100%;
+        }
+
+        .document-actions {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .summary-card,
+        .detail-card,
+        .btn,
+        .back-btn,
+        .custom-modal {
+            transition: none;
+            animation: none;
+        }
+    }
+
+</style>
+
+
+<div class="reimbursement-page">
+
+    <!-- =====================================================
+         HEADER
+    ===================================================== -->
+
+    <div class="page-header">
+
+        <div class="page-header-left">
+
+            <a href="{% url 'reimbursement_list' %}"
+               class="back-btn"
+               title="Back to Reimbursements">
+
+                <i class="bi bi-arrow-left"></i>
+
+            </a>
+
+            <div class="page-title">
+
+                <h1>Reimbursement Details</h1>
+
+                <p>
+                    Request {{ reimbursement.request_id }}
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="header-actions">
+
+            {% if reimbursement.status == 'PENDING' %}
+
+                <span class="status-badge status-pending">
+                    Pending for Approval
+                </span>
+
+            {% elif reimbursement.status == 'APPROVED' %}
+
+                <span class="status-badge status-approved">
+                    Approved
+                </span>
+
+            {% elif reimbursement.status == 'REJECTED' %}
+
+                <span class="status-badge status-rejected">
+                    Rejected
+                </span>
+
+            {% elif reimbursement.status == 'Settled' %}
+
+                <span class="status-badge status-settled">
+                    Settled
+                </span>
+
+            {% else %}
+
+                <span class="status-badge">
+                    {{ reimbursement.get_status_display }}
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         SUMMARY
+    ===================================================== -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Request ID
+            </div>
+
+            <div class="summary-value">
+                {{ reimbursement.request_id }}
+            </div>
+
+            <div class="summary-meta">
+                {{ reimbursement.get_request_type_display }}
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Reimbursement Amount
+            </div>
+
+            <div class="summary-value amount">
+                ₹ {{ reimbursement.amount|floatformat:2 }}
+            </div>
+
+            <div class="summary-meta">
+                {{ reimbursement.get_category_display }}
+            </div>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Current Status
+            </div>
+
+            <div class="summary-value">
+
+                {% if reimbursement.status == 'PENDING' %}
+                    Pending
+                {% elif reimbursement.status == 'APPROVED' %}
+                    Approved
+                {% elif reimbursement.status == 'REJECTED' %}
+                    Rejected
+                {% elif reimbursement.status == 'Settled' %}
+                    Settled
+                {% else %}
+                    {{ reimbursement.get_status_display }}
+                {% endif %}
+
+            </div>
+
+            <div class="summary-meta">
+
+                Last updated:
+
+                {% if reimbursement.updated_at %}
+                    {{ reimbursement.updated_at|date:"d-M-Y h:i A" }}
+                {% else %}
+                    —
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         ADMIN ACTIONS
+    ===================================================== -->
+
+    {% if is_admin and reimbursement.status == 'PENDING' %}
+
+    <div class="detail-card action-card">
+
+        <div class="card-header">
+
+            <h3>
+                <i class="bi bi-shield-check"></i>
+                Approval Actions
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="action-buttons">
+
+                <!-- UPDATE POPUP -->
+
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="openUpdateModal();">
+
+                    <i class="bi bi-pencil-square"></i>
+                    Update
+
+                </button>
+
+
+                <!-- STRAIGHT APPROVE -->
+
+                <form method="post"
+                      action="{% url 'reimbursement_approve' reimbursement.request_id %}"
+                      style="display:inline;">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            onclick="return confirm('Approve reimbursement {{ reimbursement.request_id }}?');">
+
+                        <i class="bi bi-check-circle"></i>
+                        Approve
+
+                    </button>
+
+                </form>
+
+
+                <!-- REJECT POPUP -->
+
+                <button type="button"
+                        class="btn btn-danger"
+                        onclick="openRejectModal();">
+
+                    <i class="bi bi-x-circle"></i>
+                    Reject
+
+                </button>
+
+            </div>
+
+            <div class="action-note">
+                Update allows status and remarks changes. Approve directly approves the request.
+                Reject requires a rejection remark.
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         REQUEST INFORMATION
+    ===================================================== -->
+
+    <div class="detail-card">
+
+        <div class="card-header">
+
+            <h3>
+                <i class="bi bi-file-earmark-text"></i>
+                Request Information
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Request ID
+                    </span>
+
+                    <div class="detail-value">
+                        {{ reimbursement.request_id }}
+                    </div>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Request Type
+                    </span>
+
+                    <div class="detail-value">
+                        {{ reimbursement.get_request_type_display }}
+                    </div>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Category
+                    </span>
+
+                    <div class="detail-value">
+                        {{ reimbursement.get_category_display }}
+                    </div>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Employee
+                    </span>
+
+                    <div class="detail-value">
+
+                        {{ reimbursement.employee.get_full_name|default:reimbursement.employee.username }}
+
+                    </div>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Employee ID
+                    </span>
+
+                    <div class="detail-value">
+
+                        {% if reimbursement.employee.salary_profile and reimbursement.employee.salary_profile.employee_id %}
+                            {{ reimbursement.employee.salary_profile.employee_id }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Amount
+                    </span>
+
+                    <div class="detail-value">
+                        ₹ {{ reimbursement.amount|floatformat:2 }}
+                    </div>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Created Date & Time
+                    </span>
+
+                    <div class="datetime-box">
+
+                        {% if reimbursement.created_at %}
+
+                            <span class="datetime-date">
+                                {{ reimbursement.created_at|date:"d-M-Y" }}
+                            </span>
+
+                            <span class="datetime-time">
+                                {{ reimbursement.created_at|date:"h:i A" }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="detail-value">
+                                —
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Last Updated
+                    </span>
+
+                    <div class="datetime-box">
+
+                        {% if reimbursement.updated_at %}
+
+                            <span class="datetime-date">
+                                {{ reimbursement.updated_at|date:"d-M-Y" }}
+                            </span>
+
+                            <span class="datetime-time">
+                                {{ reimbursement.updated_at|date:"h:i A" }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="detail-value">
+                                —
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DESCRIPTION
+    ===================================================== -->
+
+    <div class="detail-card">
+
+        <div class="card-header">
+
+            <h3>
+                <i class="bi bi-chat-left-text"></i>
+                Description
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if reimbursement.description %}
+
+                <div class="description-box">
+                    {{ reimbursement.description }}
+                </div>
+
+            {% else %}
+
+                <span class="no-document">
+                    No description provided.
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         DOCUMENT
+    ===================================================== -->
+
+    <div class="detail-card">
+
+        <div class="card-header">
+
+            <h3>
+                <i class="bi bi-paperclip"></i>
+                Supporting Document
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if reimbursement.document_file %}
+
+                <div class="document-box">
+
+                    <div class="document-info">
+
+                        <div class="document-icon">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+
+                        <div>
+
+                            <div class="document-name">
+                                {{ reimbursement.document_file.name|cut:"employee_reimbursements/" }}
+                            </div>
+
+                            <div class="document-label">
+                                Supporting document
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="document-actions">
+
+                        <a href="{{ reimbursement.document_file.url }}"
+                           target="_blank"
+                           class="document-btn"
+                           title="View Document">
+
+                            <i class="bi bi-eye"></i>
+
+                        </a>
+
+
+                        <a href="{{ reimbursement.document_file.url }}"
+                           download
+                           class="document-btn"
+                           title="Download Document">
+
+                            <i class="bi bi-download"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <span class="no-document">
+                    No supporting document attached.
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         APPROVAL / REJECTION INFORMATION
+    ===================================================== -->
+
+    {% if reimbursement.status == 'APPROVED' or reimbursement.status == 'REJECTED' or reimbursement.status == 'Settled' %}
+
+    <div class="detail-card">
+
+        <div class="card-header">
+
+            <h3>
+
+                {% if reimbursement.status == 'APPROVED' or reimbursement.status == 'Settled' %}
+
+                    <i class="bi bi-check-circle"></i>
+                    Approval Information
+
+                {% else %}
+
+                    <i class="bi bi-x-circle"></i>
+                    Rejection Information
+
+                {% endif %}
+
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if reimbursement.status == 'APPROVED' or reimbursement.status == 'Settled' %}
+
+                <div class="audit-grid">
+
+                    <div class="audit-item">
+
+                        <div class="audit-label">
+                            Approved By
+                        </div>
+
+                        <div class="audit-value">
+
+                            {% if reimbursement.approved_by %}
+                                {{ reimbursement.approved_by.get_full_name|default:reimbursement.approved_by.username }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="audit-item">
+
+                        <div class="audit-label">
+                            Approved At
+                        </div>
+
+                        <div class="audit-value">
+
+                            {% if reimbursement.approved_at %}
+                                {{ reimbursement.approved_at|date:"d-M-Y h:i A" }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            {% elif reimbursement.status == 'REJECTED' %}
+
+                <div class="audit-grid">
+
+                    <div class="audit-item">
+
+                        <div class="audit-label">
+                            Rejected By
+                        </div>
+
+                        <div class="audit-value">
+
+                            {% if reimbursement.rejected_by %}
+                                {{ reimbursement.rejected_by.get_full_name|default:reimbursement.rejected_by.username }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="audit-item">
+
+                        <div class="audit-label">
+                            Rejected At
+                        </div>
+
+                        <div class="audit-value">
+
+                            {% if reimbursement.rejected_at %}
+                                {{ reimbursement.rejected_at|date:"d-M-Y h:i A" }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         REMARKS
+    ===================================================== -->
+
+    {% if reimbursement.remarks %}
+
+    <div class="detail-card">
+
+        <div class="card-header">
+
+            <h3>
+                <i class="bi bi-chat-square-text"></i>
+                Remarks
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="remarks-box">
+                {{ reimbursement.remarks }}
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         SETTLEMENT
+    ===================================================== -->
+
+    {% if reimbursement.status == 'Settled' or reimbursement.settled_at %}
+
+    <div class="detail-card">
+
+        <div class="card-header">
+
+            <h3>
+                <i class="bi bi-cash-stack"></i>
+                Settlement Information
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="detail-grid">
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Settlement Status
+                    </span>
+
+                    <div class="detail-value">
+                        Settled
+                    </div>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span class="detail-label">
+                        Settled At
+                    </span>
+
+                    <div class="detail-value">
+
+                        {% if reimbursement.settled_at %}
+                            {{ reimbursement.settled_at|date:"d-M-Y h:i A" }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- =====================================================
+         BACK
+    ===================================================== -->
+
+    <div style="margin-top:4px;">
+
+        <a href="{% url 'reimbursement_list' %}"
+           class="btn btn-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Reimbursements
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     UPDATE REIMBURSEMENT MODAL
+========================================================= -->
+
+{% if is_admin and reimbursement.status == 'PENDING' %}
+
+<div id="updateModal"
+     class="modal-backdrop-custom"
+     role="dialog"
+     aria-modal="true">
+
+    <div class="custom-modal">
+
+        <div class="modal-header-custom">
+
+            <div class="modal-header-content">
+
+                <h3>
+                    Update Reimbursement
+                </h3>
+
+                <div class="modal-subtitle">
+                    {{ reimbursement.request_id }}
+                </div>
+
+            </div>
+
+
+            <button type="button"
+                    class="modal-close"
+                    onclick="closeUpdateModal();">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+
+        <form method="post"
+              action="{% url 'reimbursement_update' reimbursement.request_id %}"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <div class="modal-body-custom">
+
+                <div class="update-form-grid">
+
+                    <!-- STATUS -->
+
+                    <div class="form-group-custom">
+
+                        <label for="updateStatus"
+                               class="form-label-custom">
+
+                            Status
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <select name="status"
+                                id="updateStatus"
+                                class="form-control-custom"
+                                required>
+
+                            <option value="PENDING"
+                                {% if reimbursement.status == 'PENDING' %}
+                                    selected
+                                {% endif %}>
+                                Pending for Approval
+                            </option>
+
+                            <option value="APPROVED"
+                                {% if reimbursement.status == 'APPROVED' %}
+                                    selected
+                                {% endif %}>
+                                Approved
+                            </option>
+
+                            <option value="REJECTED"
+                                {% if reimbursement.status == 'REJECTED' %}
+                                    selected
+                                {% endif %}>
+                                Rejected
+                            </option>
+
+                            <option value="Settled"
+                                {% if reimbursement.status == 'Settled' %}
+                                    selected
+                                {% endif %}>
+                                Settled
+                            </option>
+
+                        </select>
+
+                        <div class="status-help">
+                            Select the new reimbursement status.
+                        </div>
+
+                    </div>
+
+
+                    <!-- EMPLOYEE -->
+
+                    <div class="form-group-custom">
+
+                        <label for="updateEmployee"
+                               class="form-label-custom">
+
+                            Employee
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <select name="employee_id"
+                                id="updateEmployee"
+                                class="form-control-custom"
+                                required>
+
+                            {% for employee in employees %}
+
+                                <option value="{{ employee.id }}"
+                                    {% if employee.id == reimbursement.employee_id %}
+                                        selected
+                                    {% endif %}>
+
+                                    {% if employee.salary_profile and employee.salary_profile.employee_id %}
+                                        {{ employee.salary_profile.employee_id }} -
+                                    {% endif %}
+
+                                    {{ employee.get_full_name|default:employee.username }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- AMOUNT -->
+
+                    <div class="form-group-custom">
+
+                        <label for="updateAmount"
+                               class="form-label-custom">
+
+                            Amount
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <input type="number"
+                               name="amount"
+                               id="updateAmount"
+                               class="form-control-custom"
+                               value="{{ reimbursement.amount }}"
+                               min="0.01"
+                               step="0.01"
+                               required>
+
+                    </div>
+
+
+                    <!-- REQUEST TYPE -->
+
+                    <div class="form-group-custom">
+
+                        <label for="updateRequestType"
+                               class="form-label-custom">
+
+                            Request Type
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <select name="request_type"
+                                id="updateRequestType"
+                                class="form-control-custom"
+                                required>
+
+                            <option value="ADVANCE"
+                                {% if reimbursement.request_type == 'ADVANCE' %}
+                                    selected
+                                {% endif %}>
+                                Advance
+                            </option>
+
+                            <option value="CLAIM"
+                                {% if reimbursement.request_type == 'CLAIM' %}
+                                    selected
+                                {% endif %}>
+                                Claim
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- CATEGORY -->
+
+                    <div class="form-group-custom">
+
+                        <label for="updateCategory"
+                               class="form-label-custom">
+
+                            Category
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <select name="category"
+                                id="updateCategory"
+                                class="form-control-custom"
+                                required>
+
+                            <option value="TRAVEL"
+                                {% if reimbursement.category == 'TRAVEL' %}
+                                    selected
+                                {% endif %}>
+                                Travel
+                            </option>
+
+                            <option value="FOOD"
+                                {% if reimbursement.category == 'FOOD' %}
+                                    selected
+                                {% endif %}>
+                                Food
+                            </option>
+
+                            <option value="FUEL"
+                                {% if reimbursement.category == 'FUEL' %}
+                                    selected
+                                {% endif %}>
+                                Fuel
+                            </option>
+
+                            <option value="ACCOMMODATION"
+                                {% if reimbursement.category == 'ACCOMMODATION' %}
+                                    selected
+                                {% endif %}>
+                                Accommodation
+                            </option>
+
+                            <option value="OFFICE"
+                                {% if reimbursement.category == 'OFFICE' %}
+                                    selected
+                                {% endif %}>
+                                Office Expense
+                            </option>
+
+                            <option value="COMMUNICATION"
+                                {% if reimbursement.category == 'COMMUNICATION' %}
+                                    selected
+                                {% endif %}>
+                                Communication
+                            </option>
+
+                            <option value="MEDICAL"
+                                {% if reimbursement.category == 'MEDICAL' %}
+                                    selected
+                                {% endif %}>
+                                Medical
+                            </option>
+
+                            <option value="LOCAL_CONVEYANCE"
+                                {% if reimbursement.category == 'LOCAL_CONVEYANCE' %}
+                                    selected
+                                {% endif %}>
+                                Local Conveyance
+                            </option>
+
+                            <option value="OTHER"
+                                {% if reimbursement.category == 'OTHER' %}
+                                    selected
+                                {% endif %}>
+                                Other
+                            </option>
+
+                            <option value="SALARY_ADVANCE"
+                                {% if reimbursement.category == 'SALARY_ADVANCE' %}
+                                    selected
+                                {% endif %}>
+                                Salary Advance
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="form-group-custom form-group-full">
+
+                        <label for="updateDescription"
+                               class="form-label-custom">
+
+                            Description
+                            <span class="required">*</span>
+
+                        </label>
+
+                        <textarea name="description"
+                                  id="updateDescription"
+                                  class="form-control-custom"
+                                  required>{{ reimbursement.description }}</textarea>
+
+                    </div>
+
+
+                    <!-- REMARKS -->
+
+                    <div class="form-group-custom form-group-full">
+
+                        <label for="updateRemarks"
+                               class="form-label-custom">
+
+                            Remarks
+
+                        </label>
+
+                        <textarea name="remarks"
+                                  id="updateRemarks"
+                                  class="form-control-custom"
+                                  placeholder="Write remarks for this update...">{% if reimbursement.remarks %}{{ reimbursement.remarks }}{% endif %}</textarea>
+
+                        <div class="remarks-help">
+                            Add a note explaining why the request was updated or its status was changed.
+                        </div>
+
+                    </div>
+
+
+                    <!-- DOCUMENT -->
+
+                    <div class="form-group-custom form-group-full">
+
+                        <label for="updateDocument"
+                               class="form-label-custom">
+
+                            Replace Supporting Document
+
+                        </label>
+
+                        <input type="file"
+                               name="document_file"
+                               id="updateDocument"
+                               class="form-control-custom">
+
+                        <div class="remarks-help">
+                            Leave blank to keep the existing document.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-footer-custom">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="closeUpdateModal();">
+
+                    Cancel
+
+                </button>
+
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    <i class="bi bi-save"></i>
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- =========================================================
+     REJECT MODAL
+========================================================= -->
+
+{% if is_admin and reimbursement.status == 'PENDING' %}
+
+<div id="rejectModal"
+     class="modal-backdrop-custom"
+     role="dialog"
+     aria-modal="true">
+
+    <div class="custom-modal reject-modal">
+
+        <div class="modal-header-custom">
+
+            <div class="modal-header-content">
+
+                <h3>
+                    Reject Reimbursement
+                </h3>
+
+                <div class="modal-subtitle">
+                    {{ reimbursement.request_id }}
+                </div>
+
+            </div>
+
+
+            <button type="button"
+                    class="modal-close"
+                    onclick="closeRejectModal();">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+
+        <form method="post"
+              action="{% url 'reimbursement_reject' reimbursement.request_id %}">
+
+            {% csrf_token %}
+
+            <div class="modal-body-custom">
+
+                <p style="
+                    margin:0 0 14px;
+                    color:#64748b;
+                    font-size:13px;
+                    line-height:1.5;
+                ">
+
+                    Please provide the reason for rejecting this reimbursement request.
+
+                </p>
+
+
+                <label for="rejectRemarks"
+                       class="form-label-custom">
+
+                    Rejection Remark
+                    <span class="required">*</span>
+
+                </label>
+
+
+                <textarea name="remarks"
+                          id="rejectRemarks"
+                          class="form-control-custom"
+                          placeholder="Enter reason for rejection..."
+                          required></textarea>
+
+            </div>
+
+
+            <div class="modal-footer-custom">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="closeRejectModal();">
+
+                    Cancel
+
+                </button>
+
+
+                <button type="submit"
+                        class="btn btn-danger">
+
+                    <i class="bi bi-x-circle"></i>
+                    Reject Request
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<script>
+
+    /* =====================================================
+       UPDATE MODAL
+    ===================================================== */
+
+    function openUpdateModal() {
+
+        const modal = document.getElementById('updateModal');
+
+        if (!modal) {
+            return;
+        }
+
+        modal.classList.add('show');
+
+        document.body.style.overflow = 'hidden';
+
+    }
+
+
+    function closeUpdateModal() {
+
+        const modal = document.getElementById('updateModal');
+
+        if (!modal) {
+            return;
+        }
+
+        modal.classList.remove('show');
+
+        document.body.style.overflow = '';
+
+    }
+
+
+    /* =====================================================
+       REJECT MODAL
+    ===================================================== */
+
+    function openRejectModal() {
+
+        const modal = document.getElementById('rejectModal');
+
+        if (!modal) {
+            return;
+        }
+
+        modal.classList.add('show');
+
+        document.body.style.overflow = 'hidden';
+
+
+        const textarea = document.getElementById('rejectRemarks');
+
+        if (textarea) {
+
+            setTimeout(function () {
+                textarea.focus();
+            }, 100);
+
+        }
+
+    }
+
+
+    function closeRejectModal() {
+
+        const modal = document.getElementById('rejectModal');
+
+        if (!modal) {
+            return;
+        }
+
+        modal.classList.remove('show');
+
+        document.body.style.overflow = '';
+
+    }
+
+
+    /* =====================================================
+       CLICK OUTSIDE MODAL
+    ===================================================== */
+
+    document.addEventListener('click', function (event) {
+
+        const updateModal = document.getElementById('updateModal');
+
+        if (
+            updateModal &&
+            updateModal.classList.contains('show') &&
+            event.target === updateModal
+        ) {
+
+            closeUpdateModal();
+
+        }
+
+
+        const rejectModal = document.getElementById('rejectModal');
+
+        if (
+            rejectModal &&
+            rejectModal.classList.contains('show') &&
+            event.target === rejectModal
+        ) {
+
+            closeRejectModal();
+
+        }
+
+    });
+
+
+    /* =====================================================
+       ESC KEY
+    ===================================================== */
+
+    document.addEventListener('keydown', function (event) {
+
+        if (event.key !== 'Escape') {
+            return;
+        }
+
+
+        const updateModal = document.getElementById('updateModal');
+
+        if (updateModal && updateModal.classList.contains('show')) {
+
+            closeUpdateModal();
+
+            return;
+
+        }
+
+
+        const rejectModal = document.getElementById('rejectModal');
+
+        if (rejectModal && rejectModal.classList.contains('show')) {
+
+            closeRejectModal();
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

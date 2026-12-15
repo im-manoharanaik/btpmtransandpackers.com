@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Salary Slip - {{ salary.payment_id }}</title>
+
+    <style>
+        @page {
+            size: A4;
+            margin: 16px 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 9px;
+            color: #1f2937;
+            margin: 0;
+            padding: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        td, th {
+            padding: 4px 5px;
+            vertical-align: top;
+        }
+
+        /* COMPANY HEADER */
+
+        .header {
+            border-bottom: 1.5px solid #1e3a8a;
+            padding-bottom: 6px;
+            margin-bottom: 7px;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-table td {
+            border: none;
+            padding: 0;
+            vertical-align: top;
+        }
+
+        .company-details {
+            width: 78%;
+        }
+
+        .company-logo-cell {
+            width: 22%;
+            text-align: right;
+            vertical-align: middle !important;
+        }
+
+        .company-logo {
+            max-width: 110px;
+            max-height: 65px;
+            width: auto;
+            height: auto;
+        }
+
+        .company-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3a8a;
+            margin: 0 0 3px 0;
+        }
+
+        .company-info {
+            font-size: 7.5px;
+            line-height: 11px;
+            margin-top: 2px;
+        }
+
+        /* TITLE */
+
+        .title {
+            text-align: center;
+            margin: 5px 0 7px;
+        }
+
+        .title h2 {
+            margin: 0;
+            font-size: 14px;
+            color: #111827;
+        }
+
+        .subtitle {
+            font-size: 8px;
+            margin-top: 2px;
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-title {
+            background: #1e3a8a;
+            color: #ffffff;
+            font-size: 8.5px;
+            font-weight: bold;
+            padding: 4px 6px;
+            margin-top: 7px;
+            line-height: 10px;
+        }
+
+        /* EMPLOYEE DETAILS */
+
+        .employee-table td {
+            border: 1px solid #d1d5db;
+            height: 19px;
+            padding: 3px 5px;
+        }
+
+        .label {
+            font-weight: bold;
+            background: #f3f4f6;
+            width: 17%;
+            white-space: nowrap;
+        }
+
+        /* SALARY TABLES */
+
+        .salary-table th {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            text-align: left;
+        }
+
+        .salary-table td {
+            border: 1px solid #d1d5db;
+        }
+
+        .amount {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background: #f9fafb;
+        }
+
+        /* ADVANCES */
+
+        .advance-section {
+            margin-top: 7px;
+            page-break-inside: avoid;
+        }
+
+        .advance-table th {
+            background: #f3f4f6;
+            border: 1px solid #d1d5db;
+            text-align: left;
+        }
+
+        .advance-table td {
+            border: 1px solid #d1d5db;
+            padding: 4px 5px;
+        }
+
+        .advance-total td {
+            font-weight: bold;
+            background: #f9fafb;
+        }
+
+        .advance-empty {
+            text-align: center;
+            color: #6b7280;
+            padding: 7px;
+        }
+
+        /* FINAL NET PAY */
+
+        .final-pay-table {
+            margin-top: 7px;
+        }
+
+        .final-row td {
+            font-size: 10.5px;
+            font-weight: bold;
+            background: #eef2ff;
+            border: 1px solid #1e3a8a;
+            padding: 6px 8px;
+        }
+
+        /* AMOUNT IN WORDS */
+
+        .amount-words {
+            margin-top: 6px;
+            padding: 5px 7px;
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            font-size: 8px;
+            line-height: 11px;
+        }
+
+        /* PAYMENT INFORMATION */
+
+        .payment-table td {
+            border: 1px solid #d1d5db;
+            padding: 3px 5px;
+        }
+
+        /* SALARY REMARK */
+
+        .salary-remark {
+            margin-top: 7px;
+            border: 1px solid #d1d5db;
+            page-break-inside: avoid;
+        }
+
+        .salary-remark-content {
+            padding: 6px 7px;
+            background: #f9fafb;
+            font-size: 8px;
+            line-height: 11px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            margin-top: 8px;
+            page-break-inside: avoid;
+        }
+
+        .signature {
+            text-align: right;
+            padding-top: 8px;
+        }
+
+        .signature-line {
+            border-top: 1px solid #374151;
+            width: 150px;
+            margin-left: auto;
+            padding-top: 3px;
+            font-size: 8px;
+            text-align: left;
+        }
+
+        .note {
+            text-align: center;
+            margin-top: 7px;
+            font-size: 6.5px;
+            line-height: 8px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+
+<body>
+<div class="page">
+
+    <!-- ================================================
+         COMPANY HEADER WITH LOGO ON RIGHT
+    ================================================= -->
+
+    <div class="header">
+        <table class="header-table">
+            <tr>
+                <td class="company-details">
+                    <div class="company-name">
+                        {% if company %}
+                            {{ company.name }}
+                        {% else %}
+                            Company details not assigned
+                        {% endif %}
+                    </div>
+
+                    <div class="company-info">
+                        {% if company %}
+                            {% if company.address %}
+                                {{ company.address }}<br>
+                            {% endif %}
+
+                            {% if company.phone %}
+                                Phone: {{ company.phone }}
+                            {% endif %}
+
+                            {% if company.phone_secondary %}
+                                | {{ company.phone_secondary }}
+                            {% endif %}
+
+                            {% if company.email %}
+                                Email: {{ company.email }}
+                            {% endif %}
+
+                            {% if company.website %}
+                                {{ company.website }}
+                            {% endif %}
+                            
+                            {% if company.gstin %}
+                                GSTIN: {{ company.gstin }}<br>
+                            {% endif %}
+
+                        {% endif %}
+                    </div>
+                </td>
+
+                <td class="company-logo-cell">
+                    {% if company and company.logo %}
+                        <img
+                            src="{{ company.logo.path }}"
+                            class="company-logo"
+                            alt="Company Logo"
+                        >
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- SALARY SLIP TITLE -->
+
+    <div class="title">
+        <br>
+        <h2>SALARY SLIP</h2>
+
+        <div class="subtitle">
+            Salary Month:
+            <strong>
+                {{ salary.salary_month|date:"F Y" }}
+            </strong>
+        </div>
+    </div>
+
+    <!-- EMPLOYEE DETAILS -->
+
+    <div class="section-title">EMPLOYEE DETAILS</div>
+
+    <table class="employee-table">
+        <tr>
+            <td class="label">Employee Name</td>
+            <td>
+                {{ employee.get_full_name|default:employee.username }}
+            </td>
+
+            <td class="label">Employee ID</td>
+            <td>
+                {{ salary_profile.employee_code|default:"-" }}
+            </td>
+        </tr>
+
+        <tr>
+            <td class="label">Department</td>
+            <td>{{ salary_profile.department|default:"-" }}</td>
+
+            <td class="label">Designation</td>
+            <td>{{ salary_profile.designation|default:"-" }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">Joining Date</td>
+            <td>
+                {{ salary_profile.joining_date|date:"d-m-Y"|default:"-" }}
+            </td>
+
+            <td class="label">Payment ID</td>
+            <td>{{ salary.payment_id|default:"-" }}</td>
+        </tr>
+
+        <tr>
+            <td class="label">Payment Status</td>
+            <td>{{ salary.status|default:"-" }}</td>
+
+            <td class="label">Posted Date</td>
+            <td>
+                {{ salary.posted_at|date:"d-m-Y H:i"|default:"-" }}
+            </td>
+        </tr>
+    </table>
+
+    <!-- EARNINGS -->
+
+    <div class="section-title">EARNINGS</div>
+
+    <table class="salary-table">
+        <tr>
+            <th>Particulars</th>
+            <th class="amount">Amount (₹)</th>
+        </tr>
+
+        <tr>
+            <td>Basic Salary</td>
+            <td class="amount">
+                {{ salary.basic_salary|floatformat:2 }}
+            </td>
+        </tr>
+
+        <tr>
+            <td>HRA &amp; Allowances</td>
+            <td class="amount">
+                {{ salary.total_allowance|floatformat:2 }}
+            </td>
+        </tr>
+
+        <tr class="total-row">
+            <td>Gross Salary</td>
+            <td class="amount">
+                {{ salary.gross_salary|floatformat:2 }}
+            </td>
+        </tr>
+    </table>
+
+    <!-- DEDUCTIONS -->
+
+    <div class="section-title">DEDUCTIONS</div>
+
+    <table class="salary-table">
+        <tr>
+            <th>Particulars</th>
+            <th class="amount">Amount (₹)</th>
+        </tr>
+
+        <tr>
+            <td>Total Deductions</td>
+            <td class="amount">
+                {{ salary.total_deduction|floatformat:2 }}
+            </td>
+        </tr>
+
+        <tr class="total-row">
+            <td>Net Salary Before Advance Adjustment</td>
+            <td class="amount">
+                {{ salary.net_salary|floatformat:2 }}
+            </td>
+        </tr>
+    </table>
+
+    <!-- SETTLED EMPLOYEE ADVANCES / ADVANCE RECOVERY -->
+
+    <div class="advance-section">
+        <div class="section-title">SETTLED EMPLOYEE ADVANCES (RECOVERY OF ADVANCE)</div>
+
+        <table class="advance-table">
+            <tr>
+                <th style="width: 25%;">Advance ID</th>
+                <th style="width: 22%;">Advance Date</th>
+                <th class="amount" style="width: 26%;">Advance Amount (₹)</th>
+                <th class="amount" style="width: 27%;">Recovery Amount (₹)</th>
+            </tr>
+
+            {% for recovery in advance_recoveries %}
+                <tr>
+                    <td>{{ recovery.advance.request_id|default:"-" }}</td>
+                    <td>{{ recovery.advance.created_at|date:"d-m-Y"|default:"-" }}</td>
+                    <td class="amount">
+                        {{ recovery.advance.amount|floatformat:2 }}
+                    </td>
+                    <td class="amount">
+                        {{ recovery.amount_recovered|floatformat:2 }}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" class="advance-empty">
+                        No advance recovery recorded for this salary period.
+                    </td>
+                </tr>
+            {% endfor %}
+
+            <tr class="advance-total">
+                <td colspan="3">Total Recovery in This Salary</td>
+                <td class="amount">
+                    {{ advance_recovery_total|default:0|floatformat:2 }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- FINAL NET PAY -->
+
+    <table class="final-pay-table">
+        <tr class="final-row">
+            <td>FINAL NET PAY</td>
+            <td class="amount">
+                ₹ {{ salary.final_net_pay|default:salary.net_salary|floatformat:2 }}
+            </td>
+        </tr>
+    </table>
+
+    <!-- AMOUNT IN WORDS -->
+
+    <div class="amount-words">
+        <strong>Amount in Words:</strong>
+        {{ amount_in_words|default:"-" }}
+    </div>
+
+    <!-- PAYMENT INFORMATION -->
+
+    <div class="section-title">PAYMENT INFORMATION</div>
+
+    <table class="payment-table">
+        <tr>
+            <td class="label">Payment ID</td>
+            <td>{{ salary.payment_id|default:"-" }}</td>
+
+            <td class="label">Payment Date</td>
+            <td>
+                {{ salary.posted_at|date:"d-m-Y"|default:"-" }}
+            </td>
+        </tr>
+
+        <tr>
+            <td class="label">Payment Status</td>
+            <td>{{ salary.status|default:"-" }}</td>
+
+            <td class="label">Salary Month</td>
+            <td>{{ salary.salary_month|date:"F Y" }}</td>
+        </tr>
+    </table>
+
+    <!-- SALARY REMARK -->
+
+    {% if salary.hr_remark %}
+        <div class="salary-remark">
+            <div class="section-title" style="margin-top: 0;">SALARY REMARK</div>
+            <div class="salary-remark-content">{{ salary.hr_remark|linebreaksbr }}</div>
+        </div>
+    {% endif %}
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+        <div class="signature">
+            <div class="signature-line">
+                Authorized Signatory
+            </div>
+        </div>
+
+        {% if company and company.footer_text %}
+            <div class="note">
+                {{ company.footer_text }}
+            </div>
+        {% endif %}
+
+        <div class="note">
+            This is a system-generated salary slip and does not require
+            a physical signature.
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

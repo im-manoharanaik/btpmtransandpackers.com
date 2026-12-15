@@ -1,0 +1,276 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+```
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">
+            <i class="fas fa-truck"></i> Fleet Management
+        </h4>
+        <p class="text-muted mb-0">
+            Manage your fleet vehicles
+        </p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="{% url 'fleet_kilometer_entry' %}"
+           class="btn btn-outline-primary">
+            <i class="fas fa-tachometer-alt"></i>
+            Kilometer Entry
+        </a>
+
+        <a href="{% url 'add_fleet' %}"
+           class="btn btn-primary">
+            <i class="fas fa-plus"></i>
+            Add Fleet
+        </a>
+    </div>
+</div>
+
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <small class="text-muted">
+                            Total Fleets
+                        </small>
+                        <h3 class="mb-0">
+                            {{ fleets|length }}
+                        </h3>
+                    </div>
+
+                    <div class="text-primary fs-3">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <small class="text-muted">
+                            Active Fleets
+                        </small>
+                        <h3 class="mb-0">
+                            {{ active_fleets }}
+                        </h3>
+                    </div>
+
+                    <div class="text-success fs-3">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <small class="text-muted">
+                            Inactive Fleets
+                        </small>
+                        <h3 class="mb-0">
+                            {{ inactive_fleets }}
+                        </h3>
+                    </div>
+
+                    <div class="text-secondary fs-3">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Fleet Table -->
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white py-3">
+        <div class="d-flex justify-content-between align-items-center">
+
+            <h5 class="mb-0">
+                Fleet Vehicles
+            </h5>
+
+            <form method="get"
+                  class="d-flex"
+                  style="max-width: 300px;">
+
+                <input type="text"
+                       name="search"
+                       value="{{ request.GET.search }}"
+                       class="form-control"
+                       placeholder="Search vehicle...">
+
+                <button type="submit"
+                        class="btn btn-primary ms-2">
+                    <i class="fas fa-search"></i>
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+                    <th>Fleet ID</th>
+                    <th>Vehicle Number</th>
+                    <th>Vehicle Type</th>
+                    <th>Capacity</th>
+                    <th>Owner</th>
+                    <th>Branch</th>
+                    <th>Status</th>
+                    <th class="text-center">Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for fleet in fleets %}
+
+                <tr>
+
+                    <td>
+                        <strong>
+                            {{ fleet.fleet_id }}
+                        </strong>
+                    </td>
+
+                    <td>
+                        <strong>
+                            {{ fleet.vehicle_number }}
+                        </strong>
+                    </td>
+
+                    <td>
+                        {{ fleet.get_vehicle_type_display }}
+                    </td>
+
+                    <td>
+                        {{ fleet.capacity_mt }} MT
+                    </td>
+
+                    <td>
+                        {{ fleet.owner_name|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ fleet.branch|default:"-" }}
+                    </td>
+
+                    <td>
+
+                        {% if fleet.status == 'Active' %}
+
+                            <span class="badge bg-success">
+                                Active
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+                                Inactive
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td class="text-center">
+
+                        <div class="btn-group">
+
+                            <a href="{% url 'update_fleet' fleet.pk %}"
+                               class="btn btn-sm btn-outline-primary"
+                               title="Edit Fleet">
+
+                                <i class="fas fa-edit"></i>
+
+                            </a>
+
+                            <a href="{% url 'fleet_kilometer_entry' %}?fleet={{ fleet.pk }}"
+                               class="btn btn-sm btn-outline-success"
+                               title="Kilometer Entry">
+
+                                <i class="fas fa-tachometer-alt"></i>
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+
+                    <td colspan="8"
+                        class="text-center py-5">
+
+                        <div class="text-muted">
+
+                            <i class="fas fa-truck fa-3x mb-3"></i>
+
+                            <h5>No Fleet Found</h5>
+
+                            <p>
+                                Add your first fleet vehicle.
+                            </p>
+
+                            <a href="{% url 'add_fleet' %}"
+                               class="btn btn-primary">
+
+                                <i class="fas fa-plus"></i>
+                                Add Fleet
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,1089 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Trip List{% endblock %}
+{% block page_icon %}content: '🚛';{% endblock %}
+{% block breadcrumb %}Trips / List{% endblock %}
+
+{% block extra_css %}
+
+<style>
+:root{
+    --gtms-primary:#2563eb;
+    --gtms-primary-dark:#1d4ed8;
+    --gtms-primary-soft:#eff6ff;
+    --gtms-success:#16a34a;
+    --gtms-success-soft:#f0fdf4;
+    --gtms-warning:#d97706;
+    --gtms-warning-soft:#fffbeb;
+    --gtms-danger:#dc2626;
+    --gtms-danger-soft:#fef2f2;
+    --gtms-info:#0891b2;
+    --gtms-info-soft:#ecfeff;
+    --gtms-text:#172033;
+    --gtms-muted:#667085;
+    --gtms-border:#e4e7ec;
+    --gtms-surface:#fff;
+    --gtms-page:#f5f7fb;
+    --gtms-radius:12px;
+    --gtms-shadow:0 2px 10px rgba(16,24,40,.05);
+    --gtms-shadow-lg:0 8px 24px rgba(16,24,40,.08);
+}
+
+.trip-container{
+    width:100%;
+    max-width:1500px;
+    margin:0 auto;
+    padding:24px 28px 90px;
+    color:var(--gtms-text);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+
+.trip-page-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:20px;
+}
+
+.trip-page-heading .heading-left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.heading-icon{
+    width:42px;
+    height:42px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--gtms-primary-soft);
+    color:var(--gtms-primary);
+    font-size:18px;
+}
+
+.trip-page-heading h1{
+    margin:0;
+    font-size:22px;
+    line-height:1.25;
+    font-weight:700;
+    color:var(--gtms-text);
+}
+
+.trip-page-heading p{
+    margin:4px 0 0;
+    color:var(--gtms-muted);
+    font-size:13px;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-report,
+.btn-action,
+.btn-search{
+    border:0;
+    border-radius:8px;
+    min-height:38px;
+    padding:9px 14px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    font-size:13px;
+    font-weight:600;
+    line-height:1;
+    text-decoration:none;
+    cursor:pointer;
+    transition:.18s ease;
+}
+
+.btn-primary,
+.btn-search{
+    background:var(--gtms-primary);
+    color:#fff;
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
+}
+
+.btn-primary:hover,
+.btn-search:hover{
+    background:var(--gtms-primary-dark);
+    color:#fff;
+    transform:translateY(-1px);
+}
+
+.btn-secondary{
+    background:#fff;
+    color:var(--gtms-text);
+    border:1px solid var(--gtms-border);
+}
+
+.btn-secondary:hover{
+    background:#f8fafc;
+    color:var(--gtms-text);
+}
+
+.filter-section,
+.action-bar,
+.table-container{
+    background:var(--gtms-surface);
+    border:1px solid var(--gtms-border);
+    border-radius:var(--gtms-radius);
+    box-shadow:var(--gtms-shadow);
+}
+
+.filter-section{
+    margin-bottom:16px;
+    overflow:hidden;
+}
+
+.section-header{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:13px 16px;
+    background:#f8fafc;
+    border-bottom:1px solid var(--gtms-border);
+}
+
+.section-header .section-icon{
+    width:32px;
+    height:32px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--gtms-primary-soft);
+    color:var(--gtms-primary);
+}
+
+.section-header h3{
+    margin:0;
+    font-size:14px;
+    font-weight:700;
+    color:var(--gtms-text);
+}
+
+.filter-form{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(160px,1fr)) minmax(120px,auto);
+    gap:12px;
+    align-items:end;
+    padding:16px;
+}
+
+.filter-group{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+}
+
+.filter-group label{
+    margin:0 0 6px;
+    color:var(--gtms-muted);
+    font-size:12px;
+    font-weight:600;
+}
+
+.filter-group label i{
+    margin-right:5px;
+    color:var(--gtms-primary);
+}
+
+.filter-group input,
+.filter-group select,
+.status-select{
+    width:100%;
+    min-height:38px;
+    padding:8px 10px;
+    border:1px solid var(--gtms-border);
+    border-radius:8px;
+    background:#fff;
+    color:var(--gtms-text);
+    font-size:13px;
+    outline:none;
+    transition:.18s ease;
+    box-sizing:border-box;
+}
+
+.filter-group input::placeholder{
+    color:#98a2b3;
+}
+
+.filter-group input:focus,
+.filter-group select:focus,
+.status-select:focus{
+    border-color:#93b4ff;
+    box-shadow:0 0 0 3px rgba(37,99,235,.10);
+}
+
+.search-group{
+    display:flex;
+    align-items:flex-end;
+}
+
+.search-group .btn-search{
+    width:100%;
+}
+
+.current-filters{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:10px 12px;
+    margin-bottom:16px;
+    background:var(--gtms-primary-soft);
+    border:1px solid #dbeafe;
+    border-radius:10px;
+    font-size:12px;
+}
+
+.current-filters > strong{
+    color:var(--gtms-text);
+    font-size:12px;
+}
+
+.filter-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:5px 9px;
+    border:1px solid #bfdbfe;
+    border-radius:999px;
+    background:#fff;
+    color:#1d4ed8;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.15s ease;
+}
+
+.filter-tag:hover{
+    background:#dbeafe;
+}
+
+.filter-count{
+    margin-left:auto;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:5px 9px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid var(--gtms-border);
+    color:var(--gtms-muted);
+    font-size:11px;
+    font-weight:600;
+}
+
+.action-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+    padding:12px 14px;
+}
+
+.results-info{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:var(--gtms-muted);
+    font-size:12px;
+}
+
+.results-info > i{
+    color:var(--gtms-primary);
+}
+
+.results-count{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:28px;
+    height:24px;
+    padding:0 8px;
+    border-radius:999px;
+    background:var(--gtms-primary-soft);
+    color:var(--gtms-primary);
+    font-size:11px;
+    font-weight:700;
+}
+
+.report-section{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.btn-report{
+    background:var(--gtms-success);
+    color:#fff;
+}
+
+.btn-report:hover{
+    background:#15803d;
+    color:#fff;
+    transform:translateY(-1px);
+}
+
+.table-container{
+    overflow:hidden;
+}
+
+.table-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:13px 16px;
+    background:#f8fafc;
+    border-bottom:1px solid var(--gtms-border);
+}
+
+.table-title{
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:14px;
+    font-weight:700;
+    color:var(--gtms-text);
+}
+
+.table-title i{
+    color:var(--gtms-primary);
+}
+
+.table-meta{
+    color:var(--gtms-muted);
+    font-size:12px;
+}
+
+.scrollable-table-container{
+    max-height:600px;
+    overflow:auto;
+}
+
+.trip-table{
+    width:100%;
+    min-width:1120px;
+    border-collapse:separate;
+    border-spacing:0;
+    font-size:12px;
+}
+
+.trip-table th,
+.trip-table td{
+    padding:10px 12px;
+    text-align:left;
+    vertical-align:middle;
+    border-bottom:1px solid var(--gtms-border);
+    background:#fff;
+}
+
+.trip-table th{
+    position:sticky;
+    top:0;
+    z-index:4;
+    background:#f8fafc;
+    color:#475467;
+    font-size:11px;
+    font-weight:700;
+    white-space:nowrap;
+    text-transform:uppercase;
+    letter-spacing:.02em;
+    box-shadow:0 1px 0 var(--gtms-border);
+}
+
+.trip-table th:first-child{
+    left:0;
+    z-index:6;
+}
+
+.trip-table td:first-child{
+    position:sticky;
+    left:0;
+    z-index:3;
+    background:#fff;
+}
+
+.trip-table tbody tr{
+    transition:background .15s ease;
+}
+
+.trip-table tbody tr:hover td{
+    background:#f8fbff;
+}
+
+.trip-table tbody tr.selected td{
+    background:#eff6ff;
+}
+
+.trip-id{
+    color:var(--gtms-primary);
+    font-weight:700;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+    white-space:nowrap;
+}
+
+.vendor-name{
+    color:var(--gtms-text);
+    font-weight:600;
+}
+
+.amount{
+    color:var(--gtms-success);
+    font-weight:700;
+    text-align:right;
+    white-space:nowrap;
+}
+
+.created-date{
+    white-space:nowrap;
+    color:var(--gtms-text);
+}
+
+.created-date small{
+    display:block;
+    margin-top:2px;
+    color:var(--gtms-muted);
+    font-size:10px;
+}
+
+.status-cell{
+    min-width:150px;
+}
+
+.status-select{
+    min-height:32px;
+    padding:6px 8px;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.status-in-progress{
+    background:var(--gtms-warning-soft);
+    border-color:#fcd34d;
+    color:#92400e;
+}
+
+.status-closed{
+    background:var(--gtms-success-soft);
+    border-color:#86efac;
+    color:#166534;
+}
+
+.status-cancelled{
+    background:var(--gtms-danger-soft);
+    border-color:#fca5a5;
+    color:#991b1b;
+}
+
+.status-hold{
+    background:var(--gtms-info-soft);
+    border-color:#a5f3fc;
+    color:#155e75;
+}
+
+.status-payment.received{
+    background:#f5f3ff;
+    border-color:#c4b5fd;
+    color:#6d28d9;
+}
+
+.actions-cell{
+    min-width:125px;
+    white-space:nowrap;
+}
+
+.action-buttons{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+}
+
+.btn-action{
+    min-width:32px;
+    width:32px;
+    height:32px;
+    padding:0;
+    border-radius:7px;
+    color:#fff;
+    font-size:12px;
+}
+
+.btn-action span{
+    display:none;
+}
+
+.btn-view{
+    background:var(--gtms-primary);
+}
+
+.btn-view:hover{
+    background:var(--gtms-primary-dark);
+    color:#fff;
+}
+
+.btn-edit{
+    background:var(--gtms-warning);
+}
+
+.btn-edit:hover{
+    background:#b45309;
+    color:#fff;
+}
+
+.empty-state{
+    padding:56px 20px;
+    text-align:center;
+    color:var(--gtms-muted);
+}
+
+.empty-state .fa-truck{
+    width:64px;
+    height:64px;
+    margin-bottom:14px;
+    border-radius:50%;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:#f2f4f7;
+    color:#98a2b3;
+    font-size:25px;
+}
+
+.empty-state h3{
+    margin:0 0 6px;
+    color:var(--gtms-text);
+    font-size:16px;
+}
+
+.empty-state p{
+    margin:0;
+    font-size:12px;
+}
+
+.empty-state .btn-search{
+    margin-top:14px;
+    width:auto;
+}
+
+.loading-overlay{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    background:rgba(15,23,42,.42);
+    backdrop-filter:blur(3px);
+}
+
+.loading-content{
+    width:min(340px,calc(100% - 32px));
+    padding:24px;
+    border:1px solid var(--gtms-border);
+    border-radius:14px;
+    background:#fff;
+    box-shadow:var(--gtms-shadow-lg);
+    text-align:center;
+}
+
+.loading-content h4{
+    margin:0 0 5px;
+    color:var(--gtms-text);
+    font-size:15px;
+}
+
+.loading-content p{
+    margin:0;
+    color:var(--gtms-muted);
+    font-size:12px;
+}
+
+.loading-spinner{
+    width:42px;
+    height:42px;
+    margin:0 auto 14px;
+    border:3px solid #dbeafe;
+    border-top-color:var(--gtms-primary);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg);}
+}
+
+.create-btn{
+    position:fixed;
+    right:28px;
+    bottom:28px;
+    width:46px;
+    height:46px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    background:var(--gtms-primary);
+    color:#fff;
+    box-shadow:0 8px 20px rgba(37,99,235,.25);
+    text-decoration:none;
+    z-index:100;
+    transition:.18s ease;
+}
+
+.create-btn:hover{
+    background:var(--gtms-primary-dark);
+    color:#fff;
+    transform:translateY(-2px);
+    box-shadow:0 10px 24px rgba(37,99,235,.30);
+}
+
+@media (max-width:1100px){
+    .filter-form{
+        grid-template-columns:repeat(3,minmax(160px,1fr));
+    }
+}
+
+@media (max-width:768px){
+    .trip-container{
+        padding:18px 14px 80px;
+    }
+
+    .trip-page-heading{
+        align-items:flex-start;
+    }
+
+    .trip-page-heading h1{
+        font-size:19px;
+    }
+
+    .filter-form{
+        grid-template-columns:1fr;
+    }
+
+    .action-bar,
+    .table-toolbar{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .report-section{
+        width:100%;
+    }
+
+    .report-section form,
+    .btn-report{
+        width:100%;
+    }
+
+    .filter-count{
+        margin-left:0;
+    }
+
+    .create-btn{
+        right:16px;
+        bottom:16px;
+    }
+}
+</style>
+
+{% endblock %}
+
+{% block content %}
+<div class="trip-container">
+    <div class="trip-page-heading">
+        <div class="heading-left">
+            <div class="heading-icon">
+                <i class="fas fa-truck"></i>
+            </div>
+            <div>
+                <h1>Trip Management</h1>
+                <p>Search, monitor, update and export trip records.</p>
+            </div>
+        </div>
+        <a href="{% url 'trip-create' %}" class="btn-primary">
+            <i class="fas fa-plus"></i>
+            Create Trip
+        </a>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="section-header">
+            <div class="section-icon"><i class="fas fa-filter"></i></div>
+            <h3>Search & Filter Trips</h3>
+        </div>
+        <form method="get" class="filter-form" id="filterForm">
+            <div class="filter-group">
+                <label for="status-filter">
+                    <i class="fas fa-info-circle"></i>
+                    Status
+                </label>
+                <select name="status" id="status-filter">
+                    <option value="">-- All Status --</option>
+                    <option value="In-Progress" {% if request.GET.status == "In-Progress" %}selected{% endif %}>In-Progress</option>
+                    <option value="Closed" {% if request.GET.status == "Closed" %}selected{% endif %}>Closed</option>
+                    <option value="Cancelled" {% if request.GET.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                    <option value="Hold" {% if request.GET.status == "Hold" %}selected{% endif %}>Hold</option>
+                    <option value="Payment Received" {% if request.GET.status == "Payment Received" %}selected{% endif %}>Payment Received</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="vendor-filter">
+                    <i class="fas fa-handshake"></i>
+                    Vendor Name
+                </label>
+                <input type="text" name="vendor" id="vendor-filter"
+                       value="{{ request.GET.vendor }}"
+                       placeholder="Enter vendor name...">
+            </div>
+
+            <div class="filter-group">
+                <label for="trip-filter">
+                    <i class="fas fa-hashtag"></i>
+                    Trip ID
+                </label>
+                <input type="text" name="trip_id" id="trip-filter"
+                       value="{{ request.GET.trip_id }}"
+                       placeholder="Enter trip ID...">
+            </div>
+
+            <div class="filter-group">
+                <label for="location-filter">
+                    <i class="fas fa-map-marker-alt"></i>
+                    From Location
+                </label>
+                <input type="text" name="from_location" id="location-filter"
+                       value="{{ request.GET.from_location }}"
+                       placeholder="Enter location...">
+            </div>
+
+            <div class="filter-group">
+                <label for="destination-filter">
+                    <i class="fas fa-flag-checkered"></i>
+                    Destination
+                </label>
+                <input type="text" name="destination" id="destination-filter"
+                       value="{{ request.GET.destination }}"
+                       placeholder="Enter destination...">
+            </div>
+
+            <div class="filter-group search-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn-search" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                    Search Trips
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Current Filters Display -->
+    {% if request.GET.status or request.GET.vendor or request.GET.trip_id or request.GET.from_location or request.GET.destination %}
+    <div class="current-filters">
+        <strong>
+            <i class="fas fa-filter"></i>
+            Active Filters:
+        </strong>
+        {% if request.GET.status %}
+            <span class="filter-tag" data-filter="status" title="Click to remove">
+                <i class="fas fa-info-circle"></i>
+                Status: {{ request.GET.status }}
+            </span>
+        {% endif %}
+        {% if request.GET.vendor %}
+            <span class="filter-tag" data-filter="vendor" title="Click to remove">
+                <i class="fas fa-handshake"></i>
+                Vendor: {{ request.GET.vendor }}
+            </span>
+        {% endif %}
+        {% if request.GET.trip_id %}
+            <span class="filter-tag" data-filter="trip_id" title="Click to remove">
+                <i class="fas fa-hashtag"></i>
+                Trip: {{ request.GET.trip_id }}
+            </span>
+        {% endif %}
+        {% if request.GET.from_location %}
+            <span class="filter-tag" data-filter="from_location" title="Click to remove">
+                <i class="fas fa-map-marker-alt"></i>
+                From: {{ request.GET.from_location }}
+            </span>
+        {% endif %}
+        {% if request.GET.destination %}
+            <span class="filter-tag" data-filter="destination" title="Click to remove">
+                <i class="fas fa-flag-checkered"></i>
+                To: {{ request.GET.destination }}
+            </span>
+        {% endif %}
+        <span class="filter-count">
+            <i class="fas fa-list"></i>
+            {{ trips.count }} trip{{ trips.count|pluralize }} found
+        </span>
+    </div>
+    {% endif %}
+
+    <!-- Action Bar with Report Downloads -->
+    <div class="action-bar">
+        <div class="results-info">
+            <i class="fas fa-chart-bar"></i>
+            <span>Total Results:</span>
+            <span class="results-count">{{ trips.count }}</span>
+        </div>
+
+        <div class="report-section">
+            <form method="GET" action="{% url 'trip_report_download' %}" style="display: inline;" class="report-form" data-report="Excel">
+                <!-- Pass current filter values to download -->
+                {% if request.GET.status %}<input type="hidden" name="status" value="{{ request.GET.status }}">{% endif %}
+                {% if request.GET.vendor %}<input type="hidden" name="vendor" value="{{ request.GET.vendor }}">{% endif %}
+                {% if request.GET.trip_id %}<input type="hidden" name="trip_id" value="{{ request.GET.trip_id }}">{% endif %}
+                {% if request.GET.from_location %}<input type="hidden" name="from_location" value="{{ request.GET.from_location }}">{% endif %}
+                {% if request.GET.destination %}<input type="hidden" name="destination" value="{{ request.GET.destination }}">{% endif %}
+                <input type="hidden" name="format" value="excel">
+
+                <button type="submit" class="btn-report excel">
+                    <i class="fas fa-file-excel"></i>
+                    Download Report
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Trips Table -->
+    <div class="table-container">
+        <div class="table-toolbar">
+            <h3 class="table-title">
+                <i class="fas fa-route"></i>
+                Trip List
+            </h3>
+            <span class="table-meta">Showing {{ trips.count }} record{{ trips.count|pluralize }}</span>
+        </div>
+        <div class="scrollable-table-container">
+            <table class="trip-table">
+                <thead>
+                    <tr>
+                        <th>
+                            <i class="fas fa-hashtag"></i> Trip ID
+                        </th>
+                        <th>
+                            <i class="fas fa-handshake"></i> Vendor
+                        </th>
+                        <th>
+                            <i class="fas fa-truck"></i> Vehicle Type
+                        </th>
+                        <th>
+                            <i class="fas fa-weight-hanging"></i> Capacity
+                        </th>
+                        <th>
+                            <i class="fas fa-map-marker-alt"></i> From
+                        </th>
+                        <th>
+                            <i class="fas fa-flag-checkered"></i> Destination
+                        </th>
+                        <th>
+                            <i class="fas fa-road"></i> Distance
+                        </th>
+                        <th>
+                            <i class="fas fa-rupee-sign"></i> Total Bill
+                        </th>
+                        <th>
+                            <i class="fas fa-info-circle"></i> Status
+                        </th>
+                        <th>
+                            <i class="fas fa-calendar"></i> Created
+                        </th>
+                        <th>
+                            <i class="fas fa-cogs"></i> Actions
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for trip in trips %}
+                    <tr>
+                        <td class="trip-id">{{ trip.trip_id }}</td>
+                        <td class="vendor-name">{{ trip.vendor.vendor_name|default:"Not Assigned" }}</td>
+                        <td>{{ trip.vehicle_type|default:"Not Specified" }}</td>
+                        <td>
+                            {% if trip.vehicle_capacity %}
+                                {{ trip.vehicle_capacity }} MT
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td>{{ trip.from_location|title }}</td>
+                        <td>{{ trip.destination|title }}</td>
+                        <td>
+                            {% if trip.kilometer %}
+                                {{ trip.kilometer }} KM
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </td>
+                        <td class="amount">₹{{ trip.total_bill_amount|floatformat:2|default:"0.00" }}</td>
+                        <td class="status-cell">
+                            <form method="post" action="{% url 'trip-status-update' trip.id %}" class="status-form">
+                                {% csrf_token %}
+                                <select name="status"
+                                        class="status-select status-{{ trip.status|lower|cut:'-' }}"
+                                        onchange="this.form.submit()">
+                                    <option value="In-Progress" {% if trip.status == "In-Progress" %}selected{% endif %}>In-Progress</option>
+                                    <option value="Closed" {% if trip.status == "Closed" %}selected{% endif %}>Closed</option>
+                                    <option value="Cancelled" {% if trip.status == "Cancelled" %}selected{% endif %}>Cancelled</option>
+                                    <option value="Hold" {% if trip.status == "Hold" %}selected{% endif %}>Hold</option>
+                                    <option value="Payment Received" {% if trip.status == "Payment Received" %}selected{% endif %}>Payment Received</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td class="created-date">
+                            {{ trip.created_at|date:"d M Y" }}
+                            <small>{{ trip.created_at|time:"H:i" }}</small>
+                        </td>
+                        <td class="actions-cell">
+                            <div class="action-buttons">
+                                <a href="{% url 'trip-detail' trip.id %}" class="btn-action btn-view" title="View Details" aria-label="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'trip-update' trip.id %}" class="btn-action btn-edit" title="Edit Trip" aria-label="Edit Trip">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11">
+                            <div class="empty-state">
+                                <i class="fas fa-truck"></i>
+                                <h3>No Trips Found</h3>
+                                <p>No trips match your current filter criteria.</p>
+                                {% if request.GET.status or request.GET.vendor or request.GET.trip_id or request.GET.from_location or request.GET.destination %}
+                                <a href="{% url 'trip-list' %}" class="btn-secondary">
+                                    <i class="fas fa-refresh"></i> Clear All Filters
+                                </a>
+                                {% else %}
+                                <p style="margin-top: 1rem;">
+                                    <a href="{% url 'trip-create' %}" class="btn-primary">
+                                        <i class="fas fa-plus"></i> Create Your First Trip
+                                    </a>
+                                </p>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Floating Create Button -->
+    <a href="{% url 'trip-create' %}" class="create-btn" title="Create New Trip">
+        <i class="fas fa-plus"></i>
+    </a>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <h4 id="loadingText">Preparing Report...</h4>
+        <p>Please wait while we generate your trip report.</p>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle filter tag removal
+    document.querySelectorAll('.filter-tag[data-filter]').forEach(tag => {
+        tag.addEventListener('click', function(e) {
+            e.preventDefault();
+            const filterType = this.getAttribute('data-filter');
+            if (filterType) {
+                const url = new URL(window.location);
+                url.searchParams.delete(filterType);
+                window.location.href = url.toString();
+            }
+        });
+    });
+
+    // Handle report download with loading overlay
+    document.querySelectorAll('.report-form').forEach(form => {
+        form.addEventListener('submit', function() {
+            const overlay = document.getElementById('loadingOverlay');
+            const reportType = this.getAttribute('data-report');
+            const loadingText = document.getElementById('loadingText');
+
+            if (overlay && loadingText) {
+                loadingText.textContent = `Preparing ${reportType} Report...`;
+                overlay.style.display = 'flex';
+
+                // Hide overlay after 5 seconds (adjust based on your report generation time)
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                }, 5000);
+            }
+        });
+    });
+
+    // Status change confirmation
+    document.querySelectorAll('.status-select').forEach(select => {
+        const originalValue = select.value;
+        select.addEventListener('change', function(e) {
+            const newStatus = this.value;
+            const tripId = this.closest('tr').querySelector('.trip-id').textContent;
+
+            if (newStatus === 'Cancelled' || newStatus === 'Closed') {
+                const confirmed = confirm(`Are you sure you want to change trip ${tripId} status to "${newStatus}"?`);
+                if (!confirmed) {
+                    this.value = originalValue;
+                    e.preventDefault();
+                    return false;
+                }
+            }
+        });
+    });
+
+    // Enhanced table interactions
+    document.querySelectorAll('.trip-table tbody tr').forEach(row => {
+        const tripId = row.querySelector('.trip-id');
+        if (tripId) {
+            row.addEventListener('click', function(e) {
+                // Don't trigger on button clicks or form interactions
+                if (e.target.closest('.btn-action') ||
+                    e.target.closest('.status-form') ||
+                    e.target.tagName === 'SELECT') {
+                    return;
+                }
+
+                // Highlight selected row
+                document.querySelectorAll('.trip-table tbody tr').forEach(r => r.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        }
+    });
+
+    // Auto-submit form on status change with small delay for better UX
+    document.querySelectorAll('.status-form').forEach(form => {
+        const select = form.querySelector('.status-select');
+        if (select) {
+            select.addEventListener('change', function() {
+                // Small delay to show the visual change
+                setTimeout(() => {
+                    form.submit();
+                }, 300);
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

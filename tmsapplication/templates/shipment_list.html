@@ -1,0 +1,2212 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Shipment List | {{company_name}}{% endblock %}
+
+{% block page_title %}Shipments{% endblock %}
+
+{% block breadcrumb %}Shipments{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   SHIPMENT PAGE
+========================================================= */
+
+.shipment-page {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-bottom: 30px;
+}
+
+.shipment-page * {
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.shipment-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+
+    padding: 18px 20px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.shipment-header-left {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.shipment-header-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #eaf8ff;
+    color: #1abcfe;
+
+    border-radius: 9px;
+
+    font-size: 17px;
+}
+
+.shipment-header h2 {
+    margin: 0;
+
+    color: #1f2937;
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.shipment-header p {
+    margin: 4px 0 0;
+
+    color: #9ca3af;
+
+    font-size: 11px;
+}
+
+.shipment-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.shipment-total {
+    padding: 8px 11px;
+
+    border-radius: 7px;
+
+    background: #f3f4f6;
+
+    color: #374151;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.btn {
+    min-height: 38px;
+
+    padding: 0 13px;
+
+    border: 1px solid transparent;
+    border-radius: 7px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 7px;
+
+    text-decoration: none;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition:
+        background .18s ease,
+        border-color .18s ease,
+        color .18s ease,
+        transform .15s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    background: #1abcfe;
+    color: #ffffff;
+    border-color: #1abcfe;
+}
+
+.btn-primary:hover {
+    background: #0797d5;
+    border-color: #0797d5;
+}
+
+.btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+    border-color: #e5e7eb;
+}
+
+.btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+.btn-download {
+    background: #ffffff;
+    color: #374151;
+    border-color: #d1d5db;
+}
+
+.btn-download:hover {
+    background: #f8fafc;
+    border-color: #9ca3af;
+}
+
+.btn i {
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   FILTER CARD
+========================================================= */
+
+.filter-card {
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+.filter-toggle {
+    width: 100%;
+
+    min-height: 54px;
+
+    padding: 0 17px;
+
+    border: 0;
+
+    background: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    color: #1f2937;
+
+    cursor: pointer;
+
+    text-align: left;
+}
+
+.filter-toggle:hover {
+    background: #f8fafc;
+}
+
+.filter-toggle-left {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+.filter-icon {
+    width: 32px;
+    height: 32px;
+
+    border-radius: 8px;
+
+    background: #eaf8ff;
+    color: #1abcfe;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 12px;
+}
+
+.filter-title {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.filter-subtitle {
+    margin-left: 7px;
+
+    color: #9ca3af;
+
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.filter-toggle-right {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+}
+
+.filter-badge {
+    display: none;
+
+    padding: 4px 8px;
+
+    border-radius: 999px;
+
+    background: #eaf8ff;
+    color: #0797d5;
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.filter-badge.show {
+    display: inline-flex;
+}
+
+.filter-chevron {
+    color: #9ca3af;
+
+    transition: transform .2s ease;
+}
+
+.filter-card.open .filter-chevron {
+    transform: rotate(180deg);
+}
+
+
+/* =========================================================
+   FILTER BODY
+========================================================= */
+
+.filter-body {
+    display: grid;
+
+    grid-template-rows: 0fr;
+
+    transition: grid-template-rows .2s ease;
+}
+
+.filter-card.open .filter-body {
+    grid-template-rows: 1fr;
+}
+
+.filter-body-inner {
+    overflow: hidden;
+
+    min-height: 0;
+}
+
+.filter-content {
+    padding: 14px 17px 16px;
+
+    border-top: 1px solid #e5e7eb;
+
+    display: block;
+}
+
+.filter-grid {
+    display: flex;
+
+    flex-wrap: nowrap;
+
+    align-items: flex-end;
+
+    gap: 9px;
+
+    width: 100%;
+
+    overflow-x: auto;
+
+    padding-bottom: 1px;
+
+    scrollbar-width: thin;
+}
+
+.form-group {
+    flex: 0 0 115px;
+
+    min-width: 115px;
+    max-width: 160px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 5px;
+
+    color: #374151;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+
+    height: 37px;
+
+    padding: 0 9px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+
+    background: #f8fafc;
+
+    color: #374151;
+
+    font-family: inherit;
+    font-size: 11px;
+}
+
+.form-group input::placeholder {
+    color: #9ca3af;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+
+    border-color: #1abcfe;
+
+    background: #ffffff;
+
+    box-shadow: 0 0 0 3px rgba(26, 188, 254, .08);
+}
+
+.filter-actions {
+    flex: 0 0 auto;
+
+    display: flex;
+
+    align-items: flex-end;
+
+    gap: 6px;
+}
+
+
+/* =========================================================
+   ACTIVE FILTERS
+========================================================= */
+
+.current-filters {
+    display: flex;
+    align-items: center;
+
+    gap: 7px;
+
+    flex-wrap: wrap;
+
+    padding: 10px 13px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+
+    font-size: 10px;
+}
+
+.current-filters strong {
+    color: #374151;
+}
+
+.filter-tag {
+    padding: 5px 9px;
+
+    border-radius: 999px;
+
+    background: #eaf8ff;
+
+    color: #0797d5;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.filter-count {
+    margin-left: auto;
+
+    color: #374151;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   ACTION BAR
+========================================================= */
+
+.action-bar {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    min-height: 40px;
+}
+
+.bulk-actions {
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+}
+
+.save-btn {
+    display: none;
+}
+
+.save-btn.show {
+    display: inline-flex;
+}
+
+.changes-counter {
+    color: #9ca3af;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.action-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+/* =========================================================
+   TABLE CARD
+========================================================= */
+
+.table-card {
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+.table-wrapper {
+    overflow: auto;
+}
+
+.shipment-table {
+    width: 100%;
+
+    min-width: 1400px;
+
+    border-collapse: collapse;
+}
+
+.shipment-table th {
+    position: sticky;
+
+    top: 0;
+
+    z-index: 5;
+
+    padding: 11px 9px;
+
+    background: #1f2937;
+
+    color: #ffffff;
+
+    text-align: center;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.shipment-table td {
+    padding: 9px;
+
+    border-bottom: 1px solid #edf1f5;
+
+    background: #ffffff;
+
+    color: #374151;
+
+    text-align: center;
+
+    font-size: 11px;
+
+    white-space: nowrap;
+}
+
+.shipment-table tbody tr:hover td {
+    background: #f8fafc;
+}
+
+.shipment-table th:first-child,
+.shipment-table td:first-child {
+    position: sticky;
+
+    left: 0;
+
+    z-index: 4;
+}
+
+.shipment-table th:first-child {
+    z-index: 6;
+
+    background: #1f2937;
+}
+
+.shipment-table td:first-child {
+    background: #ffffff;
+
+    color: #1f2937;
+
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   EDITABLE FIELDS
+========================================================= */
+
+.editable-field input,
+.editable-field select {
+    width: 140px;
+
+    height: 34px;
+
+    padding: 0 8px;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 7px;
+
+    background: #f8fafc;
+
+    color: #374151;
+
+    font-family: inherit;
+
+    font-size: 11px;
+}
+
+.editable-field input:focus,
+.editable-field select:focus {
+    outline: none;
+
+    border-color: #1abcfe;
+
+    background: #ffffff;
+}
+
+.changed {
+    border-color: #f59e0b !important;
+
+    background: #fff7ed !important;
+}
+
+
+/* =========================================================
+   TABLE ACTIONS
+========================================================= */
+
+.actions-cell {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: 5px;
+}
+
+.table-btn {
+    min-width: 48px;
+
+    padding: 6px 9px;
+
+    border-radius: 6px;
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    transition:
+        opacity .18s ease,
+        transform .15s ease;
+}
+
+.table-btn:hover {
+    opacity: .9;
+
+    transform: translateY(-1px);
+}
+
+.view-btn {
+    background: #1abcfe;
+}
+
+.edit-btn {
+    background: #f59e0b;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.no-shipments {
+    padding: 50px 20px !important;
+
+    color: #9ca3af !important;
+
+    font-size: 12px !important;
+}
+
+
+/* =========================================================
+   PAGINATION
+========================================================= */
+
+.pagination {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: 5px;
+
+    flex-wrap: wrap;
+}
+
+.pagination a,
+.pagination span {
+    min-width: 35px;
+
+    padding: 7px 10px;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 7px;
+
+    background: #ffffff;
+
+    color: #374151;
+
+    text-decoration: none;
+
+    text-align: center;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.pagination a:hover,
+.pagination .current {
+    background: #1abcfe;
+
+    color: #ffffff;
+
+    border-color: #1abcfe;
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.loading-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    background: rgba(31, 41, 55, .30);
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    z-index: 9999;
+}
+
+.spinner {
+    width: 36px;
+    height: 36px;
+
+    border: 4px solid rgba(255, 255, 255, .5);
+
+    border-top-color: #ffffff;
+
+    border-radius: 50%;
+
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   MESSAGES
+========================================================= */
+
+.message-container {
+    position: fixed;
+
+    right: 20px;
+    top: 85px;
+
+    z-index: 10000;
+}
+
+.alert {
+    min-width: 250px;
+
+    margin-bottom: 8px;
+
+    padding: 10px 13px;
+
+    border-radius: 8px;
+
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    box-shadow: 0 8px 20px rgba(15, 23, 42, .15);
+}
+
+.alert-success {
+    background: #16a34a;
+}
+
+.alert-error {
+    background: #dc2626;
+}
+
+
+/* =========================================================
+   LARGE SCREENS
+========================================================= */
+
+@media (min-width: 1200px) {
+
+    .filter-grid {
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .form-group {
+        max-width: none;
+    }
+
+    .form-group:nth-child(1),
+    .form-group:nth-child(2) {
+        flex-basis: 105px;
+    }
+
+    .form-group:nth-child(3) {
+        flex-basis: 125px;
+    }
+
+    .form-group:nth-child(4),
+    .form-group:nth-child(5) {
+        flex-basis: 120px;
+    }
+
+    .form-group:nth-child(6) {
+        flex-basis: 100px;
+    }
+
+    .form-group:nth-child(7) {
+        flex-basis: 110px;
+    }
+
+    .form-group:nth-child(8) {
+        flex-basis: 105px;
+    }
+
+    .form-group:nth-child(9) {
+        flex-basis: 110px;
+    }
+
+    .form-group:nth-child(10) {
+        flex-basis: 130px;
+    }
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .filter-grid {
+        overflow-x: auto;
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 800px) {
+
+    .shipment-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .shipment-header-actions {
+        width: 100%;
+    }
+
+    .shipment-header-actions .btn {
+        flex: 1;
+    }
+
+    .shipment-total {
+        display: none;
+    }
+
+    .action-bar {
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .action-right {
+        width: 100%;
+    }
+
+    .action-right .btn {
+        width: 100%;
+    }
+
+    .filter-toggle {
+        min-height: 50px;
+    }
+
+    .filter-subtitle {
+        display: none;
+    }
+
+    .filter-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(130px, 1fr));
+
+        overflow: visible;
+    }
+
+    .form-group {
+        max-width: none;
+        min-width: 0;
+    }
+
+    .filter-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 520px) {
+
+    .shipment-header-actions {
+        flex-direction: column;
+
+        width: 100%;
+    }
+
+    .shipment-header-actions .btn {
+        width: 100%;
+    }
+
+    .filter-content {
+        padding: 0 13px 13px;
+    }
+
+    .filter-toggle {
+        padding: 0 13px;
+    }
+
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-actions {
+        grid-column: auto;
+
+        flex-direction: column;
+    }
+
+    .filter-actions .btn {
+        width: 100%;
+    }
+
+    .action-right {
+        flex-direction: column;
+    }
+
+    .action-right .btn {
+        width: 100%;
+    }
+
+    .current-filters {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .filter-count {
+        margin-left: 0;
+    }
+}
+
+</style>
+
+<div class="shipment-page">
+
+<!-- =====================================================
+     PAGE HEADER
+====================================================== -->
+
+<div class="shipment-header">
+
+    <div class="shipment-header-left">
+
+        <div class="shipment-header-icon">
+            <i class="fas fa-truck-fast"></i>
+        </div>
+
+        <div>
+
+            <h2>
+                Shipments
+            </h2>
+
+            <p>
+                Search, review and update shipment records
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="shipment-header-actions">
+
+        <div class="shipment-total">
+
+            {{ page_obj.paginator.count }}
+            shipment{{ page_obj.paginator.count|pluralize }}
+
+        </div>
+
+
+        <!-- CREATE SHIPMENT -->
+
+        <a
+            href="{% url 'shipment_create' %}"
+            class="btn btn-primary"
+        >
+
+            <i class="fas fa-plus"></i>
+
+            Create Shipment
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     FILTER CARD
+====================================================== -->
+
+<div
+    class="filter-card {% if request.GET %}open{% endif %}"
+    id="filterCard"
+>
+
+    <button
+        type="button"
+        class="filter-toggle"
+        id="filterToggle"
+        aria-expanded="{% if request.GET %}true{% else %}false{% endif %}"
+    >
+
+        <span class="filter-toggle-left">
+
+            <span class="filter-icon">
+
+                <i class="fas fa-filter"></i>
+
+            </span>
+
+            <span>
+
+                <span class="filter-title">
+                    Filters
+                </span>
+
+                <span
+                    class="filter-subtitle"
+                    id="filterSubtitle"
+                >
+                    Filter shipments by date, customer, route or status
+                </span>
+
+            </span>
+
+        </span>
+
+
+        <span class="filter-toggle-right">
+
+            <span
+                class="filter-badge {% if request.GET %}show{% endif %}"
+                id="filterBadge"
+            >
+                Filters Applied
+            </span>
+
+            <i class="fas fa-chevron-down filter-chevron"></i>
+
+        </span>
+
+    </button>
+
+
+    <div class="filter-body">
+
+        <div class="filter-body-inner">
+
+            <form
+                method="get"
+                class="filter-content"
+            >
+
+                <div class="filter-grid">
+
+
+                    <!-- FROM DATE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            From Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="start_date"
+                            value="{{ request.GET.start_date }}"
+                        >
+
+                    </div>
+
+
+                    <!-- TO DATE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            To Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="end_date"
+                            value="{{ request.GET.end_date }}"
+                        >
+
+                    </div>
+
+
+                    <!-- CONSIGNMENT -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Consignment No
+                        </label>
+
+                        <input
+                            type="text"
+                            name="consignment_no"
+                            value="{{ request.GET.consignment_no }}"
+                        >
+
+                    </div>
+
+
+                    <!-- CONSIGNOR -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Consignor
+                        </label>
+
+                        <input
+                            type="text"
+                            name="consignor"
+                            value="{{ request.GET.consignor }}"
+                        >
+
+                    </div>
+
+
+                    <!-- CONSIGNEE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Consignee
+                        </label>
+
+                        <input
+                            type="text"
+                            name="consignee"
+                            value="{{ request.GET.consignee }}"
+                        >
+
+                    </div>
+
+
+                    <!-- ORIGIN -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Origin
+                        </label>
+
+                        <input
+                            type="text"
+                            name="origin"
+                            value="{{ request.GET.origin }}"
+                        >
+
+                    </div>
+
+
+                    <!-- DESTINATION -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Destination
+                        </label>
+
+                        <input
+                            type="text"
+                            name="destination"
+                            value="{{ request.GET.destination }}"
+                        >
+
+                    </div>
+
+
+                    <!-- VEHICLE -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Vehicle No
+                        </label>
+
+                        <input
+                            type="text"
+                            name="vehicle_no"
+                            value="{{ request.GET.vehicle_no }}"
+                        >
+
+                    </div>
+
+
+                    <!-- STATUS -->
+
+                    <div class="form-group">
+
+                        <label>
+                            Status
+                        </label>
+
+                        <select name="status">
+
+
+                            {% for status in STATUS_CHOICES %}
+
+                            <option
+                                value="{{ status.0 }}"
+                                {% if request.GET.status == status.0 %}
+                                    selected
+                                {% endif %}
+                            >
+
+                                {{ status.1 }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- CUSTOMER -->
+
+                    {% if user.role|lower == 'admin' %}
+                    <div class="form-group">
+                        <label for="customers">Billed To Customer</label>
+
+                        <select name="customers" id="customers" class="form-control">
+                            <option value="">All Customers</option>
+
+                            {% for customer in billto_customers %}
+                                <option
+                                    value="{{ customer.customer_id }}"
+                                    {% if selected_customer_id == customer.customer_id %}
+                                        selected
+                                    {% endif %}
+                                >
+                                    {{ customer.company_name }} ({{ customer.customer_id }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+
+
+                    <!-- FILTER ACTIONS -->
+
+                    <div class="filter-actions">
+
+                        <button
+                            class="btn btn-primary"
+                            type="submit"
+                        >
+
+                            <i class="fas fa-filter"></i>
+
+                            Filter
+
+                        </button>
+
+
+                        <a
+                            href="{% url 'shipment_list' %}"
+                            class="btn btn-secondary"
+                        >
+
+                            <i class="fas fa-rotate-left"></i>
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     ACTIVE FILTERS
+====================================================== -->
+
+{% if request.GET %}
+
+<div class="current-filters">
+
+    <strong>
+        Active Filters:
+    </strong>
+
+
+    {% if request.GET.start_date %}
+
+    <span class="filter-tag">
+
+        From:
+        {{ request.GET.start_date }}
+
+    </span>
+
+    {% endif %}
+
+
+    {% if request.GET.end_date %}
+
+    <span class="filter-tag">
+
+        To:
+        {{ request.GET.end_date }}
+
+    </span>
+
+    {% endif %}
+
+
+    {% if request.GET.consignment_no %}
+
+    <span class="filter-tag">
+
+        CN:
+        {{ request.GET.consignment_no }}
+
+    </span>
+
+    {% endif %}
+
+
+    {% if request.GET.status %}
+
+    <span class="filter-tag">
+
+        Status:
+        {{ request.GET.status }}
+
+    </span>
+
+    {% endif %}
+
+
+    {% if request.GET.customers %}
+
+    <span class="filter-tag">
+
+        Customer Selected
+
+    </span>
+
+    {% endif %}
+
+
+    <span class="filter-count">
+
+        {{ page_obj.paginator.count }}
+        Shipments
+
+    </span>
+
+</div>
+
+{% endif %}
+
+
+<!-- =====================================================
+     ACTION BAR
+====================================================== -->
+
+<div class="action-bar">
+
+    <div class="bulk-actions">
+
+        {% if user.role|lower == 'admin' %}
+
+        <button
+            type="button"
+            class="btn btn-primary save-btn"
+            id="saveChangesBtn"
+            onclick="saveChanges()"
+        >
+
+            <i class="fas fa-floppy-disk"></i>
+
+            Save Changes
+
+        </button>
+
+
+        <span
+            class="changes-counter"
+            id="changesCounter"
+            style="display:none;"
+        >
+        </span>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="action-right">
+
+        <a
+            href="{% url 'shipment_report_download' %}?{{ request.GET.urlencode }}"
+            class="btn btn-download"
+        >
+
+            <i class="fas fa-file-arrow-down"></i>
+
+            Download Report
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     TABLE
+====================================================== -->
+
+<form id="bulkEditForm">
+
+    {% csrf_token %}
+
+    <div class="table-card">
+
+        <div class="table-wrapper">
+
+            <table class="shipment-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Consignment No
+                        </th>
+
+                        <th>
+                            Date
+                        </th>
+
+                        <th>
+                            Consignor
+                        </th>
+
+                        <th>
+                            Origin
+                        </th>
+
+                        <th>
+                            Consignee
+                        </th>
+
+                        <th>
+                            Destination
+                        </th>
+
+                        <th>
+                            Vehicle No
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Estimated Delivery
+                        </th>
+
+                        <th>
+                            Delivery Date
+                        </th>
+
+                        <th>
+                            Actions
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for shipment in shipments %}
+
+                    <tr
+                        data-shipment-id="{{ shipment.pk }}"
+                    >
+
+                        <td>
+                            {{ shipment.consignment_no }}
+                        </td>
+
+                        <td>
+                            {{ shipment.date|date:"d-m-Y" }}
+                        </td>
+
+                        <td>
+                            {{ shipment.consignor_name|truncatechars:20 }}
+                        </td>
+
+                        <td>
+                            {{ shipment.origin }}
+                        </td>
+
+                        <td>
+                            {{ shipment.consignee_name|truncatechars:20 }}
+                        </td>
+
+                        <td>
+                            {{ shipment.destination }}
+                        </td>
+
+                        <td>
+                            {{ shipment.vehicle_no|default:"-" }}
+                        </td>
+
+
+                        {% if user.role|lower == 'admin' %}
+
+                        <td class="editable-field">
+
+                            <select
+                                name="status_{{ shipment.pk }}"
+                                class="status-select"
+                                data-original="{{ shipment.status }}"
+                                data-field="status"
+                                onchange="handleFieldChange(this)"
+                            >
+
+                                {# Keep the stored code as the option value, but show its readable DropdownMaster name. #}
+                                {% if shipment.status %}
+                                    <option value="{{ shipment.status }}" selected>
+                                        {{ shipment.status_display|default:shipment.status }}
+                                    </option>
+                                {% endif %}
+
+                                {% for status in STATUS_CHOICES %}
+                                    {% if status.0 and status.0|stringformat:"s" != shipment.status|stringformat:"s" %}
+                                        <option value="{{ status.0 }}">
+                                            {{ status.1 }}
+                                        </option>
+                                    {% endif %}
+                                {% endfor %}
+
+                            </select>
+
+                        </td>
+
+
+                        <td class="editable-field">
+
+                            <input
+                                type="date"
+                                name="estimated_delivery_date_{{ shipment.pk }}"
+                                value="{{ shipment.estimated_delivery_date|date:'Y-m-d' }}"
+                                data-original="{{ shipment.estimated_delivery_date|date:'Y-m-d' }}"
+                                data-field="estimated_delivery_date"
+                                onchange="handleFieldChange(this)"
+                            >
+
+                        </td>
+
+
+                        <td class="editable-field">
+
+                            <input
+                                type="date"
+                                name="delivery_date_{{ shipment.pk }}"
+                                value="{{ shipment.delivery_date|date:'Y-m-d' }}"
+                                data-original="{{ shipment.delivery_date|date:'Y-m-d' }}"
+                                data-field="delivery_date"
+                                onchange="handleFieldChange(this)"
+                            >
+
+                        </td>
+
+                        {% else %}
+
+                        <td>
+                            {{ shipment.status_display|default:shipment.status }}
+                        </td>
+
+                        <td>
+                            {{ shipment.estimated_delivery_date|date:'Y-m-d' }}
+                        </td>
+
+                        <td>
+                            {{ shipment.delivery_date|date:'Y-m-d' }}
+                        </td>
+
+                        {% endif %}
+
+
+                        <!-- ACTIONS -->
+
+                        <td class="actions-cell">
+
+                           <a href="{% url 'shipment_detail' shipment.pk %}"
+                            class="table-btn view-btn">
+                                <i class="fas fa-eye"></i>
+                                View
+                            </a>
+
+
+                            {% if user.role|lower == 'admin' %}
+
+                            <a
+                                href="{% url 'shipment_update' shipment.pk %}"
+                                class="table-btn edit-btn"
+                            >
+
+                                <i class="fas fa-pen"></i>
+
+                                Edit
+
+                            </a>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="11"
+                            class="no-shipments"
+                        >
+
+                            <i class="fas fa-box-open"></i>
+
+                            &nbsp;
+
+                            No shipments available.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</form>
+
+
+<!-- =====================================================
+     PAGINATION
+====================================================== -->
+
+{% if page_obj.has_other_pages %}
+
+<div class="pagination">
+
+    {% if page_obj.has_previous %}
+
+    <a
+        href="?page=1&{{ request.GET.urlencode }}"
+    >
+        First
+    </a>
+
+    <a
+        href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}"
+    >
+        Prev
+    </a>
+
+    {% endif %}
+
+
+    <span class="current">
+
+        Page
+        {{ page_obj.number }}
+
+    </span>
+
+
+    {% if page_obj.has_next %}
+
+    <a
+        href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}"
+    >
+        Next
+    </a>
+
+    <a
+        href="?page={{ page_obj.paginator.num_pages }}&{{ request.GET.urlencode }}"
+    >
+        Last
+    </a>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+```
+
+</div>
+
+<!-- =========================================================
+     LOADING OVERLAY
+========================================================= -->
+
+<div
+    class="loading-overlay"
+    id="loadingOverlay"
+>
+
+```
+<div class="spinner"></div>
+```
+
+</div>
+
+<!-- =========================================================
+     MESSAGE CONTAINER
+========================================================= -->
+
+<div
+    class="message-container"
+    id="messageContainer"
+>
+</div>
+
+<!-- =========================================================
+     FILTER JAVASCRIPT
+========================================================= -->
+
+<script>
+
+(function(){
+
+    const card =
+        document.getElementById('filterCard');
+
+    const toggle =
+        document.getElementById('filterToggle');
+
+    const badge =
+        document.getElementById('filterBadge');
+
+
+    if(!card || !toggle) {
+        return;
+    }
+
+
+    toggle.addEventListener(
+        'click',
+        function(){
+
+            const open =
+                card.classList.toggle('open');
+
+            toggle.setAttribute(
+                'aria-expanded',
+                open ? 'true' : 'false'
+            );
+
+        }
+    );
+
+
+    const fields =
+        card.querySelectorAll(
+            'input, select'
+        );
+
+
+    fields.forEach(
+        field => {
+
+            field.addEventListener(
+                'input',
+                updateFilterBadge
+            );
+
+            field.addEventListener(
+                'change',
+                updateFilterBadge
+            );
+
+        }
+    );
+
+
+    function updateFilterBadge(){
+
+        let count = 0;
+
+
+        fields.forEach(
+            field => {
+
+                if(
+                    field.value &&
+                    field.name
+                ){
+                    count++;
+                }
+
+            }
+        );
+
+
+        badge.classList.toggle(
+            'show',
+            count > 0
+        );
+
+    }
+
+})();
+
+</script>
+
+<!-- =========================================================
+     BULK EDIT JAVASCRIPT
+========================================================= -->
+
+<script>
+
+let pendingChanges = {};
+
+
+function handleFieldChange(element){
+
+    const shipmentId =
+        element.closest('tr').dataset.shipmentId;
+
+
+    const fieldName =
+        element.dataset.field;
+
+
+    const originalValue =
+        element.dataset.original;
+
+
+    const currentValue =
+        element.value;
+
+
+    if(currentValue !== originalValue){
+
+        element.classList.add('changed');
+
+
+        if(!pendingChanges[shipmentId]){
+
+            pendingChanges[shipmentId] = {};
+
+        }
+
+
+        pendingChanges[shipmentId][fieldName] =
+            currentValue;
+
+    }else{
+
+        element.classList.remove('changed');
+
+
+        if(pendingChanges[shipmentId]){
+
+            delete pendingChanges[shipmentId][fieldName];
+
+
+            if(
+                Object.keys(
+                    pendingChanges[shipmentId]
+                ).length === 0
+            ){
+
+                delete pendingChanges[shipmentId];
+
+            }
+
+        }
+
+    }
+
+
+    updateChangesCounter();
+
+}
+
+
+function updateChangesCounter(){
+
+    const count =
+        Object.values(pendingChanges)
+        .reduce(
+            (t,s) =>
+                t + Object.keys(s).length,
+            0
+        );
+
+
+    const counter =
+        document.getElementById(
+            'changesCounter'
+        );
+
+
+    const btn =
+        document.getElementById(
+            'saveChangesBtn'
+        );
+
+
+    if(count > 0){
+
+        counter.style.display =
+            'inline';
+
+
+        counter.innerHTML =
+            `${count} change(s) pending`;
+
+
+        btn.classList.add(
+            'show'
+        );
+
+    }else{
+
+        counter.style.display =
+            'none';
+
+
+        btn.classList.remove(
+            'show'
+        );
+
+    }
+
+}
+
+
+async function saveChanges(){
+
+    if(
+        Object.keys(
+            pendingChanges
+        ).length === 0
+    ){
+
+        showMessage(
+            'No changes to save',
+            'error'
+        );
+
+        return;
+
+    }
+
+
+    showLoading(true);
+
+
+    try{
+
+        const response =
+            await fetch(
+                '{% url "bulk_update_shipments" %}',
+                {
+
+                    method: 'POST',
+
+                    headers: {
+
+                        'Content-Type':
+                            'application/json',
+
+                        'X-CSRFToken':
+                            document.querySelector(
+                                '[name=csrfmiddlewaretoken]'
+                            ).value
+
+                    },
+
+                    body:
+                        JSON.stringify({
+                            changes:
+                                pendingChanges
+                        })
+
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if(
+            response.ok &&
+            data.success
+        ){
+
+            showMessage(
+                `Updated ${data.updated_count} shipment(s)`,
+                'success'
+            );
+
+
+            pendingChanges = {};
+
+
+            document
+                .querySelectorAll('.changed')
+                .forEach(
+                    el => {
+
+                        el.classList.remove(
+                            'changed'
+                        );
+
+                        el.dataset.original =
+                            el.value;
+
+                    }
+                );
+
+
+            updateChangesCounter();
+
+        }else{
+
+            showMessage(
+                data.error ||
+                'Failed to update',
+                'error'
+            );
+
+        }
+
+    }catch(error){
+
+        console.error(error);
+
+
+        showMessage(
+            'Something went wrong',
+            'error'
+        );
+
+    }
+
+
+    showLoading(false);
+
+}
+
+
+function showLoading(show){
+
+    document.getElementById(
+        'loadingOverlay'
+    ).style.display =
+        show ? 'flex' : 'none';
+
+}
+
+
+function showMessage(
+    message,
+    type
+){
+
+    const container =
+        document.getElementById(
+            'messageContainer'
+        );
+
+
+    const alert =
+        document.createElement(
+            'div'
+        );
+
+
+    alert.className =
+        `alert alert-${type}`;
+
+
+    alert.innerHTML =
+        message;
+
+
+    container.appendChild(
+        alert
+    );
+
+
+    setTimeout(
+        () => {
+            alert.remove();
+        },
+        4000
+    );
+
+}
+
+</script>
+
+{% endblock %}

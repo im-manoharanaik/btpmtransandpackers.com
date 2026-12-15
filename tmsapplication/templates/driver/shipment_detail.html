@@ -1,0 +1,602 @@
+{% extends "driverbase.html" %}
+
+{% block page_title %}
+    Shipment Details
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .shipment-card {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        max-width: 1100px;
+        margin: 20px auto;
+    }
+
+    /* ================================
+       HEADER
+    ================================= */
+
+    .shipment-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+
+        padding-bottom: 15px;
+        margin-bottom: 20px;
+
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .shipment-title {
+        margin: 0;
+
+        color: #2c3e50;
+
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .consignment-number {
+        color: #1ABCFE;
+        font-weight: 700;
+    }
+
+
+    /* ================================
+       ACTIONS
+    ================================= */
+
+    .shipment-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-wrap: wrap;
+    }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+
+        padding: 8px 12px;
+
+        border-radius: 20px;
+
+        background: #e0f2fe;
+        color: #0369a1;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        white-space: nowrap;
+    }
+
+    .action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        padding: 8px 13px;
+
+        border: none;
+        border-radius: 6px;
+
+        color: #ffffff;
+
+        font-size: 13px;
+        font-weight: 600;
+
+        text-decoration: none;
+
+        cursor: pointer;
+
+        transition: 0.2s ease;
+    }
+
+
+    /* OFD */
+
+    .ofd-button {
+        background: #2563eb;
+    }
+
+    .ofd-button:hover {
+        background: #1d4ed8;
+    }
+
+
+    /* POD */
+
+    .pod-button {
+        background: #16a34a;
+    }
+
+    .pod-button:hover {
+        background: #15803d;
+    }
+
+
+    /* BACK */
+
+    .back-button {
+        background: #6b7280;
+    }
+
+    .back-button:hover {
+        background: #4b5563;
+    }
+
+
+    /* ================================
+       DETAILS
+    ================================= */
+
+    .shipment-details {
+        display: grid;
+
+        grid-template-columns: repeat(2, 1fr);
+
+        gap: 12px;
+    }
+
+    .detail-item {
+        padding: 12px 14px;
+
+        background: #f8fafc;
+
+        border: 1px solid #e5e7eb;
+
+        border-radius: 7px;
+    }
+
+    .detail-label {
+        display: block;
+
+        margin-bottom: 4px;
+
+        color: #6b7280;
+
+        font-size: 11px;
+
+        font-weight: 600;
+
+        text-transform: uppercase;
+    }
+
+    .detail-value {
+        color: #1f2937;
+
+        font-size: 14px;
+
+        font-weight: 600;
+    }
+
+
+    /* ================================
+       MESSAGES
+    ================================= */
+
+    .message {
+        margin-bottom: 15px;
+
+        padding: 10px 13px;
+
+        border-radius: 6px;
+
+        background: #f0fdf4;
+
+        border: 1px solid #bbf7d0;
+
+        color: #166534;
+
+        font-size: 13px;
+    }
+
+
+    /* ================================
+       MOBILE
+    ================================= */
+
+    @media (max-width: 700px) {
+
+        .shipment-card {
+            margin: 15px;
+            padding: 15px;
+        }
+
+        .shipment-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .shipment-actions {
+            width: 100%;
+        }
+
+        .shipment-details {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+</style>
+
+
+<div class="shipment-card">
+
+
+    <!-- =================================================
+         HEADER
+    ================================================= -->
+
+    <div class="shipment-header">
+
+        <h3 class="shipment-title">
+
+            Shipment:
+
+            <span class="consignment-number">
+                {{ shipment.consignment_no }}
+            </span>
+
+        </h3>
+
+
+        <div class="shipment-actions">
+
+
+            <!-- =========================================
+                 CURRENT STATUS
+            ========================================== -->
+
+            <span class="status">
+                {{ shipment.status }}
+            </span>
+
+
+            <!-- =========================================
+                 OFD BUTTON
+            ========================================== -->
+
+            {% if shipment.status != "Out For Delivery" and shipment.status != "Delivered" and shipment.status != "Partial Delivered" %}
+
+                <form
+                    method="post"
+                    action="{% url 'driver_update_status' shipment.consignment_no %}"
+                    style="display: inline; margin: 0;"
+                >
+
+                    {% csrf_token %}
+
+                    <button
+                        type="submit"
+                        name="status"
+                        value="Out For Delivery"
+                        class="action-button ofd-button"
+                    >
+
+                        <i class="fas fa-truck"></i>
+
+                        OFD
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <!-- =========================================
+                 POD BUTTON
+            ========================================== -->
+
+            {% if shipment.status != "Delivered" %}
+
+                <a
+                    href="{% url 'driver_upload_pod' shipment.consignment_no %}"
+                    class="action-button pod-button"
+                >
+
+                    <i class="fas fa-file-upload"></i>
+
+                    POD
+
+                </a>
+
+            {% endif %}
+
+
+            <!-- =========================================
+                 BACK BUTTON
+            ========================================== -->
+
+            <a
+                href="{% url 'driver_shipment_search' %}"
+                class="action-button back-button"
+            >
+
+                <i class="fas fa-arrow-left"></i>
+
+                Back
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         MESSAGES
+    ================================================= -->
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <div class="message">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <!-- =================================================
+         SHIPMENT DETAILS
+    ================================================= -->
+
+    <div class="shipment-details">
+
+
+        <!-- DATE -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Shipment Date
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.date|date:"d-m-Y"|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- SHIPMENT TYPE -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Shipment Type
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.shipment_type|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- SHIPMENT MODE -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Shipment Mode
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.get_shipment_mode_display|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- ORIGIN -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Origin
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.origin|default:"—" }}
+
+                {% if shipment.origin_pin %}
+                    - {{ shipment.origin_pin }}
+                {% endif %}
+
+            </span>
+
+        </div>
+
+
+        <!-- DESTINATION -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Destination
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.destination|default:"—" }}
+
+                {% if shipment.destination_pin %}
+                    - {{ shipment.destination_pin }}
+                {% endif %}
+
+            </span>
+
+        </div>
+
+
+        <!-- CONSIGNOR -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Consignor
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.consignor_name|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- CONSIGNEE -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Consignee
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.consignee_name|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- VEHICLE NUMBER -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Vehicle Number
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.vehicle_no|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- VEHICLE TYPE -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Vehicle Type
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.vehicle_type|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- ACTUAL WEIGHT -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Actual Weight
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.actual_weight|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- ARTICLES -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Articles
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.no_article|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- PACK TYPE -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Pack Type
+            </span>
+
+            <span class="detail-value">
+
+                {{ shipment.pack_type|default:"—" }}
+
+            </span>
+
+        </div>
+
+
+        <!-- EXPECTED DELIVERY -->
+
+        <div class="detail-item">
+
+            <span class="detail-label">
+                Expected Delivery
+            </span>
+
+            <span class="detail-value">
+
+                {% if shipment.estimated_delivery_date %}
+
+                    {{ shipment.estimated_delivery_date|date:"d-m-Y" }}
+
+                {% else %}
+
+                    —
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+{% endblock %}

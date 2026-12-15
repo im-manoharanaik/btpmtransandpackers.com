@@ -1,0 +1,1330 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Driver Attendance - DI - TMS
+{% endblock %}
+
+{% block page_title %}
+    Driver Attendance
+{% endblock %}
+
+{% block breadcrumb %}
+    Attendance
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .attendance-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 25px;
+    }
+
+    .attendance-card {
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .attendance-card h3 {
+        margin-bottom: 8px;
+        color: #2c3e50;
+        font-size: 20px;
+    }
+
+    .attendance-card p {
+        color: #7f8c8d;
+        font-size: 14px;
+    }
+
+    .today-date {
+        background: linear-gradient(
+            135deg,
+            #667eea,
+            #764ba2
+        );
+        color: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .today-date h2 {
+        margin-bottom: 5px;
+    }
+
+    .today-date p {
+        color: rgba(255,255,255,0.9);
+    }
+
+    .attendance-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 15px;
+        border-radius: 25px;
+        font-weight: 600;
+        margin-top: 15px;
+    }
+
+    .status-present {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-pending {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .status-completed {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .attendance-time {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .time-box {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 15px;
+        text-align: center;
+    }
+
+    .time-box i {
+        color: #1ABCFE;
+        font-size: 20px;
+        margin-bottom: 8px;
+    }
+
+    .time-box small {
+        display: block;
+        color: #7f8c8d;
+        margin-bottom: 5px;
+    }
+
+    .time-box strong {
+        font-size: 17px;
+        color: #2c3e50;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #34495e;
+        margin-bottom: 7px;
+    }
+
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #dcdfe3;
+        border-radius: 8px;
+        resize: vertical;
+        min-height: 90px;
+        font-family: inherit;
+    }
+
+    .selfie-container {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .camera-preview {
+        width: 100%;
+        max-width: 320px;
+        height: 240px;
+        object-fit: cover;
+        border-radius: 15px;
+        background: #f1f5f9;
+        border: 2px dashed #cbd5e1;
+        display: none;
+        margin: 0 auto 15px;
+    }
+
+    .selfie-placeholder {
+        width: 100%;
+        max-width: 320px;
+        height: 180px;
+        margin: 0 auto 15px;
+        border-radius: 15px;
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        color: #94a3b8;
+    }
+
+    .selfie-placeholder i {
+        font-size: 40px;
+        margin-bottom: 10px;
+    }
+
+    .location-box {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+
+    .location-box h4 {
+        margin-bottom: 8px;
+        color: #34495e;
+    }
+
+    .location-status {
+        font-size: 13px;
+        color: #64748b;
+    }
+
+    .location-success {
+        color: #16a34a;
+    }
+
+    .location-error {
+        color: #dc2626;
+    }
+
+    .btn-attendance {
+        width: 100%;
+        border: none;
+        padding: 14px 20px;
+        border-radius: 10px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn-checkin {
+        background: #16a34a;
+    }
+
+    .btn-checkin:hover {
+        background: #15803d;
+        transform: translateY(-1px);
+    }
+
+    .btn-checkout {
+        background: #ef4444;
+    }
+
+    .btn-checkout:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+    }
+
+    .btn-disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th {
+        background: #f8fafc;
+        color: #475569;
+        text-align: left;
+        padding: 13px;
+        font-size: 13px;
+    }
+
+    .history-table td {
+        padding: 13px;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 14px;
+        color: #334155;
+    }
+
+    .history-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .history-present {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .history-absent {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .history-leave {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    @media(max-width: 768px) {
+
+        .attendance-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .attendance-time {
+            grid-template-columns: 1fr 1fr;
+        }
+
+    }
+
+    @media(max-width: 480px) {
+
+        .attendance-card {
+            padding: 18px;
+        }
+
+        .attendance-time {
+            grid-template-columns: 1fr;
+        }
+
+        .history-table {
+            min-width: 650px;
+        }
+
+    }
+
+</style>
+
+
+<!-- =========================================================
+     TODAY
+========================================================= -->
+
+<div class="today-date">
+
+    <h2>
+        <i class="fas fa-calendar-day"></i>
+        Today's Attendance
+    </h2>
+
+    <p>
+        {{ today|date:"l, d F Y" }}
+    </p>
+
+</div>
+
+
+<!-- =========================================================
+     ATTENDANCE CARDS
+========================================================= -->
+
+<div class="attendance-grid">
+
+
+    <!-- =====================================================
+         CURRENT STATUS
+    ====================================================== -->
+
+    <div class="attendance-card">
+
+        <h3>
+            <i class="fas fa-user-clock"></i>
+            Attendance Status
+        </h3>
+
+        <p>
+            Your attendance for today
+        </p>
+
+
+        {% if attendance %}
+
+            {% if attendance.check_out %}
+
+                <div class="attendance-status status-completed">
+
+                    <i class="fas fa-circle-check"></i>
+
+                    Attendance Completed
+
+                </div>
+
+            {% elif attendance.check_in %}
+
+                <div class="attendance-status status-present">
+
+                    <i class="fas fa-circle-check"></i>
+
+                    Checked In
+
+                </div>
+
+            {% else %}
+
+                <div class="attendance-status status-pending">
+
+                    <i class="fas fa-clock"></i>
+
+                    Not Checked In
+
+                </div>
+
+            {% endif %}
+
+
+            <div class="attendance-time">
+
+                <div class="time-box">
+
+                    <i class="fas fa-right-to-bracket"></i>
+
+                    <small>
+                        Check In
+                    </small>
+
+                    <strong>
+
+                        {% if attendance.check_in %}
+                            {{ attendance.check_in|date:"h:i A" }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+
+                <div class="time-box">
+
+                    <i class="fas fa-right-from-bracket"></i>
+
+                    <small>
+                        Check Out
+                    </small>
+
+                    <strong>
+
+                        {% if attendance.check_out %}
+                            {{ attendance.check_out|date:"h:i A" }}
+                        {% else %}
+                            —
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+        {% else %}
+
+            <div class="attendance-status status-pending">
+
+                <i class="fas fa-clock"></i>
+
+                Not Marked
+
+            </div>
+
+            <div class="attendance-time">
+
+                <div class="time-box">
+
+                    <i class="fas fa-right-to-bracket"></i>
+
+                    <small>
+                        Check In
+                    </small>
+
+                    <strong>
+                        —
+                    </strong>
+
+                </div>
+
+                <div class="time-box">
+
+                    <i class="fas fa-right-from-bracket"></i>
+
+                    <small>
+                        Check Out
+                    </small>
+
+                    <strong>
+                        —
+                    </strong>
+
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         ATTENDANCE ACTION
+    ====================================================== -->
+
+    <div class="attendance-card">
+
+        <h3>
+            <i class="fas fa-fingerprint"></i>
+            Mark Attendance
+        </h3>
+
+        <p>
+            GPS location and selfie are required.
+        </p>
+
+
+        <!-- ================================================
+             LOCATION STATUS
+        ================================================= -->
+
+        <div class="location-box">
+
+            <h4>
+
+                <i class="fas fa-location-dot"></i>
+
+                Current Location
+
+            </h4>
+
+            <div
+                id="location-status"
+                class="location-status"
+            >
+
+                Getting your location...
+
+            </div>
+
+        </div>
+
+
+        <!-- ================================================
+             CHECK IN FORM
+        ================================================= -->
+
+        {% if not attendance %}
+
+        <form
+            method="POST"
+            action="{% url 'driver_check_in' %}"
+            enctype="multipart/form-data"
+            id="checkin-form"
+        >
+
+            {% csrf_token %}
+
+
+            <input
+                type="hidden"
+                name="latitude"
+                id="checkin-latitude"
+            >
+
+            <input
+                type="hidden"
+                name="longitude"
+                id="checkin-longitude"
+            >
+
+
+            <!-- SELFIE -->
+
+            <div class="selfie-container">
+
+                <div
+                    class="selfie-placeholder"
+                    id="selfie-placeholder"
+                >
+
+                    <i class="fas fa-camera"></i>
+
+                    <span>
+                        Take your selfie
+                    </span>
+
+                </div>
+
+
+                <img
+                    id="camera-preview"
+                    class="camera-preview"
+                    alt="Selfie Preview"
+                >
+
+
+                <input
+                    type="file"
+                    name="selfie"
+                    id="selfie"
+                    accept="image/*"
+                    capture="user"
+                    required
+                    style="display:none;"
+                >
+
+
+                <button
+                    type="button"
+                    class="btn-attendance btn-checkin"
+                    onclick="document.getElementById('selfie').click();"
+                >
+
+                    <i class="fas fa-camera"></i>
+
+                    Take Selfie
+
+                </button>
+
+            </div>
+
+
+            <!-- REMARK -->
+
+            <div class="form-group">
+
+                <label for="checkin-remark">
+
+                    Remarks
+
+                </label>
+
+                <textarea
+                    name="remark"
+                    id="checkin-remark"
+                    placeholder="Optional remarks..."
+                ></textarea>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="btn-attendance btn-checkin"
+                id="checkin-button"
+                disabled
+            >
+
+                <i class="fas fa-right-to-bracket"></i>
+
+                Check In
+
+            </button>
+
+        </form>
+
+
+        <!-- =================================================
+             CHECK OUT FORM
+        ================================================== -->
+
+        {% elif attendance.check_in and not attendance.check_out %}
+
+        <form
+            method="POST"
+            action="{% url 'driver_check_out' %}"
+            id="checkout-form"
+        >
+
+            {% csrf_token %}
+
+
+            <input
+                type="hidden"
+                name="latitude"
+                id="checkout-latitude"
+            >
+
+            <input
+                type="hidden"
+                name="longitude"
+                id="checkout-longitude"
+            >
+
+
+            <div class="form-group">
+
+                <label for="checkout-remark">
+
+                    Remarks
+
+                </label>
+
+                <textarea
+                    name="remark"
+                    id="checkout-remark"
+                    placeholder="Optional checkout remarks..."
+                ></textarea>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="btn-attendance btn-checkout"
+                id="checkout-button"
+                disabled
+            >
+
+                <i class="fas fa-right-from-bracket"></i>
+
+                Check Out
+
+            </button>
+
+        </form>
+
+
+        <!-- =================================================
+             COMPLETED
+        ================================================== -->
+
+        {% else %}
+
+        <div style="
+            text-align:center;
+            padding:30px 10px;
+            color:#64748b;
+        ">
+
+            <i
+                class="fas fa-circle-check"
+                style="
+                    font-size:50px;
+                    color:#16a34a;
+                    margin-bottom:15px;
+                "
+            ></i>
+
+            <h3 style="
+                color:#166534;
+                margin-bottom:8px;
+            ">
+
+                Attendance Completed
+
+            </h3>
+
+            <p>
+
+                You have completed today's attendance.
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     ATTENDANCE HISTORY
+========================================================= -->
+
+<div class="attendance-card">
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:20px;
+        flex-wrap:wrap;
+        gap:10px;
+    ">
+
+        <div>
+
+            <h3>
+                <i class="fas fa-history"></i>
+                Recent Attendance
+            </h3>
+
+            <p>
+                Your recent attendance records
+            </p>
+
+        </div>
+
+
+        <a
+            href="{% url 'driver_attendance_history' %}"
+            style="
+                text-decoration:none;
+                background:#1ABCFE;
+                color:white;
+                padding:9px 15px;
+                border-radius:8px;
+                font-size:13px;
+                font-weight:600;
+            "
+        >
+
+            <i class="fas fa-list"></i>
+
+            View All
+
+        </a>
+
+    </div>
+
+
+    {% if recent_attendance %}
+
+    <div class="table-wrapper">
+
+        <table class="history-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Date
+                    </th>
+
+                    <th>
+                        Check In
+                    </th>
+
+                    <th>
+                        Check Out
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Remarks
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for record in recent_attendance %}
+
+                <tr>
+
+                    <td>
+
+                        {{ record.attendance_date|date:"d-m-Y" }}
+
+                    </td>
+
+
+                    <td>
+
+                        {% if record.check_in %}
+
+                            {{ record.check_in|date:"h:i A" }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>
+
+                        {% if record.check_out %}
+
+                            {{ record.check_out|date:"h:i A" }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>
+
+                        {% if record.status == "Present" %}
+
+                            <span class="history-status history-present">
+
+                                {{ record.status }}
+
+                            </span>
+
+                        {% elif record.status == "Absent" %}
+
+                            <span class="history-status history-absent">
+
+                                {{ record.status }}
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="history-status history-leave">
+
+                                {{ record.status }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ record.remark|default:"-" }}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    {% else %}
+
+    <div style="
+        text-align:center;
+        padding:40px 20px;
+        color:#94a3b8;
+    ">
+
+        <i
+            class="fas fa-calendar-xmark"
+            style="
+                font-size:40px;
+                margin-bottom:12px;
+            "
+        ></i>
+
+        <p>
+            No attendance records found.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- =========================================================
+     GPS + SELFIE JAVASCRIPT
+========================================================= -->
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        let latitude = null;
+        let longitude = null;
+
+        const locationStatus =
+            document.getElementById(
+                "location-status"
+            );
+
+        const checkinButton =
+            document.getElementById(
+                "checkin-button"
+            );
+
+        const checkoutButton =
+            document.getElementById(
+                "checkout-button"
+            );
+
+
+        /* ==================================================
+           GET GPS LOCATION
+        ================================================== */
+
+        function getLocation() {
+
+            if (!navigator.geolocation) {
+
+                locationStatus.innerHTML =
+                    '<span class="location-error">' +
+                    '<i class="fas fa-circle-xmark"></i> ' +
+                    'GPS is not supported by this device.' +
+                    '</span>';
+
+                return;
+
+            }
+
+
+            locationStatus.innerHTML =
+                '<i class="fas fa-spinner fa-spin"></i> ' +
+                'Getting your current location...';
+
+
+            navigator.geolocation.getCurrentPosition(
+
+                function (position) {
+
+                    latitude =
+                        position.coords.latitude;
+
+                    longitude =
+                        position.coords.longitude;
+
+
+                    document.getElementById(
+                        "checkin-latitude"
+                    );
+
+                    const checkinLat =
+                        document.getElementById(
+                            "checkin-latitude"
+                        );
+
+                    const checkinLng =
+                        document.getElementById(
+                            "checkin-longitude"
+                        );
+
+                    const checkoutLat =
+                        document.getElementById(
+                            "checkout-latitude"
+                        );
+
+                    const checkoutLng =
+                        document.getElementById(
+                            "checkout-longitude"
+                        );
+
+
+                    if (checkinLat) {
+
+                        checkinLat.value =
+                            latitude;
+
+                    }
+
+
+                    if (checkinLng) {
+
+                        checkinLng.value =
+                            longitude;
+
+                    }
+
+
+                    if (checkoutLat) {
+
+                        checkoutLat.value =
+                            latitude;
+
+                    }
+
+
+                    if (checkoutLng) {
+
+                        checkoutLng.value =
+                            longitude;
+
+                    }
+
+
+                    locationStatus.innerHTML =
+                        '<span class="location-success">' +
+                        '<i class="fas fa-location-dot"></i> ' +
+                        'Location captured successfully.' +
+                        '</span>';
+
+
+                    if (checkinButton) {
+
+                        checkinButton.disabled =
+                            false;
+
+                    }
+
+
+                    if (checkoutButton) {
+
+                        checkoutButton.disabled =
+                            false;
+
+                    }
+
+                },
+
+
+                function (error) {
+
+                    let message =
+                        "Unable to get your location.";
+
+                    if (error.code === 1) {
+
+                        message =
+                            "Location permission was denied. Please allow GPS access.";
+
+                    }
+
+                    else if (error.code === 2) {
+
+                        message =
+                            "Your location could not be determined.";
+
+                    }
+
+                    else if (error.code === 3) {
+
+                        message =
+                            "Location request timed out.";
+
+                    }
+
+
+                    locationStatus.innerHTML =
+                        '<span class="location-error">' +
+                        '<i class="fas fa-circle-xmark"></i> ' +
+                        message +
+                        '</span>';
+
+
+                    if (checkinButton) {
+
+                        checkinButton.disabled =
+                            true;
+
+                    }
+
+
+                    if (checkoutButton) {
+
+                        checkoutButton.disabled =
+                            true;
+
+                    }
+
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                }
+
+            );
+
+        }
+
+
+        /* ==================================================
+           SELFIE PREVIEW
+        ================================================== */
+
+        const selfieInput =
+            document.getElementById(
+                "selfie"
+            );
+
+        const cameraPreview =
+            document.getElementById(
+                "camera-preview"
+            );
+
+        const selfiePlaceholder =
+            document.getElementById(
+                "selfie-placeholder"
+            );
+
+
+        if (selfieInput) {
+
+            selfieInput.addEventListener(
+                "change",
+                function () {
+
+                    if (
+                        this.files &&
+                        this.files.length > 0
+                    ) {
+
+                        const file =
+                            this.files[0];
+
+                        const reader =
+                            new FileReader();
+
+
+                        reader.onload =
+                            function (event) {
+
+                                cameraPreview.src =
+                                    event.target.result;
+
+                                cameraPreview.style.display =
+                                    "block";
+
+                                selfiePlaceholder.style.display =
+                                    "none";
+
+                            };
+
+
+                        reader.readAsDataURL(
+                            file
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* ==================================================
+           INITIALIZE GPS
+        ================================================== */
+
+        getLocation();
+
+
+        /* ==================================================
+           REFRESH GPS BEFORE CHECK-IN
+        ================================================== */
+
+        const checkinForm =
+            document.getElementById(
+                "checkin-form"
+            );
+
+
+        if (checkinForm) {
+
+            checkinForm.addEventListener(
+                "submit",
+                function (event) {
+
+                    if (
+                        !latitude ||
+                        !longitude
+                    ) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "Please allow location access before checking in."
+                        );
+
+                        getLocation();
+
+                        return;
+
+                    }
+
+
+                    if (
+                        !selfieInput ||
+                        !selfieInput.files ||
+                        selfieInput.files.length === 0
+                    ) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "Please take your selfie before checking in."
+                        );
+
+                        return;
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        /* ==================================================
+           CHECKOUT FORM
+        ================================================== */
+
+        const checkoutForm =
+            document.getElementById(
+                "checkout-form"
+            );
+
+
+        if (checkoutForm) {
+
+            checkoutForm.addEventListener(
+                "submit",
+                function (event) {
+
+                    if (
+                        !latitude ||
+                        !longitude
+                    ) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "Please allow location access before checking out."
+                        );
+
+                        getLocation();
+
+                    }
+
+                }
+            );
+
+        }
+
+    }
+
+);
+
+</script>
+
+{% endblock %}

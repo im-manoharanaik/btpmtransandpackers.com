@@ -1,0 +1,657 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Review Leave Request{% endblock %}
+
+{% block extra_css %}
+<style>
+    .leave-review-page {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        color: var(--text, #1f2937);
+    }
+
+    .leave-review-page * {
+        box-sizing: border-box;
+    }
+
+    .leave-review-page .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .leave-review-page .page-title {
+        margin: 0 0 6px;
+        color: var(--dark, #071739);
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .leave-review-page .page-subtitle {
+        margin: 0;
+        color: var(--muted, #6b7280);
+        font-size: 13px;
+    }
+
+    .leave-review-page .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 10px 16px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .leave-review-page .btn-primary {
+        color: #fff;
+        background: var(--blue, #2563eb);
+        border-color: var(--blue, #2563eb);
+    }
+
+    .leave-review-page .btn-primary:hover {
+        color: #fff;
+        background: var(--blue-dark, #1d4ed8);
+    }
+
+    .leave-review-page .btn-outline {
+        color: var(--text, #1f2937);
+        background: #fff;
+        border-color: var(--border, #e5e7eb);
+    }
+
+    .leave-review-page .btn-outline:hover {
+        color: var(--blue, #2563eb);
+        border-color: var(--blue, #2563eb);
+    }
+
+    .leave-review-page .btn-success {
+        color: #fff;
+        background: #15803d;
+        border-color: #15803d;
+    }
+
+    .leave-review-page .btn-success:hover {
+        background: #166534;
+    }
+
+    .leave-review-page .btn-danger {
+        color: #fff;
+        background: #dc2626;
+        border-color: #dc2626;
+    }
+
+    .leave-review-page .btn-danger:hover {
+        background: #b91c1c;
+    }
+
+    .leave-review-page .panel {
+        overflow: hidden;
+        margin-bottom: 22px;
+        background: var(--white, #fff);
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 10px;
+        box-shadow: var(--shadow, 0 2px 8px rgba(15,23,42,.04));
+    }
+
+    .leave-review-page .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border, #e5e7eb);
+    }
+
+    .leave-review-page .panel-header h3 {
+        margin: 0 0 5px;
+        color: var(--dark, #071739);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .leave-review-page .panel-header p {
+        margin: 0;
+        color: var(--muted, #6b7280);
+        font-size: 12px;
+    }
+
+    .leave-review-page .panel-body {
+        padding: 24px;
+    }
+
+    .leave-review-page .employee-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+        padding: 20px;
+        background: #f8fafc;
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 9px;
+    }
+
+    .leave-review-page .employee-avatar {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        color: var(--blue, #2563eb);
+        background: #eff6ff;
+        border-radius: 50%;
+        font-size: 22px;
+    }
+
+    .leave-review-page .employee-name {
+        margin: 0 0 5px;
+        color: var(--dark, #071739);
+        font-size: 17px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .leave-review-page .employee-username {
+        margin: 0;
+        color: var(--muted, #6b7280);
+        font-size: 12px;
+    }
+
+    .leave-review-page .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .leave-review-page .detail-box {
+        min-width: 0;
+        padding: 17px;
+        background: #fff;
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 8px;
+    }
+
+    .leave-review-page .detail-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 9px;
+        color: var(--muted, #6b7280);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .35px;
+    }
+
+    .leave-review-page .detail-label i {
+        color: var(--blue, #2563eb);
+    }
+
+    .leave-review-page .detail-value {
+        color: var(--dark, #071739);
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .leave-review-page .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .leave-review-page .status-pending {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    .leave-review-page .status-approved {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .leave-review-page .status-rejected {
+        color: #991b1b;
+        background: #fee2e2;
+    }
+
+    .leave-review-page .status-default {
+        color: #4b5563;
+        background: #f3f4f6;
+    }
+
+    .leave-review-page .reason-box {
+        margin-bottom: 24px;
+        padding: 20px;
+        background: #f8fafc;
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 8px;
+    }
+
+    .leave-review-page .reason-box h4 {
+        margin: 0 0 12px;
+        color: var(--dark, #071739);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .leave-review-page .reason-text {
+        margin: 0;
+        color: var(--text, #1f2937);
+        font-size: 13px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .leave-review-page .form-label {
+        display: block;
+        margin-bottom: 9px;
+        color: var(--dark, #071739);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .leave-review-page .form-control {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        padding: 11px 13px;
+        color: var(--text, #1f2937);
+        background: #fff;
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 7px;
+        outline: none;
+        font-family: inherit;
+        font-size: 13px;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .leave-review-page textarea.form-control {
+        min-height: 125px;
+        resize: vertical;
+        line-height: 1.7;
+    }
+
+    .leave-review-page .form-control:focus {
+        border-color: var(--blue, #2563eb);
+        box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+
+    .leave-review-page .help-text {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted, #6b7280);
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .leave-review-page .review-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 20px;
+        padding: 14px 16px;
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 7px;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .leave-review-page .review-notice i {
+        margin-top: 3px;
+    }
+
+    .leave-review-page .panel-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 18px 24px;
+        background: #fff;
+        border-top: 1px solid var(--border, #e5e7eb);
+    }
+
+    .leave-review-page .footer-note {
+        color: var(--muted, #6b7280);
+        font-size: 11px;
+    }
+
+    .leave-review-page .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    @media (max-width: 650px) {
+        .leave-review-page .page-title {
+            font-size: 21px;
+        }
+
+        .leave-review-page .details-grid {
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .leave-review-page .panel-header,
+        .leave-review-page .panel-body {
+            padding: 17px;
+        }
+
+        .leave-review-page .employee-card {
+            padding: 15px;
+        }
+
+        .leave-review-page .panel-footer {
+            padding: 17px;
+            align-items: stretch;
+        }
+
+        .leave-review-page .action-buttons {
+            width: 100%;
+        }
+
+        .leave-review-page .action-buttons .btn {
+            flex: 1;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .leave-review-page .action-buttons {
+            flex-direction: column;
+        }
+
+        .leave-review-page .action-buttons .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="leave-review-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <h2 class="page-title">
+                <i class="fas fa-calendar-check"
+                   style="color:var(--blue,#2563eb);margin-right:8px;"></i>
+                Review Leave Request
+            </h2>
+            <p class="page-subtitle">
+                Review the employee's leave details and record your decision.
+            </p>
+        </div>
+
+        <a href="{% url 'admin_leave_list' %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left"></i>
+            Back to Leave List
+        </a>
+    </div>
+
+    <!-- Leave Details -->
+    <section class="panel">
+
+        <div class="panel-header">
+            <div>
+                <h3><i class="fas fa-file-alt" style="margin-right:8px;"></i>Leave Request Details</h3>
+                <p>Check the information carefully before approving or rejecting.</p>
+            </div>
+
+            {% if leave.leave_approval_status == "Pending" %}
+                <span class="status status-pending">
+                    <i class="fas fa-clock"></i> Pending Review
+                </span>
+            {% elif leave.leave_approval_status == "Approved" %}
+                <span class="status status-approved">
+                    <i class="fas fa-check-circle"></i> Approved
+                </span>
+            {% elif leave.leave_approval_status == "Rejected" %}
+                <span class="status status-rejected">
+                    <i class="fas fa-times-circle"></i> Rejected
+                </span>
+            {% else %}
+                <span class="status status-default">
+                    {{ leave.leave_approval_status|default:"Not Submitted" }}
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="panel-body">
+
+            <!-- Employee -->
+            <div class="employee-card">
+                <div class="employee-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <h3 class="employee-name">
+                        {{ leave.driver.get_full_name|default:leave.driver.username }}
+                    </h3>
+                    <p class="employee-username">
+                        Username: {{ leave.driver.username }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Details Grid -->
+            <div class="details-grid">
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fas fa-calendar-day"></i>
+                        Leave Date
+                    </div>
+                    <div class="detail-value">
+                        {{ leave.attendance_date|date:"d M Y" }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fas fa-clipboard-check"></i>
+                        Approval Status
+                    </div>
+                    <div class="detail-value">
+                        {% if leave.leave_approval_status == "Pending" %}
+                            <span class="status status-pending">Pending</span>
+                        {% elif leave.leave_approval_status == "Approved" %}
+                            <span class="status status-approved">Approved</span>
+                        {% elif leave.leave_approval_status == "Rejected" %}
+                            <span class="status status-rejected">Rejected</span>
+                        {% else %}
+                            {{ leave.leave_approval_status|default:"Not Submitted" }}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fas fa-user-shield"></i>
+                        Reviewed By
+                    </div>
+                    <div class="detail-value">
+                        {{ leave.leave_reviewed_by|default:"Not reviewed yet" }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fas fa-clock"></i>
+                        Reviewed At
+                    </div>
+                    <div class="detail-value">
+                        {% if leave.leave_reviewed_at %}
+                            {{ leave.leave_reviewed_at|date:"d M Y, h:i A" }}
+                        {% else %}
+                            Not reviewed yet
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Reason -->
+            <div class="reason-box">
+                <h4>
+                    <i class="fas fa-comment-alt"
+                       style="color:var(--blue,#2563eb);margin-right:7px;"></i>
+                    Reason for Leave
+                </h4>
+                <p class="reason-text">{{ leave.leave_reason|default:"No reason provided." }}</p>
+            </div>
+
+            <!-- Existing Remark -->
+            {% if leave.leave_admin_remark %}
+            <div class="reason-box">
+                <h4>
+                    <i class="fas fa-sticky-note"
+                       style="color:var(--blue,#2563eb);margin-right:7px;"></i>
+                    Previous Admin Remark
+                </h4>
+                <p class="reason-text">{{ leave.leave_admin_remark }}</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <!-- Review Form -->
+    <section class="panel">
+
+        <div class="panel-header">
+            <div>
+                <h3><i class="fas fa-edit" style="margin-right:8px;"></i>Administrator Decision</h3>
+                <p>Add a remark and select the appropriate action.</p>
+            </div>
+        </div>
+
+        <div class="panel-body">
+
+            {% if leave.leave_approval_status == "Pending" %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div>
+                        <label for="admin_remark" class="form-label">
+                            Admin Remark
+                            <span style="color:#dc2626;">*</span>
+                        </label>
+
+                        <textarea
+                            name="admin_remark"
+                            id="admin_remark"
+                            class="form-control"
+                            rows="4"
+                            maxlength="1000"
+                            placeholder="Enter your review remarks..."
+                        >{{ leave.leave_admin_remark|default:"" }}</textarea>
+
+                        <small class="help-text">
+                            A remark is required when rejecting a request. For approval,
+                            you may add any relevant instructions or comments.
+                        </small>
+                    </div>
+
+                    <div class="review-notice">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            <strong>Before you submit</strong><br>
+                            Approval or rejection will update the request status.
+                            Please verify the employee and leave date before proceeding.
+                        </div>
+                    </div>
+
+                    <div class="panel-footer" style="margin:24px -24px -24px;">
+                        <span class="footer-note">
+                            Request ID: #{{ leave.id }}
+                        </span>
+
+                        <div class="action-buttons">
+                            <a href="{% url 'admin_leave_list' %}" class="btn btn-outline">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+
+                            <button
+                                type="submit"
+                                name="action"
+                                value="Rejected"
+                                class="btn btn-danger"
+                                onclick="return confirm('Are you sure you want to reject this leave request?');"
+                            >
+                                <i class="fas fa-times-circle"></i>
+                                Reject
+                            </button>
+
+                            <button
+                                type="submit"
+                                name="action"
+                                value="Approved"
+                                class="btn btn-success"
+                                onclick="return confirm('Are you sure you want to approve this leave request?');"
+                            >
+                                <i class="fas fa-check-circle"></i>
+                                Approve Leave
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+            {% else %}
+
+                <div class="review-notice">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>This request has already been reviewed.</strong><br>
+                        Current status: {{ leave.leave_approval_status }}.
+                        No further decision can be submitted from this page.
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <label class="form-label">Admin Remark</label>
+                    <div class="reason-box" style="margin-bottom:0;">
+                        <p class="reason-text">
+                            {{ leave.leave_admin_remark|default:"No admin remark recorded." }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                    <a href="{% url 'admin_leave_list' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left"></i>
+                        Return to Leave List
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </section>
+
+</div>
+{% endblock %}

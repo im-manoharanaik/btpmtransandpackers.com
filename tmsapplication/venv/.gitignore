@@ -1,0 +1,9 @@
+# Created by venv; see https://docs.python.org/3/library/venv.html
+# For more details, see https://docs.python.org/3/library/venv.html#how-venvs-work
+# and https://docs.python.org/3/library/venv.html#creating-virtual-en   vironments
+# and https://docs.python.org/3/library/venv.html#managing-virtual-environments
+# The virtual environment itself
+
+venv/
+*.sqlite3
+db.sqlite3

@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="labels-page">
+    <div class="page-header labels-page-header">
+        <div>
+            <div class="breadcrumb">
+                <span>Operations</span><span class="breadcrumb-separator">/</span><span>Shipments</span><span class="breadcrumb-separator">/</span><span>Print Labels</span>
+            </div>
+            <h1 class="page-title"><i class="fas fa-tags" aria-hidden="true"></i> Print Shipment Labels</h1>
+            <p class="page-subtitle">Generate barcode labels for one or multiple consignments.</p>
+        </div>
+        <a href="{% url 'shipment_list' %}" class="btn-secondary labels-back-link">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Shipments
+        </a>
+    </div>
+
+    <div class="labels-layout">
+        <section class="content-card labels-main-card">
+            <div class="card-header">
+                <div class="card-heading-icon"><i class="fas fa-barcode" aria-hidden="true"></i></div>
+                <div>
+                    <h2>Label Details</h2>
+                    <p>Enter the consignment numbers and choose your print settings.</p>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <form method="post" action="{% url 'download_labels' %}" class="labels-form" id="labelsForm">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="consignments" class="form-label">Consignment Numbers <span class="required">*</span></label>
+                        <div class="textarea-wrap">
+                            <textarea name="consignments" id="consignments" rows="6" class="form-control labels-textarea"
+                                placeholder="Enter consignment numbers, one per line or separated by spaces/commas&#10;&#10;Example:&#10;CN-25001&#10;CN-25002&#10;CN-25003"
+                                required aria-describedby="consignments-help">{{ request.POST.consignments|default:'' }}</textarea>
+                            <div class="textarea-tools">
+                                <span class="consignment-counter"><i class="fas fa-hashtag" aria-hidden="true"></i> <strong id="count">0</strong> consignments</span>
+                                <button type="button" class="btn-clear" id="clearConsignments" aria-label="Clear consignment numbers" title="Clear all">
+                                    <i class="fas fa-eraser" aria-hidden="true"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                        <small id="consignments-help" class="form-help"><i class="fas fa-info-circle" aria-hidden="true"></i> Separate numbers with a new line, comma, or space. Duplicate entries are counted as entered.</small>
+                    </div>
+
+                    <div class="labels-section-divider"></div>
+                    <div class="section-title-row">
+                        <div>
+                            <h3>Label Options</h3>
+                            <p>Choose the size, output format, and page layout.</p>
+                        </div>
+                        <span class="settings-pill"><i class="fas fa-sliders-h" aria-hidden="true"></i> Print settings</span>
+                    </div>
+
+                    <div class="form-grid labels-options-grid">
+                        <div class="form-group">
+                            <label for="label_size" class="form-label">Label Size</label>
+                            <select id="label_size" name="label_size" class="form-control">
+                                <option value="A4" {% if request.POST.label_size == 'A4' or not request.POST.label_size %}selected{% endif %}>A4 — Standard</option>
+                                <option value="A5" {% if request.POST.label_size == 'A5' %}selected{% endif %}>A5 — Compact</option>
+                                <option value="thermal" {% if request.POST.label_size == 'thermal' %}selected{% endif %}>Thermal — 4 × 6</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="label_format" class="form-label">Output Format</label>
+                            <select id="label_format" name="format" class="form-control">
+                                <option value="pdf" {% if request.POST.format == 'pdf' or not request.POST.format %}selected{% endif %}>PDF document</option>
+                                <option value="png" {% if request.POST.format == 'png' %}selected{% endif %}>PNG images</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="label_layout" class="form-label">Page Layout</label>
+                            <select id="label_layout" name="layout" class="form-control">
+                                <option value="single" {% if request.POST.layout == 'single' or not request.POST.layout %}selected{% endif %}>One label per page</option>
+                                <option value="multiple" {% if request.POST.layout == 'multiple' %}selected{% endif %}>Multiple labels per page</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="include-options">
+                        <label class="include-option">
+                            <input type="checkbox" name="include_barcode" value="1" {% if request.method != 'POST' or request.POST.include_barcode %}checked{% endif %}>
+                            <span class="custom-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                            <span class="include-option-copy"><strong>Include Barcode</strong><small>Add a scannable barcode to each label.</small></span>
+                            <i class="fas fa-barcode option-end-icon" aria-hidden="true"></i>
+                        </label>
+                        <label class="include-option">
+                            <input type="checkbox" name="include_logo" value="1" {% if request.method != 'POST' or request.POST.include_logo %}checked{% endif %}>
+                            <span class="custom-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                            <span class="include-option-copy"><strong>Include Company Logo</strong><small>Show your company branding.</small></span>
+                            <i class="fas fa-image option-end-icon" aria-hidden="true"></i>
+                        </label>
+                        <label class="include-option">
+                            <input type="checkbox" name="include_tracking" value="1" {% if request.POST.include_tracking %}checked{% endif %}>
+                            <span class="custom-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                            <span class="include-option-copy"><strong>Include Tracking Info</strong><small>Show available tracking details.</small></span>
+                            <i class="fas fa-location-dot option-end-icon" aria-hidden="true"></i>
+                        </label>
+                    </div>
+
+                    <div class="labels-form-actions">
+                        <button type="button" class="btn-secondary" id="previewLabelsBtn">
+                            <i class="fas fa-eye" aria-hidden="true"></i> Preview
+                        </button>
+                        <button type="submit" class="btn-primary" id="downloadBtn">
+                            <span class="btn-text"><i class="fas fa-download" aria-hidden="true"></i> Download Labels</span>
+                            <span class="btn-loader" hidden><i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Preparing…</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <aside class="content-card labels-help-card">
+            <div class="card-header">
+                <div class="card-heading-icon"><i class="fas fa-lightbulb" aria-hidden="true"></i></div>
+                <div><h2>Quick Guide</h2><p>Get your labels ready in a few steps.</p></div>
+            </div>
+            <div class="card-body">
+                <ol class="labels-steps">
+                    <li><span>1</span><div><strong>Enter consignment numbers</strong><p>Paste one or many numbers into the input field.</p></div></li>
+                    <li><span>2</span><div><strong>Set label preferences</strong><p>Select paper size, format, and layout.</p></div></li>
+                    <li><span>3</span><div><strong>Download and print</strong><p>Generate the file and print it using your preferred printer.</p></div></li>
+                </ol>
+                <div class="labels-tip"><i class="fas fa-info-circle" aria-hidden="true"></i><div><strong>Printing tip</strong><p>For thermal printers, select Thermal — 4 × 6 and check your printer's paper settings before printing.</p></div></div>
+            </div>
+        </aside>
+    </div>
+
+    <section class="content-card labels-quick-actions">
+        <div class="card-header"><div><h2>Quick Actions</h2><p>Continue with other shipment tasks.</p></div></div>
+        <div class="quick-action-grid">
+            <a href="{% url 'shipment_list' %}" class="quick-action-link"><span class="quick-action-icon"><i class="fas fa-list" aria-hidden="true"></i></span><span><strong>View Shipments</strong><small>Browse and search shipments</small></span><i class="fas fa-chevron-right action-arrow" aria-hidden="true"></i></a>
+            <a href="{% url 'bulk_tracking' %}" class="quick-action-link"><span class="quick-action-icon"><i class="fas fa-location-dot" aria-hidden="true"></i></span><span><strong>Track Shipments</strong><small>Open bulk tracking</small></span><i class="fas fa-chevron-right action-arrow" aria-hidden="true"></i></a>
+            <a href="{% url 'consignment_note' %}" class="quick-action-link"><span class="quick-action-icon"><i class="fas fa-file-lines" aria-hidden="true"></i></span><span><strong>Consignment Notes</strong><small>Generate consignment notes</small></span><i class="fas fa-chevron-right action-arrow" aria-hidden="true"></i></a>
+        </div>
+    </section>
+</div>
+
+<style>
+/* DI - TMS TMS — aligned with the shared blue/white application theme. */
+.labels-page{--labels-primary:#1abcfe;--labels-primary-dark:#0797d5;--labels-text:#1f2937;--labels-body:#374151;--labels-muted:#6b7280;--labels-border:#e5e7eb;--labels-bg:#f5f7fa;max-width:1440px;margin:0 auto;padding:0 0 28px;color:var(--labels-body);}
+.labels-page *{box-sizing:border-box}
+.labels-page-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 22px;padding:0 0 18px;border-bottom:1px solid var(--labels-border);background:transparent;box-shadow:none}
+.labels-page .breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:9px;color:var(--labels-muted);font-size:12px}
+.labels-page .breadcrumb-separator{color:#c0c7d0}
+.labels-page .page-title{display:flex;align-items:center;gap:10px;margin:0;color:var(--labels-text);font-size:26px;font-weight:700;letter-spacing:-.4px;line-height:1.25}
+.labels-page .page-title>i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#eaf8ff;color:var(--labels-primary-dark);font-size:18px}
+.labels-page .page-subtitle{margin:7px 0 0;color:var(--labels-muted);font-size:14px}
+.labels-page .btn-primary,.labels-page .btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:10px 16px;border:1px solid transparent;border-radius:8px;font:600 13px/1.2 inherit;text-decoration:none;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s;white-space:nowrap}
+.labels-page .btn-primary{background:var(--labels-primary-dark);border-color:var(--labels-primary-dark);color:#fff;box-shadow:0 2px 5px #0797d526}
+.labels-page .btn-primary:hover{background:#087fb4;border-color:#087fb4;color:#fff}
+.labels-page .btn-secondary{background:#fff;border-color:var(--labels-border);color:var(--labels-body)}
+.labels-page .btn-secondary:hover{background:#f8fafc;border-color:#b9e8fb;color:var(--labels-primary-dark)}
+.labels-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:20px;align-items:start}
+.labels-page .content-card{min-width:0;overflow:hidden;background:#fff;border:1px solid var(--labels-border);border-radius:12px;box-shadow:0 2px 8px rgba(31,41,55,.035)}
+.labels-page .card-header{display:flex;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid #edf0f4;background:#fff}
+.labels-page .card-header h2{margin:0;color:var(--labels-text);font-size:16px;font-weight:700}
+.labels-page .card-header p{margin:4px 0 0;color:var(--labels-muted);font-size:12px;line-height:1.5}
+.card-heading-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:10px;background:#eaf8ff;color:var(--labels-primary-dark);font-size:17px}
+.labels-page .card-body{padding:20px}
+.labels-page .form-group{min-width:0;margin:0 0 18px}
+.labels-page .form-label{display:block;margin:0 0 8px;color:var(--labels-text);font-size:13px;font-weight:600}
+.labels-page .required{color:#dc2626}
+.labels-page .form-control{display:block;width:100%;min-height:42px;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:var(--labels-text);font:400 13px/1.5 inherit;transition:border-color .18s,box-shadow .18s}
+.labels-page .form-control:focus{outline:0;border-color:var(--labels-primary);box-shadow:0 0 0 3px #1abcfe26}
+.labels-page .labels-textarea{min-height:155px;padding:13px 14px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.65}
+.textarea-wrap{position:relative}
+.textarea-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px}
+.consignment-counter{display:inline-flex;align-items:center;gap:7px;color:var(--labels-muted);font-size:12px}
+.consignment-counter strong{color:var(--labels-primary-dark);font-size:13px}
+.btn-clear{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--labels-border);border-radius:6px;background:#fff;color:var(--labels-muted);font-size:12px;cursor:pointer}
+.btn-clear:hover{background:#f8fafc;color:var(--labels-primary-dark);border-color:#b9e8fb}
+.labels-page .form-help{display:flex;align-items:flex-start;gap:7px;margin-top:8px;color:var(--labels-muted);font-size:12px;line-height:1.5}
+.labels-page .form-help i{margin-top:2px;color:var(--labels-primary-dark)}
+.labels-section-divider{height:1px;margin:22px 0;border-top:1px solid #edf0f4}
+.section-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.section-title-row h3{margin:0;color:var(--labels-text);font-size:15px;font-weight:700}
+.section-title-row p{margin:4px 0 0;color:var(--labels-muted);font-size:12px}
+.settings-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:20px;background:#f0faff;color:var(--labels-primary-dark);font-size:11px;font-weight:600;white-space:nowrap}
+.labels-page .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.labels-options-grid .form-group{margin-bottom:4px}
+.include-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.include-option{position:relative;display:flex;align-items:flex-start;gap:10px;min-width:0;padding:13px 11px;border:1px solid var(--labels-border);border-radius:9px;background:#fff;cursor:pointer;transition:border-color .18s,background .18s}
+.include-option:hover{border-color:#a9e4fb;background:#fafdff}
+.include-option input{position:absolute;width:1px;height:1px;opacity:0}
+.custom-check{display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px;margin-top:1px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;color:transparent;font-size:10px}
+.include-option input:checked+.custom-check{border-color:var(--labels-primary-dark);background:var(--labels-primary-dark);color:#fff}
+.include-option input:focus-visible+.custom-check{outline:3px solid #1abcfe40;outline-offset:2px}
+.include-option-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.include-option-copy strong{color:var(--labels-text);font-size:12px;font-weight:600;line-height:1.35}
+.include-option-copy small{color:var(--labels-muted);font-size:11px;line-height:1.4}
+.option-end-icon{margin-top:2px;color:#9ca3af;font-size:13px}
+.labels-form-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid #edf0f4}
+.labels-form-actions .btn-primary{min-width:165px}
+.labels-form-actions button:disabled{opacity:.65;cursor:wait}
+.btn-loader[hidden]{display:none!important}
+.labels-steps{display:flex;flex-direction:column;gap:20px;margin:2px 0 22px;padding:0;list-style:none}
+.labels-steps li{display:flex;align-items:flex-start;gap:12px}
+.labels-steps li>span{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#eaf8ff;color:var(--labels-primary-dark);font-size:12px;font-weight:700}
+.labels-steps strong{display:block;color:var(--labels-text);font-size:12px;font-weight:700}
+.labels-steps p{margin:4px 0 0;color:var(--labels-muted);font-size:12px;line-height:1.55}
+.labels-tip{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #c9edfc;border-radius:9px;background:#f2fbff;color:var(--labels-primary-dark)}
+.labels-tip>i{margin-top:2px}
+.labels-tip strong{color:var(--labels-text);font-size:12px}
+.labels-tip p{margin:4px 0 0;color:var(--labels-muted);font-size:11px;line-height:1.6}
+.labels-quick-actions{margin-top:20px}
+.labels-quick-actions>.card-header{justify-content:space-between}
+.quick-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 20px}
+.quick-action-link{display:flex;align-items:center;gap:11px;min-width:0;padding:13px;border:1px solid var(--labels-border);border-radius:9px;background:#fff;color:inherit;text-decoration:none;transition:border-color .18s,background .18s}
+.quick-action-link:hover{border-color:#a9e4fb;background:#fafdff}
+.quick-action-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:9px;background:#eaf8ff;color:var(--labels-primary-dark)}
+.quick-action-link>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.quick-action-link strong{color:var(--labels-text);font-size:12px}
+.quick-action-link small{color:var(--labels-muted);font-size:11px;line-height:1.4}
+.action-arrow{color:#9ca3af;font-size:11px}
+.labels-page .notification{position:fixed;top:20px;right:20px;z-index:10000;display:flex;align-items:center;gap:9px;max-width:min(420px,calc(100vw - 32px));padding:13px 16px;border-radius:9px;color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 24px #11182724;animation:labelsSlideIn .2s ease-out}
+.labels-page .notification-error{background:#dc2626}.labels-page .notification-success{background:#059669}
+@keyframes labelsSlideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1100px){.labels-layout{grid-template-columns:minmax(0,1fr)}.labels-help-card .card-body{padding-bottom:18px}.labels-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.labels-tip{margin-top:4px}}
+@media(max-width:760px){.labels-page{padding-bottom:20px}.labels-page-header{align-items:flex-start;flex-direction:column;gap:14px}.labels-page .page-title{font-size:22px}.labels-page .card-header{padding:15px}.labels-page .card-body{padding:15px}.labels-page .form-grid,.include-options{grid-template-columns:minmax(0,1fr)}.labels-options-grid{gap:8px}.include-option{padding:12px}.labels-form-actions{align-items:stretch;flex-direction:column-reverse}.labels-form-actions .btn-primary,.labels-form-actions .btn-secondary{width:100%}.labels-steps{grid-template-columns:minmax(0,1fr);gap:16px}.quick-action-grid{grid-template-columns:minmax(0,1fr);padding:14px}.section-title-row{align-items:flex-start;flex-direction:column}.labels-back-link{width:100%}}
+@media(prefers-reduced-motion:reduce){.labels-page *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<script>
+(function () {
+    'use strict';
+
+    function initLabelsPage() {
+        const textarea = document.getElementById('consignments');
+        const count = document.getElementById('count');
+        const form = document.getElementById('labelsForm');
+        const clearButton = document.getElementById('clearConsignments');
+        const previewButton = document.getElementById('previewLabelsBtn');
+        const downloadButton = document.getElementById('downloadBtn');
+
+        if (!textarea || !count || !form || !downloadButton) return;
+
+        function getConsignments() {
+            return textarea.value.trim().split(/[\s,]+/).filter(Boolean);
+        }
+
+        function updateCounter() {
+            count.textContent = textarea.value.trim() ? getConsignments().length : '0';
+        }
+
+        function notify(message, type) {
+            const previous = document.querySelector('.labels-page .notification');
+            if (previous) previous.remove();
+
+            const notice = document.createElement('div');
+            notice.className = 'notification notification-' + type;
+            const icon = document.createElement('i');
+            icon.className = type === 'error' ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+            icon.setAttribute('aria-hidden', 'true');
+            const text = document.createElement('span');
+            text.textContent = message;
+            notice.append(icon, text);
+            document.querySelector('.labels-page').appendChild(notice);
+            window.setTimeout(function () { notice.remove(); }, 4500);
+        }
+
+        textarea.addEventListener('input', updateCounter);
+        textarea.addEventListener('paste', function () { window.setTimeout(updateCounter, 0); });
+
+        if (clearButton) {
+            clearButton.addEventListener('click', function () {
+                textarea.value = '';
+                updateCounter();
+                textarea.focus();
+            });
+        }
+
+        if (previewButton) {
+            previewButton.addEventListener('click', function () {
+                if (!textarea.value.trim()) {
+                    notify('Please enter at least one consignment number first.', 'error');
+                    textarea.focus();
+                    return;
+                }
+                notify('Preview is not available yet. Use Download Labels to generate the label file.', 'success');
+            });
+        }
+
+        form.addEventListener('submit', function (event) {
+            if (!textarea.value.trim()) {
+                event.preventDefault();
+                notify('Please enter at least one consignment number.', 'error');
+                textarea.focus();
+                return;
+            }
+            const buttonText = downloadButton.querySelector('.btn-text');
+            const loader = downloadButton.querySelector('.btn-loader');
+            downloadButton.disabled = true;
+            if (buttonText) buttonText.hidden = true;
+            if (loader) loader.hidden = false;
+
+            // Re-enable the button if the browser remains on this page after a failed request.
+            window.setTimeout(function () {
+                downloadButton.disabled = false;
+                if (buttonText) buttonText.hidden = false;
+                if (loader) loader.hidden = true;
+            }, 30000);
+        });
+
+        updateCounter();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initLabelsPage);
+    } else {
+        initLabelsPage();
+    }
+})();
+</script>
+{% endblock %}

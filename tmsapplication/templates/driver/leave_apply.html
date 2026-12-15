@@ -1,0 +1,372 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Apply for Leave | DI - TMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .leave-apply-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        color: var(--text, #1f2937);
+    }
+
+    .leave-apply-page * {
+        box-sizing: border-box;
+    }
+
+    .leave-apply-page .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .leave-apply-page .page-heading h2 {
+        margin: 0 0 6px;
+        color: var(--dark, #071739);
+        font-size: 24px;
+        font-weight: 700;
+    }
+
+    .leave-apply-page .page-heading p {
+        margin: 0;
+        color: var(--muted, #6b7280);
+        font-size: 13px;
+    }
+
+    .leave-apply-page .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .leave-apply-page .btn-primary {
+        color: #fff;
+        background: var(--blue, #2563eb);
+        border-color: var(--blue, #2563eb);
+    }
+
+    .leave-apply-page .btn-primary:hover {
+        color: #fff;
+        background: var(--blue-dark, #1d4ed8);
+        border-color: var(--blue-dark, #1d4ed8);
+        transform: translateY(-1px);
+    }
+
+    .leave-apply-page .btn-outline {
+        color: var(--text, #1f2937);
+        background: #fff;
+        border-color: var(--border, #e5e7eb);
+    }
+
+    .leave-apply-page .btn-outline:hover {
+        color: var(--blue, #2563eb);
+        border-color: var(--blue, #2563eb);
+    }
+
+    .leave-apply-page .form-panel {
+        overflow: hidden;
+        background: var(--white, #fff);
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 9px;
+        box-shadow: var(--shadow, 0 2px 8px rgba(15,23,42,.04));
+    }
+
+    .leave-apply-page .panel-header {
+        padding: 20px 24px;
+        background: #fff;
+        border-bottom: 1px solid var(--border, #e5e7eb);
+    }
+
+    .leave-apply-page .panel-header h3 {
+        margin: 0 0 5px;
+        color: var(--dark, #071739);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .leave-apply-page .panel-header p {
+        margin: 0;
+        color: var(--muted, #6b7280);
+        font-size: 12px;
+    }
+
+    .leave-apply-page .form-body {
+        padding: 24px;
+    }
+
+    .leave-apply-page .date-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .leave-apply-page .form-group {
+        margin-bottom: 22px;
+    }
+
+    .leave-apply-page .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--dark, #071739);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .leave-apply-page .required {
+        color: var(--danger, #dc2626);
+    }
+
+    .leave-apply-page .form-control {
+        display: block;
+        width: 100%;
+        min-height: 43px;
+        padding: 10px 12px;
+        color: var(--text, #1f2937);
+        background: #fff;
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .leave-apply-page .form-control:focus {
+        border-color: var(--blue, #2563eb);
+        box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+    }
+
+    .leave-apply-page textarea.form-control {
+        min-height: 130px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .leave-apply-page .field-help {
+        display: block;
+        margin-top: 7px;
+        color: var(--muted, #6b7280);
+        font-size: 11px;
+    }
+
+    .leave-apply-page .date-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 22px;
+        padding: 13px 15px;
+        color: #1d4ed8;
+        background: #eff6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 7px;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .leave-apply-page .date-info i {
+        margin-top: 2px;
+    }
+
+    .leave-apply-page .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border, #e5e7eb);
+    }
+
+    @media (max-width: 600px) {
+        .leave-apply-page .page-heading h2 {
+            font-size: 21px;
+        }
+
+        .leave-apply-page .date-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .leave-apply-page .form-body {
+            padding: 18px;
+        }
+
+        .leave-apply-page .panel-header {
+            padding: 18px;
+        }
+
+        .leave-apply-page .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .leave-apply-page .form-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="leave-apply-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="page-heading">
+            <h2>
+                <i class="fas fa-calendar-plus"
+                   style="color:var(--blue,#2563eb);margin-right:8px;"></i>
+                Apply for Leave
+            </h2>
+            <p>Submit your leave request for administrator approval.</p>
+        </div>
+
+        <a href="{% url 'driver_leave_list' %}" class="btn btn-outline">
+            <i class="fas fa-history"></i>
+            Leave History
+        </a>
+    </div>
+
+    <!-- Application Form -->
+    <section class="form-panel">
+
+        <div class="panel-header">
+            <h3><i class="fas fa-file-alt me-2"></i>Leave Request Details</h3>
+            <p>Enter your leave dates and provide a reason for your request.</p>
+        </div>
+
+        <div class="form-body">
+
+            <div class="date-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Before submitting</strong><br>
+                    Select the correct leave period and provide a clear reason.
+                    Your application will be sent for administrator approval.
+                </div>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="date-grid">
+
+                    <div class="form-group">
+                        <label for="start_date">
+                            <i class="fas fa-calendar-day me-1"></i>
+                            From Date <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            id="start_date"
+                            name="start_date"
+                            class="form-control"
+                            required
+                        >
+
+                        <small class="field-help">
+                            First day of your leave.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="end_date">
+                            <i class="fas fa-calendar-check me-1"></i>
+                            To Date <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            id="end_date"
+                            name="end_date"
+                            class="form-control"
+                            required
+                        >
+
+                        <small class="field-help">
+                            Last day of your leave.
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label for="reason">
+                        <i class="fas fa-comment-alt me-1"></i>
+                        Reason for Leave <span class="required">*</span>
+                    </label>
+
+                    <textarea
+                        id="reason"
+                        name="reason"
+                        class="form-control"
+                        rows="5"
+                        placeholder="Please explain the reason for your leave..."
+                        maxlength="1000"
+                        required
+                    ></textarea>
+
+                    <small class="field-help">
+                        Provide sufficient details to help the administrator review your request.
+                    </small>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{% url 'driver_leave_list' %}" class="btn btn-outline">
+                        <i class="fas fa-arrow-left"></i>
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Application
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const startDate = document.getElementById("start_date");
+    const endDate = document.getElementById("end_date");
+
+    if (!startDate || !endDate) return;
+
+    startDate.addEventListener("change", function () {
+        endDate.min = startDate.value;
+
+        if (endDate.value && endDate.value < startDate.value) {
+            endDate.value = "";
+        }
+    });
+
+    endDate.addEventListener("change", function () {
+        if (startDate.value && endDate.value < startDate.value) {
+            endDate.setCustomValidity(
+                "To Date must be on or after From Date."
+            );
+        } else {
+            endDate.setCustomValidity("");
+        }
+    });
+});
+</script>
+{% endblock %}
+```

@@ -1,0 +1,721 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Attendance History - DI - TMS
+{% endblock %}
+
+{% block page_title %}
+    Attendance History
+{% endblock %}
+
+{% block breadcrumb %}
+    Attendance / History
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .history-header {
+        background: linear-gradient(
+            135deg,
+            #667eea 0%,
+            #764ba2 100%
+        );
+        color: white;
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .history-header h2 {
+        margin: 0 0 8px 0;
+        font-size: 24px;
+    }
+
+    .history-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+
+    .history-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    }
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .attendance-table thead th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 14px;
+        text-align: left;
+        border-bottom: 2px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    .attendance-table tbody td {
+        padding: 14px;
+        border-bottom: 1px solid #e5e7eb;
+        color: #334155;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .attendance-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .date-cell {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .time-cell {
+        white-space: nowrap;
+    }
+
+    .time-cell i {
+        color: #1ABCFE;
+        margin-right: 6px;
+    }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .status-present {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .status-absent {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-leave {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-unknown {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .location-info {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .location-info i {
+        color: #1ABCFE;
+        width: 15px;
+    }
+
+    .selfie-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        background: #eff6ff;
+        color: #2563eb;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .selfie-link:hover {
+        background: #dbeafe;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 60px 20px;
+        color: #94a3b8;
+    }
+
+    .no-data i {
+        font-size: 50px;
+        margin-bottom: 15px;
+    }
+
+    .no-data h3 {
+        color: #475569;
+        margin-bottom: 8px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns:
+            repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 12px;
+        padding: 18px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+
+    .summary-card i {
+        color: #1ABCFE;
+        font-size: 22px;
+        margin-bottom: 10px;
+    }
+
+    .summary-card h4 {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .summary-card strong {
+        color: #1e293b;
+        font-size: 22px;
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        background: white;
+        color: #475569;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 18px;
+    }
+
+    .back-button:hover {
+        background: #f8fafc;
+    }
+
+    @media(max-width: 768px) {
+
+        .history-header {
+            padding: 20px;
+        }
+
+        .history-header h2 {
+            font-size: 20px;
+        }
+
+        .history-card {
+            padding: 15px;
+        }
+
+    }
+
+</style>
+
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+
+<div class="history-header">
+
+    <h2>
+        <i class="fas fa-calendar-days"></i>
+        Attendance History
+    </h2>
+
+    <p>
+        View your attendance records, check-in and check-out details.
+    </p>
+
+    <a
+        href="{% url 'driver_attendance' %}"
+        class="back-button"
+    >
+
+        <i class="fas fa-arrow-left"></i>
+
+        Back to Attendance
+
+    </a>
+
+</div>
+
+
+<!-- =========================================================
+     SUMMARY
+========================================================= -->
+
+<div class="summary-grid">
+
+    <div class="summary-card">
+
+        <i class="fas fa-calendar-check"></i>
+
+        <h4>
+            Total Records
+        </h4>
+
+        <strong>
+            {{ attendance_records|length }}
+        </strong>
+
+    </div>
+
+
+    <div class="summary-card">
+
+        <i class="fas fa-user-check"></i>
+
+        <h4>
+            Present
+        </h4>
+
+        <strong>
+
+            {% with present_count=0 %}
+
+                {% for record in attendance_records %}
+
+                    {% if record.status == "Present" %}
+                        {% comment %}
+                        Count is displayed from records below.
+                        {% endcomment %}
+                    {% endif %}
+
+                {% endfor %}
+
+            {% endwith %}
+
+            {{ present_count|default:"-" }}
+
+        </strong>
+
+    </div>
+
+
+    <div class="summary-card">
+
+        <i class="fas fa-clock"></i>
+
+        <h4>
+            Latest Check In
+        </h4>
+
+        <strong style="font-size:16px;">
+
+            {% if attendance_records %}
+
+                {{ attendance_records.0.check_in|date:"d-m-Y h:i A" }}
+
+            {% else %}
+
+                —
+
+            {% endif %}
+
+        </strong>
+
+    </div>
+
+</div>
+
+
+<!-- =========================================================
+     ATTENDANCE TABLE
+========================================================= -->
+
+<div class="history-card">
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:20px;
+        flex-wrap:wrap;
+        gap:10px;
+    ">
+
+        <div>
+
+            <h3 style="
+                margin:0 0 5px 0;
+                color:#2c3e50;
+            ">
+
+                <i class="fas fa-list-check"></i>
+
+                Attendance Records
+
+            </h3>
+
+            <p style="
+                margin:0;
+                color:#7f8c8d;
+                font-size:13px;
+            ">
+
+                Your complete attendance history
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    {% if attendance_records %}
+
+    <div class="table-wrapper">
+
+        <table class="attendance-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Date
+                    </th>
+
+                    <th>
+                        Check In
+                    </th>
+
+                    <th>
+                        Check Out
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Check-In Location
+                    </th>
+
+                    <th>
+                        Check-Out Location
+                    </th>
+
+                    <th>
+                        Selfie
+                    </th>
+
+                    <th>
+                        Remarks
+                    </th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for record in attendance_records %}
+
+                <tr>
+
+                    <!-- DATE -->
+
+                    <td class="date-cell">
+
+                        <i class="fas fa-calendar-day"></i>
+
+                        {{ record.attendance_date|date:"d-m-Y" }}
+
+                    </td>
+
+
+                    <!-- CHECK IN -->
+
+                    <td class="time-cell">
+
+                        {% if record.check_in %}
+
+                            <i class="fas fa-right-to-bracket"></i>
+
+                            {{ record.check_in|date:"h:i A" }}
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- CHECK OUT -->
+
+                    <td class="time-cell">
+
+                        {% if record.check_out %}
+
+                            <i class="fas fa-right-from-bracket"></i>
+
+                            {{ record.check_out|date:"h:i A" }}
+
+                        {% else %}
+
+                            <span style="color:#f97316;">
+                                Not Checked Out
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- STATUS -->
+
+                    <td>
+
+                        {% if record.status == "Present" %}
+
+                            <span class="status status-present">
+
+                                <i class="fas fa-circle-check"></i>
+
+                                Present
+
+                            </span>
+
+                        {% elif record.status == "Absent" %}
+
+                            <span class="status status-absent">
+
+                                <i class="fas fa-circle-xmark"></i>
+
+                                Absent
+
+                            </span>
+
+                        {% elif record.status == "Leave" %}
+
+                            <span class="status status-leave">
+
+                                <i class="fas fa-calendar-minus"></i>
+
+                                Leave
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="status status-unknown">
+
+                                {{ record.status }}
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- CHECK-IN LOCATION -->
+
+                    <td>
+
+                        {% if record.checkin_latitude and record.checkin_longitude %}
+
+                            <div class="location-info">
+
+                                <div>
+
+                                    <i class="fas fa-location-dot"></i>
+
+                                    {{ record.checkin_latitude }}
+
+                                </div>
+
+                                <div>
+
+                                    <i class="fas fa-location-crosshairs"></i>
+
+                                    {{ record.checkin_longitude }}
+
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <span style="color:#94a3b8;">
+                                Not Available
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- CHECK-OUT LOCATION -->
+
+                    <td>
+
+                        {% if record.checkout_latitude and record.checkout_longitude %}
+
+                            <div class="location-info">
+
+                                <div>
+
+                                    <i class="fas fa-location-dot"></i>
+
+                                    {{ record.checkout_latitude }}
+
+                                </div>
+
+                                <div>
+
+                                    <i class="fas fa-location-crosshairs"></i>
+
+                                    {{ record.checkout_longitude }}
+
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <span style="color:#94a3b8;">
+                                Not Available
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- SELFIE -->
+
+                    <td>
+
+                        {% if record.selfie %}
+
+                            <a
+                                href="{{ record.selfie.url }}"
+                                target="_blank"
+                                class="selfie-link"
+                            >
+
+                                <i class="fas fa-image"></i>
+
+                                View
+
+                            </a>
+
+                        {% else %}
+
+                            <span style="color:#94a3b8;">
+                                —
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- REMARK -->
+
+                    <td>
+
+                        {% if record.remark %}
+
+                            {{ record.remark }}
+
+                        {% else %}
+
+                            <span style="color:#94a3b8;">
+                                —
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    {% else %}
+
+    <!-- =====================================================
+         NO RECORDS
+    ====================================================== -->
+
+    <div class="no-data">
+
+        <i class="fas fa-calendar-xmark"></i>
+
+        <h3>
+            No Attendance Records
+        </h3>
+
+        <p>
+            You don't have any attendance records yet.
+        </p>
+
+        <a
+            href="{% url 'driver_attendance' %}"
+            style="
+                display:inline-flex;
+                align-items:center;
+                gap:8px;
+                margin-top:20px;
+                background:#1ABCFE;
+                color:white;
+                text-decoration:none;
+                padding:11px 18px;
+                border-radius:8px;
+                font-weight:600;
+                font-size:13px;
+            "
+        >
+
+            <i class="fas fa-calendar-check"></i>
+
+            Mark Attendance
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,458 @@
+{% extends "driverbase.html" %}
+
+{% block page_title %}
+    Upload POD
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* =====================================================
+       POD CARD
+    ===================================================== */
+
+    .pod-card {
+        width: 100%;
+        max-width: 900px;
+        margin: 25px auto;
+
+        background: #ffffff;
+
+        padding: 25px;
+
+        border-radius: 12px;
+
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+
+        box-sizing: border-box;
+    }
+
+
+    /* =====================================================
+       HEADER
+    ===================================================== */
+
+    .pod-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+
+    .pod-header h3 {
+        margin: 0;
+
+        color: #2c3e50;
+
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+
+    .pod-header strong {
+        color: #1ABCFE;
+        font-weight: 700;
+    }
+
+
+    /* =====================================================
+       FORM
+    ===================================================== */
+
+    .pod-form-inline {
+        width: 100%;
+    }
+
+
+    .pod-form-inline p {
+        margin: 0 0 18px 0;
+    }
+
+
+    .pod-form-inline label {
+        display: block;
+
+        margin-bottom: 6px;
+
+        color: #374151;
+
+        font-size: 13px;
+
+        font-weight: 600;
+    }
+
+
+    /* =====================================================
+       INPUT FIELDS
+    ===================================================== */
+
+    .pod-form-inline input[type="text"],
+    .pod-form-inline input[type="date"],
+    .pod-form-inline input[type="datetime-local"],
+    .pod-form-inline input[type="number"],
+    .pod-form-inline input[type="file"],
+    .pod-form-inline select,
+    .pod-form-inline textarea {
+
+        width: 100%;
+
+        padding: 10px 12px;
+
+        border: 1px solid #d1d5db;
+
+        border-radius: 7px;
+
+        background: #ffffff;
+
+        color: #1f2937;
+
+        font-family: inherit;
+
+        font-size: 14px;
+
+        box-sizing: border-box;
+    }
+
+
+    /* =====================================================
+       FILE INPUT
+    ===================================================== */
+
+    .pod-form-inline input[type="file"] {
+        padding: 9px;
+        cursor: pointer;
+    }
+
+
+    /* =====================================================
+       TEXTAREA
+    ===================================================== */
+
+    .pod-form-inline textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+
+    /* =====================================================
+       FOCUS
+    ===================================================== */
+
+    .pod-form-inline input:focus,
+    .pod-form-inline select:focus,
+    .pod-form-inline textarea:focus {
+
+        outline: none;
+
+        border-color: #1ABCFE;
+
+        box-shadow:
+            0 0 0 2px rgba(26, 188, 254, 0.12);
+    }
+
+
+    /* =====================================================
+       HELP TEXT
+    ===================================================== */
+
+    .pod-form-inline .helptext {
+
+        display: block;
+
+        margin-top: 5px;
+
+        color: #6b7280;
+
+        font-size: 12px;
+    }
+
+
+    /* =====================================================
+       FORM ERRORS
+    ===================================================== */
+
+    .pod-form-inline .errorlist {
+
+        margin: 5px 0 0 0;
+
+        padding: 0;
+
+        list-style: none;
+
+        color: #dc2626;
+
+        font-size: 12px;
+    }
+
+
+    .pod-form-inline .errorlist li {
+        margin-bottom: 3px;
+    }
+
+
+    /* =====================================================
+       ACTION BUTTONS
+    ===================================================== */
+
+    .pod-actions {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        flex-wrap: wrap;
+
+        margin-top: 25px;
+
+        padding-top: 18px;
+
+        border-top: 1px solid #e5e7eb;
+    }
+
+
+    .fullpod_button,
+    .partial_button,
+    .back-button {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 7px;
+
+        padding: 10px 18px;
+
+        border: none;
+
+        border-radius: 7px;
+
+        color: #ffffff;
+
+        font-family: inherit;
+
+        font-size: 14px;
+
+        font-weight: 600;
+
+        text-decoration: none;
+
+        cursor: pointer;
+
+        transition: 0.2s ease;
+    }
+
+
+    /* =====================================================
+       UPLOAD POD
+    ===================================================== */
+
+    .fullpod_button {
+        background: #16a34a;
+    }
+
+
+    .fullpod_button:hover {
+        background: #15803d;
+    }
+
+
+    /* =====================================================
+       PARTIAL DELIVERY
+    ===================================================== */
+
+    .partial_button {
+        background: #f59e0b;
+    }
+
+
+    .partial_button:hover {
+        background: #d97706;
+    }
+
+
+    /* =====================================================
+       BACK BUTTON
+    ===================================================== */
+
+    .back-button {
+        background: #6b7280;
+    }
+
+
+    .back-button:hover {
+        background: #4b5563;
+    }
+
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media (max-width: 600px) {
+
+        .pod-card {
+            margin: 15px;
+            padding: 18px;
+
+            width: auto;
+        }
+
+
+        .pod-header {
+            align-items: flex-start;
+
+            flex-direction: column;
+
+            gap: 5px;
+        }
+
+
+        .pod-actions {
+            flex-direction: column;
+
+            align-items: stretch;
+        }
+
+
+        .fullpod_button,
+        .partial_button,
+        .back-button {
+
+            width: 100%;
+
+            box-sizing: border-box;
+        }
+
+    }
+
+</style>
+
+
+<!-- =====================================================
+     POD CARD
+===================================================== -->
+
+<div class="pod-card">
+
+
+    <!-- =================================================
+         HEADER
+    ================================================= -->
+
+    <div class="pod-header">
+
+        <h3>
+
+            Upload POD for:
+
+            <strong>
+                {{ shipment.consignment_no }}
+            </strong>
+
+        </h3>
+
+    </div>
+
+
+    <!-- =================================================
+         POD FORM
+    ================================================= -->
+
+    <form
+        method="post"
+        enctype="multipart/form-data"
+    >
+
+        {% csrf_token %}
+
+
+        <!-- =================================================
+             EXISTING POD FORM
+
+             This uses the same PODUploadForm as Admin.
+             Therefore all fields defined in PODUploadForm
+             will appear here, including:
+
+             - POD File
+             - Delivery Date
+             - Remarks
+             - Other POD fields
+        ================================================= -->
+
+        <div class="pod-form-inline">
+
+            {{ form.as_p }}
+
+        </div>
+
+
+        <!-- =================================================
+             ACTION BUTTONS
+        ================================================= -->
+
+        <div class="pod-actions">
+
+
+            <!-- FULL DELIVERY -->
+
+            <button
+                class="fullpod_button"
+                type="submit"
+                name="action"
+                value="full"
+            >
+
+                <i class="fas fa-check-circle"></i>
+
+                Upload POD
+
+            </button>
+
+
+            <!-- PARTIAL DELIVERY -->
+
+            <button
+                class="partial_button"
+                type="submit"
+                name="action"
+                value="partial"
+            >
+
+                <i class="fas fa-clock"></i>
+
+                Partially Delivered
+
+            </button>
+
+
+            <!-- BACK TO SHIPMENT -->
+
+            <a
+                href="{% url 'driver_shipment_detail' shipment.consignment_no %}"
+                class="back-button"
+            >
+
+                <i class="fas fa-arrow-left"></i>
+
+                Back
+
+            </a>
+
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

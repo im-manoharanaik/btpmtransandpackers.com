@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+{% load static %}
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+             - Employee Portal
+        {% endblock %}
+    </title>
+
+    <!-- GOOGLE FONT -->
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- FONT AWESOME -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    
+<style>
+:root{
+    --red:#e10600;
+    --red-dark:#b40000;
+    --blue:#0b57d0;
+    --blue-dark:#003ea8;
+    --dark:#071739;
+    --dark-light:#10264f;
+    --bg:#f4f7fb;
+    --surface:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --border:#e2e8f0;
+    --success:#10b981;
+    --warning:#f59e0b;
+    --danger:#ef4444;
+
+    --sidebar-width:260px;
+    --sidebar-collapse:78px;
+    --header-height:70px;
+    --radius:14px;
+    --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.035);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    overflow-x:hidden;
+    font-size:14px;
+}
+
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+button,input,select,textarea{font-family:inherit}
+
+/* HEADER */
+.header{
+    position:fixed;
+    inset:0 0 auto 0;
+    height:var(--header-height);
+    background:rgba(255,255,255,.97);
+    border-bottom:1px solid var(--border);
+    z-index:1000;
+    box-shadow:0 1px 8px rgba(15,23,42,.04);
+}
+
+.header-wrapper{
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+}
+
+.header-left{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    min-width:0;
+}
+
+.mobile-toggle{
+    width:42px;
+    height:42px;
+    border:1px solid #dbeafe;
+    border-radius:11px;
+    background:#eff6ff;
+    color:var(--blue);
+    font-size:17px;
+    cursor:pointer;
+    display:none;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    height:100%;
+}
+
+.logo img{
+    height:52px;
+    width:auto;
+    max-width:175px;
+    object-fit:contain;
+}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.top-action{
+    width:42px;
+    height:42px;
+    border:1px solid #dbeafe;
+    border-radius:11px;
+    background:#eff6ff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--blue);
+    cursor:pointer;
+    transition:.2s ease;
+}
+
+.top-action:hover{
+    background:#dbeafe;
+    transform:translateY(-1px);
+}
+
+.user-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:6px 11px 6px 7px;
+    border:1px solid var(--border);
+    border-radius:13px;
+    background:#fff;
+}
+
+.avatar{
+    width:38px;
+    height:38px;
+    border-radius:11px;
+    background:linear-gradient(135deg,var(--red),var(--blue));
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    font-size:14px;
+}
+
+.user-details h4{
+    font-size:13px;
+    font-weight:700;
+    margin-bottom:3px;
+    max-width:150px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.user-details p{font-size:12px;color:var(--muted)}
+
+.badge-employee{
+    display:inline-flex;
+    background:#dbeafe;
+    color:#1d4ed8;
+    padding:3px 8px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+    text-transform:uppercase;
+}
+
+/* SIDEBAR */
+.sidebar{
+    position:fixed;
+    top:var(--header-height);
+    left:0;
+    width:var(--sidebar-width);
+    height:calc(100vh - var(--header-height));
+    background:linear-gradient(180deg,#071739 0%,#0c2148 100%);
+    overflow-y:auto;
+    overflow-x:hidden;
+    transition:width .25s ease,transform .25s ease;
+    z-index:999;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,255,255,.18) transparent;
+}
+
+.sidebar.collapsed{width:var(--sidebar-collapse)}
+
+.sidebar.collapsed .menu-label,
+.sidebar.collapsed .menu-arrow,
+.sidebar.collapsed .sidebar-title{
+    display:none;
+}
+
+.sidebar.collapsed .menu-btn{justify-content:center;padding:0}
+.sidebar.collapsed .menu-icon{margin-right:0}
+
+.sidebar-top{
+    padding:16px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+}
+
+.sidebar-toggle{
+    width:100%;
+    height:44px;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;
+    background:rgba(255,255,255,.07);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s ease;
+}
+
+.sidebar-toggle:hover{background:rgba(255,255,255,.12)}
+
+.menu{padding:14px 12px}
+
+.menu-group{margin-bottom:5px}
+
+.menu-btn{
+    width:100%;
+    height:46px;
+    border:0;
+    border-radius:11px;
+    background:transparent;
+    color:#dbeafe;
+    display:flex;
+    align-items:center;
+    padding:0 14px;
+    cursor:pointer;
+    transition:.2s ease;
+    position:relative;
+    font-size:13px;
+    font-weight:600;
+    text-align:left;
+}
+
+.menu-btn:hover{
+    background:rgba(255,255,255,.075);
+    color:#fff;
+}
+
+.menu-btn.active{
+    background:linear-gradient(135deg,var(--red),var(--blue));
+    color:#fff;
+    box-shadow:0 7px 18px rgba(11,87,208,.20);
+}
+
+.menu-icon{
+    width:20px;
+    margin-right:13px;
+    text-align:center;
+    font-size:15px;
+    flex:0 0 20px;
+}
+
+.menu-label{white-space:nowrap}
+
+.menu-arrow{
+    margin-left:auto;
+    font-size:11px;
+    transition:transform .2s ease;
+}
+
+.menu-btn.open .menu-arrow{transform:rotate(180deg)}
+
+.submenu{
+    display:none;
+    padding:5px 0 4px 31px;
+    margin:0;
+}
+
+.submenu.show{display:block}
+
+.submenu a{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    color:#bfd4f2;
+    min-height:38px;
+    padding:7px 12px;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:500;
+    transition:.2s ease;
+}
+
+.submenu a:hover{
+    background:rgba(255,255,255,.07);
+    color:#fff;
+}
+
+.submenu a i{width:15px;text-align:center}
+
+/* MAIN */
+.main{
+    margin-left:var(--sidebar-width);
+    margin-top:var(--header-height);
+    min-height:100vh;
+    transition:margin-left .25s ease;
+}
+
+.main.expand{margin-left:var(--sidebar-collapse)}
+
+/* PAGE HEADER */
+.page-header{
+    background:#fff;
+    padding:20px 28px 18px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+}
+
+.page-header h1{
+    font-size:24px;
+    line-height:1.2;
+    font-weight:800;
+    color:var(--dark);
+    margin:0;
+}
+
+.breadcrumb{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:var(--muted);
+    font-size:12px;
+    white-space:nowrap;
+}
+
+.breadcrumb i{
+    font-size:9px;
+    color:#94a3b8;
+}
+
+/* CONTENT */
+.page-content{
+    padding:22px 28px 30px;
+    max-width:1600px;
+}
+
+/* CARDS */
+.card{
+    background:#fff;
+    border-radius:var(--radius);
+    padding:22px;
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:16px;
+    margin-bottom:18px;
+}
+
+.stat-card{
+    background:#fff;
+    border-radius:var(--radius);
+    padding:20px;
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    transition:.2s ease;
+}
+
+.stat-card:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 25px rgba(15,23,42,.08);
+}
+
+.stat-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+}
+
+.stat-icon{
+    width:46px;
+    height:46px;
+    border-radius:12px;
+    background:#eff6ff;
+    color:var(--blue);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:19px;
+}
+
+.stat-card h4{
+    color:var(--muted);
+    font-size:12px;
+    font-weight:600;
+}
+
+.stat-card h2{
+    font-size:26px;
+    font-weight:800;
+    margin-top:5px;
+}
+
+/* BUTTONS */
+.btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:10px 15px;
+    border:0;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:13px;
+    transition:.2s ease;
+}
+
+.btn-primary{
+    background:linear-gradient(135deg,var(--red),var(--blue));
+    color:#fff;
+}
+
+.btn-primary:hover{
+    transform:translateY(-1px);
+    box-shadow:0 7px 18px rgba(11,87,208,.22);
+}
+
+.btn-success{background:var(--success);color:#fff}
+.btn-warning{background:var(--warning);color:#fff}
+
+/* TABLE */
+.table-wrapper{
+    width:100%;
+    overflow-x:auto;
+    border:1px solid var(--border);
+    border-radius:12px;
+}
+
+.data-table{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0;
+}
+
+.data-table th{
+    background:#f8fafc;
+    color:#475569;
+    font-size:11px;
+    font-weight:800;
+    padding:11px 13px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+}
+
+.data-table td{
+    padding:11px 13px;
+    font-size:13px;
+    border-bottom:1px solid var(--border);
+    vertical-align:middle;
+}
+
+.data-table tr:last-child td{border-bottom:0}
+.data-table tbody tr:hover{background:#f8fafc}
+
+/* STATUS */
+.status{
+    display:inline-flex;
+    align-items:center;
+    padding:4px 9px;
+    border-radius:999px;
+    font-size:10px;
+    font-weight:800;
+}
+
+.status-success{background:#dcfce7;color:#15803d}
+.status-warning{background:#fef3c7;color:#b45309}
+.status-danger{background:#fee2e2;color:#b91c1c}
+.status-info{background:#dbeafe;color:#1d4ed8}
+
+/* FOOTER */
+.footer{
+    margin-top:24px;
+    background:#fff;
+    border-top:1px solid var(--border);
+    padding:15px 28px;
+    text-align:center;
+    color:var(--muted);
+    font-size:11px;
+}
+
+/* MOBILE */
+.overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(2,6,23,.48);
+    z-index:998;
+    display:none;
+}
+
+.overlay.show{display:block}
+
+@media(max-width:992px){
+    .mobile-toggle{
+        display:flex;
+        align-items:center;
+        justify-content:center;
+    }
+
+    .sidebar{
+        transform:translateX(-100%);
+        width:var(--sidebar-width);
+        box-shadow:10px 0 30px rgba(0,0,0,.18);
+    }
+
+    .sidebar.mobile-show{transform:translateX(0)}
+
+    .main,.main.expand{margin-left:0}
+
+    .page-header{
+        padding:18px 22px;
+    }
+
+    .page-content{
+        padding:18px 22px 26px;
+    }
+}
+
+@media(max-width:768px){
+    .header-wrapper{padding:0 14px}
+    .logo img{height:47px;max-width:150px}
+    .top-action{display:none}
+    .user-details{display:none}
+    .user-box{padding:5px}
+    .avatar{width:36px;height:36px}
+
+    .page-header{
+        display:block;
+        padding:17px 18px;
+    }
+
+    .page-header h1{
+        font-size:21px;
+        margin-bottom:7px;
+    }
+
+    .breadcrumb{font-size:11px}
+
+    .page-content{padding:16px 14px 24px}
+
+    .card{padding:17px;border-radius:12px}
+
+    .stats-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:11px;
+    }
+
+    .stat-card{padding:15px}
+    .stat-icon{width:40px;height:40px;font-size:16px}
+    .stat-card h2{font-size:22px}
+}
+
+@media(max-width:480px){
+    .logo img{height:43px;max-width:135px}
+
+    .stats-grid{grid-template-columns:1fr}
+
+    .page-header h1{font-size:20px}
+
+    .footer{
+        padding:14px;
+        font-size:10px;
+    }
+}
+</style>
+
+
+    {% block extra_css %}{% endblock %}
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================
+     HEADER
+========================================= -->
+
+<header class="header">
+
+    <div class="header-wrapper">
+
+        <!-- LEFT -->
+
+        <div class="header-left">
+
+            <button
+                class="mobile-toggle"
+                onclick="toggleMobileSidebar()"
+                aria-label="Open menu"
+            >
+
+                <i class="fas fa-bars"></i>
+
+            </button>
+
+
+            <a
+                href="{% url 'driver_dashboard' %}"
+                class="logo"
+            >
+
+                <img
+                    src="{% static 'logo.png' %}"
+                    alt=""
+                >
+
+            </a>
+
+        </div>
+
+
+        <!-- RIGHT -->
+
+        <div class="header-right">
+
+
+            <div class="top-action">
+
+                <i class="fas fa-bell"></i>
+
+            </div>
+
+
+            {% if user.is_authenticated %}
+
+            <div class="user-box">
+
+                <div class="avatar">
+
+                    {{ user.username|first|upper }}
+
+                </div>
+
+
+                <div class="user-details">
+
+                    <h4>
+
+                        {{ user.get_full_name|default:user.username }}
+
+                    </h4>
+
+
+                    <span class="badge-employee">
+
+                        Employee
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</header>
+
+
+<!-- =========================================
+     MOBILE OVERLAY
+========================================= -->
+
+<div
+    class="overlay"
+    id="overlay"
+    onclick="closeMobileSidebar()"
+>
+</div>
+
+
+<!-- =========================================
+     SIDEBAR
+========================================= -->
+
+<aside
+    class="sidebar"
+    id="sidebar"
+>
+
+
+    <!-- SIDEBAR TOP -->
+
+    <div class="sidebar-top">
+
+        <button
+            class="sidebar-toggle"
+            onclick="toggleSidebar()"
+        >
+
+            <i class="fas fa-bars"></i>
+
+            <span class="sidebar-title">
+
+                Collapse Menu
+
+            </span>
+
+        </button>
+
+    </div>
+
+
+    <!-- MENU -->
+
+    <div class="menu">
+
+
+        <!-- =====================================
+             DASHBOARD
+        ====================================== -->
+
+        <div class="menu-group">
+
+            <a
+                href="{% url 'driver_dashboard' %}"
+            >
+
+                <button
+                    class="menu-btn {% if request.resolver_match.url_name == 'driver_dashboard' %}active{% endif %}"
+                >
+
+                    <span class="menu-icon">
+
+                        <i class="fas fa-chart-line"></i>
+
+                    </span>
+
+
+                    <span class="menu-label">
+
+                        Dashboard
+
+                    </span>
+
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- =====================================
+             ATTENDANCE
+        ====================================== -->
+
+        <div class="menu-group">
+
+            <a
+                href="{% url 'driver_attendance' %}"
+            >
+
+                <button
+                    class="menu-btn {% if request.resolver_match.url_name == 'driver_attendance' %}active{% endif %}"
+                >
+
+                    <span class="menu-icon">
+
+                        <i class="fas fa-calendar-check"></i>
+
+                    </span>
+
+
+                    <span class="menu-label">
+
+                        Attendance
+
+                    </span>
+
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- =====================================
+             SHIPMENTS
+        ====================================== -->
+
+        <div class="menu-group">
+
+            <button
+                class="menu-btn dropdown-toggle {% if request.resolver_match.url_name == 'driver_shipment_search' %}active open{% endif %}"
+            >
+
+                <span class="menu-icon">
+
+                    <i class="fas fa-truck"></i>
+
+                </span>
+
+
+                <span class="menu-label">
+
+                    Shipments
+
+                </span>
+
+
+                <span class="menu-arrow">
+
+                    <i class="fas fa-chevron-down"></i>
+
+                </span>
+
+            </button>
+
+
+            <div class="submenu {% if request.resolver_match.url_name == 'driver_shipment_search' %}show{% endif %}">
+
+
+                <a
+                    href="{% url 'driver_shipment_search' %}"
+                >
+
+                    <i class="fas fa-search"></i>
+
+                    Search Shipment
+
+                </a>
+
+
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             EXPENSES
+        ====================================== -->
+
+        <div class="menu-group">
+
+            <a
+                href="{% url 'driver_expenses' %}"
+            >
+
+                <button
+                    class="menu-btn {% if request.resolver_match.url_name == 'driver_expenses' %}active{% endif %}"
+                >
+
+                    <span class="menu-icon">
+
+                        <i class="fas fa-wallet"></i>
+
+                    </span>
+
+
+                    <span class="menu-label">
+
+                        Expense Claims
+
+                    </span>
+
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- =====================================
+             PROFILE
+        ====================================== -->
+
+        <div class="menu-group">
+
+            <a
+                href="{% url 'driver_profile' %}"
+            >
+
+                <button
+                    class="menu-btn {% if request.resolver_match.url_name == 'driver_profile' %}active{% endif %}"
+                >
+
+                    <span class="menu-icon">
+
+                        <i class="fas fa-user"></i>
+
+                    </span>
+
+
+                    <span class="menu-label">
+
+                        My Profile
+
+                    </span>
+
+                </button>
+
+            </a>
+
+        </div>
+
+
+        <!-- =====================================
+             LOGOUT
+        ====================================== -->
+
+        <div
+            class="menu-group"
+            style="margin-top:25px;"
+        >
+
+            <a
+                href="{% url 'logout' %}"
+            >
+
+                <button
+                    class="menu-btn"
+                >
+
+                    <span class="menu-icon">
+
+                        <i class="fas fa-right-from-bracket"></i>
+
+                    </span>
+
+
+                    <span class="menu-label">
+
+                        Logout
+
+                    </span>
+
+                </button>
+
+            </a>
+
+        </div>
+
+
+    </div>
+
+</aside>
+
+
+<!-- =========================================
+     MAIN
+========================================= -->
+
+<main
+    class="main"
+    id="main"
+>
+
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-header">
+
+        <h1>
+
+            {% block page_title %}
+
+                {{ pagename|default:"Employee Dashboard" }}
+
+            {% endblock %}
+
+        </h1>
+
+
+        <div class="breadcrumb">
+
+            <span>
+
+                Employee Portal
+
+            </span>
+
+
+            <i class="fas fa-chevron-right"></i>
+
+
+            <span>
+
+                {% block breadcrumb %}
+
+                    {{ pagename|default:"Dashboard" }}
+
+                {% endblock %}
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         PAGE CONTENT
+    ====================================== -->
+
+    <div class="page-content">
+
+        {% block content %}
+
+        <!-- Child templates will appear here -->
+
+        {% endblock %}
+
+    </div>
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <div class="footer">
+
+        © 2026 DI - TMS.
+        All Rights Reserved.
+        | Employee Portal
+
+    </div>
+
+
+</main>
+
+
+<!-- =========================================
+     JAVASCRIPT
+========================================= -->
+
+<script>
+
+const sidebar =
+    document.getElementById('sidebar');
+
+const main =
+    document.getElementById('main');
+
+const overlay =
+    document.getElementById('overlay');
+
+
+/* =========================================
+   DESKTOP SIDEBAR
+========================================= */
+
+function toggleSidebar() {
+
+    sidebar.classList.toggle(
+        'collapsed'
+    );
+
+    main.classList.toggle(
+        'expand'
+    );
+
+}
+
+
+/* =========================================
+   MOBILE SIDEBAR
+========================================= */
+
+function toggleMobileSidebar() {
+
+    sidebar.classList.add(
+        'mobile-show'
+    );
+
+    overlay.classList.add(
+        'show'
+    );
+
+}
+
+
+function closeMobileSidebar() {
+
+    sidebar.classList.remove(
+        'mobile-show'
+    );
+
+    overlay.classList.remove(
+        'show'
+    );
+
+}
+
+
+/* =========================================
+   DROPDOWN
+========================================= */
+
+document
+    .querySelectorAll('.dropdown-toggle')
+    .forEach(button => {
+
+        button.addEventListener(
+            'click',
+            function() {
+
+                this.classList.toggle(
+                    'open'
+                );
+
+                const submenu =
+                    this.nextElementSibling;
+
+                submenu.classList.toggle(
+                    'show'
+                );
+
+            }
+        );
+
+    });
+
+
+/* =========================================
+   ESC KEY
+========================================= */
+
+document.addEventListener(
+    'keydown',
+    function(e) {
+
+        if (e.key === 'Escape') {
+
+            closeMobileSidebar();
+
+        }
+
+    }
+);
+
+</script>
+
+
+{% block extra_js %}{% endblock %}
+
+
+</body>
+
+</html>

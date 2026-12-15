@@ -1,0 +1,4299 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}
+Create Shipment | DI - TMS
+{% endblock %}
+
+{% block page_title %}
+Create Shipment
+{% endblock %}
+
+{% block breadcrumb %}
+Shipment / Create Shipment
+{% endblock %}
+
+{% block content %}
+
+<div class="shipment-create-page">
+
+<!-- =====================================================
+     PAGE HEADER
+====================================================== -->
+
+<div class="page-toolbar">
+
+    <div class="toolbar-left">
+
+        <div class="toolbar-icon">
+            <i class="fas fa-truck-fast"></i>
+        </div>
+
+        <div>
+            <div class="toolbar-kicker">
+                SHIPMENT MANAGEMENT
+            </div>
+
+            <h1>Create Shipment</h1>
+
+            <p>
+                Create a new shipment and enter complete cargo details
+            </p>
+        </div>
+
+    </div>
+
+    <div class="toolbar-right">
+
+        <div class="toolbar-status">
+            <span class="status-dot"></span>
+            Ready to Create
+        </div>
+
+        <a
+            href="{% url 'shipment_list' %}"
+            class="vt-btn vt-btn-outline"
+        >
+            <i class="fas fa-list"></i>
+            Shipment List
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     ALERTS
+====================================================== -->
+
+{% if messages %}
+
+    {% for message in messages %}
+
+    <div class="vt-alert
+        {% if message.tags == 'success' %}
+            vt-alert-success
+        {% elif message.tags == 'warning' %}
+            vt-alert-warning
+        {% else %}
+            vt-alert-error
+        {% endif %}
+    ">
+
+        <div class="alert-icon">
+
+            <i class="fas
+                {% if message.tags == 'success' %}
+                    fa-circle-check
+                {% elif message.tags == 'warning' %}
+                    fa-triangle-exclamation
+                {% else %}
+                    fa-circle-exclamation
+                {% endif %}
+            "></i>
+
+        </div>
+
+        <div class="alert-content">
+            {{ message }}
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+{% endif %}
+
+
+<!-- =====================================================
+     FORM ERRORS
+====================================================== -->
+
+{% if form.errors %}
+
+<div class="vt-alert vt-alert-error">
+
+    <div class="alert-icon">
+        <i class="fas fa-triangle-exclamation"></i>
+    </div>
+
+    <div class="alert-content">
+
+        <strong>
+            Please correct the following errors:
+        </strong>
+
+        <ul class="error-list">
+
+            {% for field in form %}
+
+                {% for error in field.errors %}
+
+                <li>
+                    <strong>{{ field.label }}</strong>
+                    : {{ error }}
+                </li>
+
+                {% endfor %}
+
+            {% endfor %}
+
+            {% for error in form.non_field_errors %}
+
+            <li>{{ error }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- =====================================================
+     FORM
+====================================================== -->
+
+<form
+    method="POST"
+    enctype="multipart/form-data"
+    action="{% url 'shipment_create' %}"
+    id="shipment-form"
+>
+
+    {% csrf_token %}
+
+
+    <!-- =================================================
+         BASIC INFORMATION
+    ================================================== -->
+
+    <section class="vt-card">
+
+        <div class="vt-card-header">
+
+            <div class="section-heading">
+
+                <div class="section-icon red">
+                    <i class="fas fa-circle-info"></i>
+                </div>
+
+                <div>
+
+                    <h2>Basic Information</h2>
+
+                    <p>
+                        Enter shipment operational and transport details
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="section-number">01</span>
+
+        </div>
+
+
+        <div class="vt-grid">
+
+            <div class="vt-field">
+                <label>Date</label>
+                {{ form.date }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Freight</label>
+                {{ form.freight }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Payment Mode</label>
+                {{ form.payment_mode }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Shipment Type</label>
+                {{ form.shipment_type }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Shipment Mode</label>
+                {{ form.shipment_mode }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Vendor</label>
+                {{ form.vendor }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Vehicle Type</label>
+                {{ form.vehicle_type }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Vehicle No</label>
+                {{ form.vehicle_no }}
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         LOCATION DETAILS
+    ================================================== -->
+
+    <section class="vt-card">
+
+        <div class="vt-card-header">
+
+            <div class="section-heading">
+
+                <div class="section-icon blue">
+                    <i class="fas fa-route"></i>
+                </div>
+
+                <div>
+
+                    <h2>Location Details</h2>
+
+                    <p>
+                        Define the shipment route and transport information
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="section-number">02</span>
+
+        </div>
+
+
+        <div class="route-strip">
+
+            <div class="route-point">
+
+                <span class="route-dot origin"></span>
+
+                <div>
+                    <strong>Origin</strong>
+                    <small>Pickup location</small>
+                </div>
+
+            </div>
+
+
+            <div class="route-line">
+                <i class="fas fa-truck"></i>
+            </div>
+
+
+            <div class="route-point">
+
+                <span class="route-dot destination"></span>
+
+                <div>
+                    <strong>Destination</strong>
+                    <small>Delivery location</small>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="vt-grid">
+
+            <div class="vt-field">
+                <label>Origin</label>
+                {{ form.origin }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Origin Pincode</label>
+                {{ form.origin_pin }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Destination</label>
+                {{ form.destination }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Destination Pincode</label>
+                {{ form.destination_pin }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Employee Details</label>
+                {{ form.driver_details }}
+            </div>
+
+        </div>
+
+    </section>
+
+ <!-- =================================================
+         BILL TO CUSTOMER
+    ================================================== -->
+
+    <section class="vt-card billto-card">
+
+        <div class="vt-card-header">
+
+            <div class="section-heading">
+
+                <div class="section-icon red">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+
+                <div>
+
+                    <h2>Bill To Customer</h2>
+
+                    <p>
+                        Select the customer responsible for shipment billing
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="section-number">05</span>
+
+        </div>
+
+
+        <div class="vt-grid">
+
+            <div class="vt-field vt-full">
+
+                <label>
+                    Search Bill To Customer
+                </label>
+
+                <div class="autocomplete-wrapper">
+
+                    <input
+                        type="text"
+                        id="billto_customer_search"
+                        placeholder="Search customer name, ID, GST or contact"
+                        class="autocomplete-input"
+                        autocomplete="off"
+                    >
+
+                    <div
+                        id="billto_customer_suggestions"
+                        class="autocomplete-suggestions"
+                    ></div>
+
+                </div>
+
+
+                <!--
+                    Actual Django ModelChoiceField.
+
+                    The field remains part of the form so the selected
+                    CustomerMaster/customer_id is submitted to Django.
+                -->
+
+                <div class="billto-hidden-field">
+                    {{ form.billto_customer }}
+                </div>
+
+
+                <button
+                    type="button"
+                    id="clear_billto_customer"
+                    class="clear-btn"
+                    style="display:none;"
+                >
+                    <i class="fas fa-xmark"></i>
+                    Clear Selection
+                </button>
+
+            </div>
+
+
+            <!-- SELECTED CUSTOMER PREVIEW -->
+
+            <div
+                id="billto_selected_customer"
+                class="selected-customer-card"
+                style="display:none;"
+            >
+
+                <div class="selected-customer-icon">
+
+                    <i class="fas fa-building"></i>
+
+                </div>
+
+
+                <div class="selected-customer-info">
+
+                    <span class="selected-label">
+                        Selected Bill To Customer
+                    </span>
+
+                    <strong id="billto_selected_name">
+                        —
+                    </strong>
+
+                    <small id="billto_selected_meta">
+                        —
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- =================================================
+         CONSIGNOR
+    ================================================== -->
+
+    <section class="vt-card">
+
+        <div class="vt-card-header">
+
+            <div class="section-heading">
+
+                <div class="section-icon red">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+
+                <div>
+
+                    <h2>Consignor Details</h2>
+
+                    <p>
+                        Search and select the shipment consignor
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="section-number">03</span>
+
+        </div>
+
+
+        <div class="vt-grid">
+
+            <div class="vt-field vt-full">
+
+                <label>
+                    Search Consignor
+                </label>
+
+                <div class="autocomplete-wrapper">
+
+                    <input
+                        type="text"
+                        id="consignor_search"
+                        placeholder="Search customer name, ID or contact"
+                        class="autocomplete-input"
+                        autocomplete="off"
+                    >
+
+                    <div
+                        id="consignor_suggestions"
+                        class="autocomplete-suggestions"
+                    ></div>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="clear_consignor"
+                    class="clear-btn"
+                    style="display:none;"
+                >
+                    <i class="fas fa-xmark"></i>
+                    Clear Selection
+                </button>
+
+            </div>
+
+
+            <div class="vt-field">
+
+                <label>Consignor Name</label>
+
+                {{ form.consignor_name }}
+
+            </div>
+
+
+            <div class="vt-field vt-full">
+
+                <label>Consignor Address</label>
+
+                {{ form.consignor_address }}
+
+            </div>
+
+
+            <div class="vt-field">
+
+                <label>Consignor GST</label>
+
+                {{ form.consignor_gst }}
+
+            </div>
+
+
+            <div class="vt-field">
+                <label for="{{ form.consignor_contact_person.id_for_label }}">Consignor Contact Person</label>
+                {{ form.consignor_contact_person }}
+            </div>
+
+            <div class="vt-field">
+                <label for="{{ form.consignor_contact.id_for_label }}">Consignor Contact Number</label>
+                {{ form.consignor_contact }}
+            </div>
+
+        </div>
+
+    </section>
+ 
+
+    <!-- =================================================
+         CONSIGNEE
+    ================================================== -->
+
+    <section class="vt-card">
+
+        <div class="vt-card-header">
+
+            <div class="section-heading">
+
+                <div class="section-icon blue">
+                    <i class="fas fa-user-check"></i>
+                </div>
+
+                <div>
+
+                    <h2>Consignee Details</h2>
+
+                    <p>
+                        Search and select the shipment consignee
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="section-number">04</span>
+
+        </div>
+
+
+        <div class="vt-grid">
+
+            <div class="vt-field vt-full">
+
+                <label>
+                    Search Consignee
+                </label>
+
+                <div class="autocomplete-wrapper">
+
+                    <input
+                        type="text"
+                        id="consignee_search"
+                        placeholder="Search customer name, ID or contact"
+                        class="autocomplete-input"
+                        autocomplete="off"
+                    >
+
+                    <div
+                        id="consignee_suggestions"
+                        class="autocomplete-suggestions"
+                    ></div>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="clear_consignee"
+                    class="clear-btn"
+                    style="display:none;"
+                >
+                    <i class="fas fa-xmark"></i>
+                    Clear Selection
+                </button>
+
+            </div>
+
+
+            <div class="vt-field">
+
+                <label>Consignee Name</label>
+
+                {{ form.consignee_name }}
+
+            </div>
+
+
+            <div class="vt-field vt-full">
+
+                <label>Consignee Address</label>
+
+                {{ form.consignee_address }}
+
+            </div>
+
+
+            <div class="vt-field">
+
+                <label>Consignee GST</label>
+
+                {{ form.consignee_gst }}
+
+            </div>
+
+
+            <div class="vt-field">
+                <label for="{{ form.consignee_contact_person.id_for_label }}">Consignee Contact Person</label>
+                {{ form.consignee_contact_person }}
+            </div>
+
+            <div class="vt-field">
+                <label for="{{ form.consignee_contact.id_for_label }}">Consignee Contact Number</label>
+                {{ form.consignee_contact }}
+            </div>
+
+        </div>
+
+    </section>
+
+
+  
+
+    <!-- =================================================
+         INVOICE & CARGO
+    ================================================== -->
+
+    <section class="vt-card">
+
+        <div class="vt-card-header">
+
+            <div class="section-heading">
+
+                <div class="section-icon blue">
+                    <i class="fas fa-file-invoice"></i>
+                </div>
+
+                <div>
+
+                    <h2>Invoice & Cargo Details</h2>
+
+                    <p>
+                        Invoice references, shipment value and cargo information
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="section-number">06</span>
+
+        </div>
+
+
+        <div class="vt-grid">
+
+            <div class="vt-field">
+                <label>Invoice Ref Number</label>
+                {{ form.invoice_ref_number }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Shipment Value</label>
+                {{ form.value }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Total Quantity</label>
+                {{ form.total_quantity }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Pack Type</label>
+                {{ form.pack_type }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>E-Waybill Number</label>
+                {{ form.ewaybill_number }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Sales Order Number</label>
+                {{ form.so_number }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Return Order Number</label>
+                {{ form.ro_number }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>PO Number / Additional Ref #</label>
+                {{ form.additional_ref_number }}
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         CONTENT DETAILS
+    ================================================== -->
+
+    <section class="vt-card">
+
+        <div class="vt-card-header content-header">
+
+            <div class="section-heading">
+
+                <div class="section-icon blue">
+                    <i class="fas fa-boxes-stacked"></i>
+                </div>
+
+                <div>
+
+                    <h2>Content Details</h2>
+
+                    <p>
+                        Add package dimensions, weight and quantity
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <button
+                type="button"
+                id="add_dimension"
+                class="vt-btn vt-btn-blue"
+            >
+
+                <i class="fas fa-plus"></i>
+                Add Item
+
+            </button>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <div class="summary-grid">
+
+            <div class="summary-card">
+
+                <div class="summary-icon red">
+                    <i class="fas fa-boxes-stacked"></i>
+                </div>
+
+                <div>
+
+                    <span>Total Articles</span>
+
+                    <strong id="total_boxes">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-icon blue">
+                    <i class="fas fa-weight-hanging"></i>
+                </div>
+
+                <div>
+
+                    <span>Total Weight</span>
+
+                    <strong>
+
+                        <span id="total_weight">
+                            0.00
+                        </span>
+
+                        <small>KG</small>
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="summary-card">
+
+                <div class="summary-icon red">
+                    <i class="fas fa-cube"></i>
+                </div>
+
+                <div>
+
+                    <span>Total Volume</span>
+
+                    <strong>
+
+                        <span id="total_volume">
+                            0.00
+                        </span>
+
+                        <small>CFT</small>
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div
+            id="dimension_items_container"
+            class="dimension-items"
+        ></div>
+
+    </section>
+
+
+    <!-- =================================================
+         DELIVERY DETAILS
+    ================================================== -->
+
+    <section class="vt-card">
+
+        <div class="vt-card-header">
+
+            <div class="section-heading">
+
+                <div class="section-icon red">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+
+                <div>
+
+                    <h2>Delivery Details</h2>
+
+                    <p>
+                        Delivery status and estimated delivery information
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="section-number">08</span>
+
+        </div>
+
+
+        <div class="vt-grid">
+
+            <div class="vt-field">
+                <label>Status</label>
+                {{ form.status }}
+            </div>
+
+
+            <div class="vt-field">
+                <label>Estimated Delivery Date</label>
+                {{ form.estimated_delivery_date }}
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         ADDITIONAL INFORMATION
+    ================================================== -->
+
+    <section class="vt-card">
+
+        <div class="vt-card-header">
+
+            <div class="section-heading">
+
+                <div class="section-icon blue">
+                    <i class="fas fa-comment-dots"></i>
+                </div>
+
+                <div>
+
+                    <h2>Additional Information</h2>
+
+                    <p>
+                        Operational remarks and shipment notes
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="section-number">09</span>
+
+        </div>
+
+
+        <div class="vt-grid">
+
+            <div class="vt-field vt-full">
+
+                <label>Shipment Remark</label>
+
+                {{ form.remark }}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =================================================
+         SUBMIT BAR
+    ================================================== -->
+
+    <div class="submit-wrapper">
+
+        <div class="submit-summary">
+
+            <span>
+                <i class="fas fa-boxes-stacked"></i>
+                <b id="footer_articles">0</b>
+                Articles
+            </span>
+
+            <span>
+                <i class="fas fa-weight-hanging"></i>
+                <b id="footer_weight">0.00</b>
+                KG
+            </span>
+
+            <span>
+                <i class="fas fa-cube"></i>
+                <b id="footer_volume">0.00</b>
+                CFT
+            </span>
+
+        </div>
+
+
+        <button
+            type="submit"
+            class="submit-btn"
+            id="create_shipment_btn"
+        >
+
+            <i class="fas fa-floppy-disk"></i>
+
+            <span>
+                Create Shipment
+            </span>
+
+        </button>
+
+    </div>
+
+
+</form>
+
+</div>
+
+
+<!-- =========================================================
+     STYLES
+========================================================= -->
+
+<style>
+
+:root {
+
+    --vt-red: #e10600;
+    --vt-red-dark: #b40000;
+    --vt-red-light: #fff1f0;
+
+    --vt-blue: #0b57d0;
+    --vt-blue-dark: #003ea8;
+    --vt-blue-light: #eff6ff;
+
+    --vt-dark: #071739;
+    --vt-text: #0f172a;
+    --vt-muted: #64748b;
+
+    --vt-bg: #f4f7fb;
+    --vt-surface: #ffffff;
+
+    --vt-border: #e2e8f0;
+    --vt-border-dark: #cbd5e1;
+
+    --vt-success: #16a34a;
+    --vt-warning: #d97706;
+
+    --vt-radius: 14px;
+
+    --vt-shadow:
+        0 6px 20px rgba(15,23,42,.055);
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.shipment-create-page {
+
+    max-width: 1480px;
+    margin: 0 auto;
+    padding-bottom: 110px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+
+/* =========================================================
+   PAGE TOOLBAR
+========================================================= */
+
+.page-toolbar {
+
+    min-height: 76px;
+    padding: 13px 17px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    background: rgba(255,255,255,.97);
+
+    border: 1px solid var(--vt-border);
+    border-radius: var(--vt-radius);
+
+    box-shadow:
+        0 3px 14px rgba(15,23,42,.04);
+}
+
+
+.toolbar-left {
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+
+.toolbar-icon {
+
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    background: var(--vt-red-light);
+    color: var(--vt-red);
+
+    font-size: 17px;
+}
+
+
+.toolbar-kicker {
+
+    margin-bottom: 2px;
+
+    color: var(--vt-red);
+
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: .08em;
+}
+
+
+.page-toolbar h1 {
+
+    margin: 0;
+
+    color: var(--vt-dark);
+
+    font-size: 21px;
+    line-height: 1.15;
+
+    font-weight: 800;
+}
+
+
+.page-toolbar p {
+
+    margin: 3px 0 0;
+
+    color: var(--vt-muted);
+
+    font-size: 10px;
+}
+
+
+.toolbar-right {
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    flex-shrink: 0;
+}
+
+
+.toolbar-status {
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 8px 11px;
+
+    border-radius: 999px;
+
+    background: #f0fdf4;
+    color: #166534;
+
+    font-size: 9px;
+    font-weight: 750;
+}
+
+
+.status-dot {
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #22c55e;
+
+    box-shadow:
+        0 0 0 3px rgba(34,197,94,.12);
+}
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.vt-btn {
+
+    min-height: 39px;
+
+    padding: 0 13px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    border-radius: 8px;
+
+    border: 1px solid transparent;
+
+    font-size: 10px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    transition: .18s ease;
+}
+
+
+.vt-btn-outline {
+
+    color: var(--vt-blue);
+    background: var(--vt-surface);
+    border-color: var(--vt-blue);
+}
+
+
+.vt-btn-outline:hover {
+
+    background: var(--vt-blue-light);
+}
+
+
+.vt-btn-blue {
+
+    color: #fff;
+
+    background: var(--vt-blue);
+    border-color: var(--vt-blue);
+
+    box-shadow:
+        0 4px 12px rgba(11,87,208,.14);
+}
+
+
+.vt-btn-blue:hover {
+
+    background: var(--vt-blue-dark);
+
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   ALERTS
+========================================================= */
+
+.vt-alert {
+
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    padding: 12px 14px;
+
+    border-radius: 10px;
+
+    border: 1px solid;
+
+    font-size: 10px;
+}
+
+
+.vt-alert-success {
+
+    color: #166534;
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+
+.vt-alert-warning {
+
+    color: #92400e;
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+
+
+.vt-alert-error {
+
+    color: #991b1b;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+
+.alert-icon {
+
+    width: 24px;
+    height: 24px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+.alert-content {
+
+    padding-top: 3px;
+}
+
+
+.error-list {
+
+    margin: 7px 0 0;
+    padding-left: 17px;
+}
+
+
+.error-list li {
+
+    margin: 3px 0;
+}
+
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.vt-card {
+
+    position: relative;
+
+    background: var(--vt-surface);
+
+    border: 1px solid var(--vt-border);
+
+    border-radius: var(--vt-radius);
+
+    padding: 20px;
+
+    box-shadow: var(--vt-shadow);
+}
+
+
+.vt-card::before {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 18px;
+
+    width: 3px;
+    height: 30px;
+
+    border-radius: 0 4px 4px 0;
+
+    background: var(--vt-red);
+}
+
+
+.vt-card:nth-of-type(even)::before {
+
+    background: var(--vt-blue);
+}
+
+
+/* =========================================================
+   CARD HEADER
+========================================================= */
+
+.vt-card-header {
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 18px;
+
+    margin-bottom: 19px;
+}
+
+
+.section-heading {
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+}
+
+
+.section-icon {
+
+    width: 39px;
+    height: 39px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    font-size: 13px;
+}
+
+
+.section-icon.red {
+
+    color: var(--vt-red);
+    background: var(--vt-red-light);
+}
+
+
+.section-icon.blue {
+
+    color: var(--vt-blue);
+    background: var(--vt-blue-light);
+}
+
+
+.vt-card-header h2 {
+
+    margin: 0 0 3px;
+
+    color: var(--vt-dark);
+
+    font-size: 15px;
+    line-height: 1.25;
+
+    font-weight: 800;
+}
+
+
+.vt-card-header p {
+
+    margin: 0;
+
+    color: var(--vt-muted);
+
+    font-size: 9px;
+}
+
+
+.section-number {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 28px;
+    height: 24px;
+
+    padding: 0 7px;
+
+    border-radius: 6px;
+
+    color: #64748b;
+
+    background: #f8fafc;
+
+    border: 1px solid var(--vt-border);
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   GRID
+========================================================= */
+
+.vt-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+
+.vt-field {
+
+    min-width: 0;
+
+    position: relative;
+}
+
+
+.vt-field.vt-full {
+
+    grid-column: 1 / -1;
+}
+
+
+.vt-field label {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #334155;
+
+    font-size: 9px;
+    line-height: 1.2;
+
+    font-weight: 750;
+}
+
+
+.vt-field input,
+.vt-field select,
+.vt-field textarea,
+.autocomplete-input {
+
+    width: 100%;
+
+    min-height: 39px;
+
+    padding: 8px 10px;
+
+    color: var(--vt-text);
+
+    background: #fff;
+
+    border: 1px solid var(--vt-border);
+
+    border-radius: 7px;
+
+    outline: none;
+
+    font-family: inherit;
+    font-size: 10px;
+
+    transition:
+        border-color .18s ease,
+        box-shadow .18s ease,
+        background .18s ease;
+}
+
+
+.vt-field textarea {
+
+    min-height: 90px;
+
+    resize: vertical;
+}
+
+
+.vt-field input:hover,
+.vt-field select:hover,
+.vt-field textarea:hover,
+.autocomplete-input:hover {
+
+    border-color: var(--vt-border-dark);
+}
+
+
+.vt-field input:focus,
+.vt-field select:focus,
+.vt-field textarea:focus,
+.autocomplete-input:focus {
+
+    border-color: var(--vt-blue);
+
+    box-shadow:
+        0 0 0 3px rgba(11,87,208,.07);
+}
+
+
+.vt-field input::placeholder,
+.autocomplete-input::placeholder {
+
+    color: #94a3b8;
+}
+
+
+/* =========================================================
+   BILL TO
+========================================================= */
+
+.billto-card {
+
+    border-color: #dbe5f3;
+}
+
+
+.billto-hidden-field {
+
+    display: none;
+}
+
+
+.selected-customer-card {
+
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    margin-top: 2px;
+
+    padding: 11px 13px;
+
+    background: #f8fafc;
+
+    border: 1px solid var(--vt-border);
+
+    border-radius: 9px;
+}
+
+
+.selected-customer-icon {
+
+    width: 36px;
+    height: 36px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 8px;
+
+    background: var(--vt-blue-light);
+
+    color: var(--vt-blue);
+
+    font-size: 12px;
+}
+
+
+.selected-customer-info {
+
+    min-width: 0;
+}
+
+
+.selected-label {
+
+    display: block;
+
+    margin-bottom: 2px;
+
+    color: var(--vt-muted);
+
+    font-size: 8px;
+    font-weight: 650;
+}
+
+
+.selected-customer-info strong {
+
+    display: block;
+
+    color: var(--vt-dark);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+
+.selected-customer-info small {
+
+    display: block;
+
+    margin-top: 2px;
+
+    color: var(--vt-muted);
+
+    font-size: 8px;
+}
+
+
+/* =========================================================
+   ROUTE
+========================================================= */
+
+.route-strip {
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    padding: 11px 13px;
+
+    margin-bottom: 16px;
+
+    border-radius: 9px;
+
+    background: #f8fafc;
+
+    border: 1px solid var(--vt-border);
+}
+
+
+.route-point {
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    min-width: 135px;
+}
+
+
+.route-dot {
+
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+
+    flex-shrink: 0;
+}
+
+
+.route-dot.origin {
+
+    background: var(--vt-red);
+
+    box-shadow:
+        0 0 0 4px var(--vt-red-light);
+}
+
+
+.route-dot.destination {
+
+    background: var(--vt-blue);
+
+    box-shadow:
+        0 0 0 4px var(--vt-blue-light);
+}
+
+
+.route-point strong {
+
+    display: block;
+
+    color: var(--vt-dark);
+
+    font-size: 9px;
+    font-weight: 800;
+}
+
+
+.route-point small {
+
+    color: var(--vt-muted);
+
+    font-size: 8px;
+}
+
+
+.route-line {
+
+    flex: 1;
+
+    height: 1px;
+
+    position: relative;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #cbd5e1 0,
+            #cbd5e1 6px,
+            transparent 6px,
+            transparent 11px
+        );
+
+    text-align: center;
+}
+
+
+.route-line i {
+
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
+    width: 27px;
+    height: 27px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    color: var(--vt-blue);
+
+    background: #fff;
+
+    border: 1px solid var(--vt-border);
+
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   AUTOCOMPLETE
+========================================================= */
+
+.autocomplete-wrapper {
+
+    position: relative;
+}
+
+
+.autocomplete-suggestions {
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+
+    top: calc(100% + 4px);
+
+    z-index: 1000;
+
+    display: none;
+
+    max-height: 280px;
+
+    overflow-y: auto;
+
+    background: #fff;
+
+    border: 1px solid var(--vt-border);
+
+    border-radius: 8px;
+
+    box-shadow:
+        0 12px 30px rgba(15,23,42,.12);
+}
+
+
+.autocomplete-suggestions.open {
+
+    display: block;
+}
+
+
+.suggestion-item {
+
+    padding: 10px 12px;
+
+    border-bottom:
+        1px solid #f1f5f9;
+
+    cursor: pointer;
+
+    transition:
+        background .15s ease;
+}
+
+
+.suggestion-item:last-child {
+
+    border-bottom: none;
+}
+
+
+.suggestion-item:hover,
+.suggestion-item.active {
+
+    background: #f8fafc;
+}
+
+
+.suggestion-company {
+
+    color: var(--vt-dark);
+
+    font-size: 10px;
+
+    font-weight: 750;
+}
+
+
+.suggestion-contact {
+
+    margin-top: 2px;
+
+    color: var(--vt-muted);
+
+    font-size: 8px;
+}
+
+
+.suggestion-id {
+
+    margin-top: 2px;
+
+    color: var(--vt-blue);
+
+    font-size: 7px;
+}
+
+
+.suggestion-gst {
+
+    margin-top: 2px;
+
+    color: #64748b;
+
+    font-size: 7px;
+}
+
+
+.suggestion-empty {
+
+    padding: 13px;
+
+    color: var(--vt-muted);
+
+    text-align: center;
+
+    font-size: 9px;
+}
+
+
+.clear-btn {
+
+    margin-top: 6px;
+
+    min-height: 28px;
+
+    padding: 0 9px;
+
+    border: 1px solid #fecaca;
+
+    border-radius: 6px;
+
+    background: #fff5f5;
+
+    color: var(--vt-red);
+
+    font-size: 8px;
+
+    font-weight: 750;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   CONTENT SUMMARY
+========================================================= */
+
+.content-header {
+
+    align-items: center;
+}
+
+
+.summary-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 10px;
+
+    margin-bottom: 15px;
+}
+
+
+.summary-card {
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 65px;
+
+    padding: 10px 12px;
+
+    border: 1px solid var(--vt-border);
+
+    border-radius: 9px;
+
+    background: #f8fafc;
+}
+
+
+.summary-icon {
+
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+}
+
+
+.summary-icon.red {
+
+    color: var(--vt-red);
+    background: var(--vt-red-light);
+}
+
+
+.summary-icon.blue {
+
+    color: var(--vt-blue);
+    background: var(--vt-blue-light);
+}
+
+
+.summary-card span {
+
+    display: block;
+
+    color: var(--vt-muted);
+
+    font-size: 8px;
+}
+
+
+.summary-card strong {
+
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--vt-dark);
+
+    font-size: 16px;
+
+    line-height: 1;
+
+    font-weight: 800;
+}
+
+
+.summary-card strong small {
+
+    color: var(--vt-muted);
+
+    font-size: 8px;
+
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   DYNAMIC CONTENT ITEM
+========================================================= */
+
+.dimension-items {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+
+.dimension-item {
+
+    padding: 14px;
+
+    background: #fbfdff;
+
+    border: 1px solid var(--vt-border);
+
+    border-radius: 10px;
+}
+
+
+.dimension-item-header {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 13px;
+
+    padding-bottom: 9px;
+
+    border-bottom:
+        1px solid #edf2f7;
+}
+
+
+.dimension-item-title {
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--vt-dark);
+
+    font-size: 10px;
+
+    font-weight: 800;
+}
+
+
+.dimension-item-title i {
+
+    width: 25px;
+    height: 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 6px;
+
+    color: var(--vt-blue);
+
+    background: var(--vt-blue-light);
+
+    font-size: 9px;
+}
+
+
+.remove-dimension-btn {
+
+    width: 27px;
+    height: 27px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #fecaca;
+
+    border-radius: 6px;
+
+    background: #fff5f5;
+
+    color: var(--vt-red);
+
+    cursor: pointer;
+}
+
+
+.remove-dimension-btn:hover {
+
+    background: var(--vt-red);
+
+    color: #fff;
+}
+
+
+.dimension-fields {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(6, minmax(0, 1fr));
+
+    gap: 10px;
+}
+
+
+.dimension-field {
+
+    min-width: 0;
+}
+
+
+.dimension-field label {
+
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #475569;
+
+    font-size: 8px;
+
+    font-weight: 750;
+}
+
+
+.dimension-field input {
+
+    width: 100%;
+    height: 37px;
+
+    padding: 0 9px;
+
+    border: 1px solid var(--vt-border);
+
+    border-radius: 6px;
+
+    background: #fff;
+
+    color: var(--vt-text);
+
+    font-size: 9px;
+
+    outline: none;
+}
+
+
+.dimension-field input:focus {
+
+    border-color: var(--vt-blue);
+
+    box-shadow:
+        0 0 0 3px rgba(11,87,208,.06);
+}
+
+
+.dimension-field .dimension-calculated {
+
+    background: #f1f5f9;
+
+    color: var(--vt-blue);
+
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   SUBMIT
+========================================================= */
+
+.submit-wrapper {
+
+    position: sticky;
+
+    bottom: 12px;
+
+    z-index: 50;
+
+    min-height: 66px;
+
+    padding: 9px 13px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    background:
+        rgba(255,255,255,.96);
+
+    backdrop-filter:
+        blur(12px);
+
+    border: 1px solid var(--vt-border);
+
+    border-radius: 12px;
+
+    box-shadow:
+        0 -5px 20px rgba(15,23,42,.08);
+}
+
+
+.submit-summary {
+
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    color: var(--vt-muted);
+
+    font-size: 9px;
+
+    font-weight: 650;
+}
+
+
+.submit-summary span {
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 5px;
+}
+
+
+.submit-summary i {
+
+    color: var(--vt-blue);
+}
+
+
+.submit-summary b {
+
+    color: var(--vt-dark);
+
+    font-weight: 800;
+}
+
+
+.submit-btn {
+
+    min-width: 190px;
+
+    height: 44px;
+
+    padding: 0 18px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    background: var(--vt-red);
+
+    color: #fff;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 6px 16px rgba(225,6,0,.17);
+
+    transition: .18s ease;
+}
+
+
+.submit-btn:hover {
+
+    background: var(--vt-red-dark);
+
+    transform: translateY(-1px);
+}
+
+
+.submit-btn:disabled {
+
+    opacity: .65;
+
+    cursor: wait;
+
+    transform: none;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .vt-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+
+    .dimension-fields {
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 900px) {
+
+    .page-toolbar {
+
+        align-items: flex-start;
+    }
+
+
+    .toolbar-right {
+
+        flex-direction: column;
+
+        align-items: flex-end;
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    .shipment-create-page {
+
+        gap: 13px;
+
+        padding-bottom: 125px;
+    }
+
+
+    .page-toolbar {
+
+        flex-direction: column;
+
+        border-radius: 11px;
+    }
+
+
+    .toolbar-left {
+
+        width: 100%;
+    }
+
+
+    .toolbar-right {
+
+        width: 100%;
+
+        flex-direction: row;
+
+        align-items: center;
+
+        justify-content: space-between;
+    }
+
+
+    .vt-card {
+
+        padding: 16px;
+
+        border-radius: 12px;
+    }
+
+
+    .vt-grid {
+
+        grid-template-columns: 1fr;
+
+        gap: 13px;
+    }
+
+
+    .vt-field.vt-full {
+
+        grid-column: auto;
+    }
+
+
+    .route-strip {
+
+        gap: 8px;
+    }
+
+
+    .route-point {
+
+        min-width: 0;
+
+        flex: 1;
+    }
+
+
+    .route-line {
+
+        min-width: 35px;
+    }
+
+
+    .summary-grid {
+
+        grid-template-columns: 1fr;
+    }
+
+
+    .dimension-fields {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+
+    .selected-customer-card {
+
+        grid-column: auto;
+    }
+
+
+    .submit-wrapper {
+
+        position: fixed;
+
+        left: 10px;
+        right: 10px;
+
+        bottom: 10px;
+
+        flex-direction: column;
+
+        gap: 8px;
+
+        padding: 9px;
+    }
+
+
+    .submit-summary {
+
+        width: 100%;
+
+        justify-content: center;
+
+        gap: 13px;
+    }
+
+
+    .submit-btn {
+
+        width: 100%;
+
+        min-width: 0;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .page-toolbar h1 {
+
+        font-size: 19px;
+    }
+
+
+    .toolbar-right {
+
+        flex-direction: column;
+
+        align-items: stretch;
+    }
+
+
+    .toolbar-status {
+
+        justify-content: center;
+    }
+
+
+    .toolbar-right .vt-btn {
+
+        width: 100%;
+    }
+
+
+    .dimension-fields {
+
+        grid-template-columns: 1fr;
+    }
+
+
+    .submit-summary {
+
+        font-size: 8px;
+
+        gap: 8px;
+    }
+
+}
+
+</style>
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script>
+
+/* =========================================================
+   CONTENT MANAGER
+========================================================= */
+
+class ContentManager {
+
+    constructor() {
+
+        this.contentIndex = 0;
+
+        this.container =
+            document.getElementById(
+                'dimension_items_container'
+            );
+
+        this.addBtn =
+            document.getElementById(
+                'add_dimension'
+            );
+
+        if (!this.container) return;
+
+        this.addBtn?.addEventListener(
+            'click',
+            () => this.addContentItem()
+        );
+
+        this.addContentItem();
+
+        this.updateSummary();
+    }
+
+
+    addContentItem() {
+
+        const index =
+            this.contentIndex++;
+
+
+        const item =
+            document.createElement('div');
+
+
+        item.className =
+            'dimension-item';
+
+
+        item.dataset.index =
+            index;
+
+
+        item.innerHTML = `
+
+            <div class="dimension-item-header">
+
+                <div class="dimension-item-title">
+
+                    <i class="fas fa-box"></i>
+
+                    <span class="item-number">
+                        Content Item ${index + 1}
+                    </span>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="remove-dimension-btn"
+                    title="Remove item"
+                    aria-label="Remove item"
+                >
+
+                    <i class="fas fa-times"></i>
+
+                </button>
+
+            </div>
+
+
+            <div class="dimension-fields">
+
+
+                <div class="dimension-field">
+
+                    <label>
+                        Count of Boxes
+                    </label>
+
+                    <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        value="1"
+                        required
+                        name="content[${index}][count_of_box]"
+                    >
+
+                </div>
+
+
+                <div class="dimension-field">
+
+                    <label>
+                        Total Weight (KG)
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        required
+                        name="content[${index}][box_weight]"
+                    >
+
+                </div>
+
+
+                <div class="dimension-field">
+
+                    <label>
+                        Length (CM)
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        required
+                        class="length"
+                        name="content[${index}][box_length]"
+                    >
+
+                </div>
+
+
+                <div class="dimension-field">
+
+                    <label>
+                        Width (CM)
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        required
+                        class="width"
+                        name="content[${index}][box_width]"
+                    >
+
+                </div>
+
+
+                <div class="dimension-field">
+
+                    <label>
+                        Height (CM)
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        required
+                        class="height"
+                        name="content[${index}][box_height]"
+                    >
+
+                </div>
+
+
+                <div class="dimension-field">
+
+                    <label>
+                        Volume (CFT)
+                    </label>
+
+                    <input
+                        type="text"
+                        readonly
+                        value="0.00"
+                        class="dimension-calculated volume"
+                    >
+
+                </div>
+
+            </div>
+        `;
+
+
+        this.container.appendChild(item);
+
+        this.attachEvents(item);
+
+        this.renumberItems();
+
+        this.updateSummary();
+
+
+    }
+
+
+    attachEvents(item) {
+
+        item
+            .querySelector(
+                '.remove-dimension-btn'
+            )
+            ?.addEventListener(
+                'click',
+                () => {
+
+                    if (
+                        this.container.children.length <= 1
+                    ) {
+
+                        item
+                            .querySelector(
+                                '[name*="[count_of_box]"]'
+                            )
+                            ?.focus();
+
+                        return;
+                    }
+
+
+                    item.remove();
+
+                    this.renumberItems();
+
+                    this.updateSummary();
+
+                }
+            );
+
+
+        item
+            .querySelectorAll(
+                'input:not(.volume)'
+            )
+            .forEach(input => {
+
+                input.addEventListener(
+                    'input',
+                    () => {
+
+                        this.calculateVolume(item);
+
+                        this.updateSummary();
+
+                    }
+                );
+
+
+                input.addEventListener(
+                    'change',
+                    () => {
+
+                        this.calculateVolume(item);
+
+                        this.updateSummary();
+
+                    }
+                );
+
+            });
+
+    }
+
+
+    calculateVolume(item) {
+
+        const length =
+            parseFloat(
+                item.querySelector('.length')?.value
+            ) || 0;
+
+
+        const width =
+            parseFloat(
+                item.querySelector('.width')?.value
+            ) || 0;
+
+
+        const height =
+            parseFloat(
+                item.querySelector('.height')?.value
+            ) || 0;
+
+        const count =
+            parseFloat(
+                item.querySelector('[name*="[count_of_box]"]')?.value
+            ) || 0;
+
+        // Dimensions are for one box. Calculate total CFT for all boxes.
+        const volumePerBox =
+            (length * width * height) / 28316.8466;
+
+        const totalVolume = volumePerBox * count;
+        const field = item.querySelector('.volume');
+
+        if (field) {
+            // Keep full precision for summary calculations; display 2 decimals.
+            field.dataset.rawVolume = String(totalVolume);
+            field.value = totalVolume.toFixed(2);
+        }
+
+    }
+
+
+    renumberItems() {
+
+        this.container
+            .querySelectorAll('.dimension-item')
+            .forEach(
+                (item, index) => {
+
+                    const title =
+                        item.querySelector(
+                            '.item-number'
+                        );
+
+
+                    if (title) {
+
+                        title.textContent =
+                            `Content Item ${index + 1}`;
+
+                    }
+
+                }
+            );
+
+    }
+
+
+    updateSummary() {
+
+        let totalBoxes = 0;
+
+        let totalWeight = 0;
+
+        let totalVolume = 0;
+
+
+        this.container
+            .querySelectorAll('.dimension-item')
+            .forEach(item => {
+
+                const count =
+                    parseFloat(
+                        item.querySelector(
+                            '[name*="[count_of_box]"]'
+                        )?.value
+                    ) || 0;
+
+
+                const weight =
+                    parseFloat(
+                        item.querySelector(
+                            '[name*="[box_weight]"]'
+                        )?.value
+                    ) || 0;
+
+
+                const volumeField = item.querySelector('.volume');
+                const volume =
+                    parseFloat(volumeField?.dataset.rawVolume) || 0;
+
+
+                totalBoxes += count;
+
+                totalWeight += weight;
+
+                totalVolume += volume;
+
+            });
+
+
+        const setText =
+            (id, value) => {
+
+                const el =
+                    document.getElementById(id);
+
+                if (el) {
+
+                    el.textContent =
+                        value;
+
+                }
+
+            };
+
+
+        setText(
+            'total_boxes',
+            Number.isInteger(totalBoxes)
+                ? totalBoxes
+                : totalBoxes.toFixed(0)
+        );
+
+
+        setText(
+            'total_weight',
+            totalWeight.toFixed(2)
+        );
+
+
+        setText(
+            'total_volume',
+            totalVolume.toFixed(2)
+        );
+
+
+        setText(
+            'footer_articles',
+            Number.isInteger(totalBoxes)
+                ? totalBoxes
+                : totalBoxes.toFixed(0)
+        );
+
+
+        setText(
+            'footer_weight',
+            totalWeight.toFixed(2)
+        );
+
+
+        setText(
+            'footer_volume',
+            totalVolume.toFixed(2)
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   CUSTOMER AUTOCOMPLETE
+   CONSIGNOR / CONSIGNEE / BILL TO
+========================================================= */
+
+class CustomerAutocomplete {
+
+    constructor(config) {
+
+        this.input =
+            document.getElementById(
+                config.inputId
+            );
+
+        this.suggestions =
+            document.getElementById(
+                config.suggestionId
+            );
+
+        this.clearBtn =
+            document.getElementById(
+                config.clearBtnId
+            );
+
+        this.type =
+            config.type;
+
+        this.timeout = null;
+
+        this.controller = null;
+
+        this.customers = [];
+
+        this.activeIndex = -1;
+
+
+        if (!this.input || !this.suggestions) {
+
+            return;
+
+        }
+
+
+        this.init();
+    }
+
+
+    init() {
+
+        this.input.addEventListener(
+            'input',
+            () => {
+
+                clearTimeout(
+                    this.timeout
+                );
+
+                this.activeIndex = -1;
+
+
+                const query =
+                    this.input.value.trim();
+
+
+                if (query.length < 2) {
+
+                    this.hideSuggestions();
+
+                    return;
+
+                }
+
+
+                this.timeout =
+                    setTimeout(
+                        () => this.search(query),
+                        250
+                    );
+
+            }
+        );
+
+
+        this.input.addEventListener(
+            'keydown',
+            event => {
+
+                const items =
+                    this.suggestions.querySelectorAll(
+                        '.suggestion-item[data-index]'
+                    );
+
+
+                if (!items.length) {
+                    return;
+                }
+
+
+                if (
+                    event.key === 'ArrowDown'
+                ) {
+
+                    event.preventDefault();
+
+                    this.activeIndex =
+                        Math.min(
+                            this.activeIndex + 1,
+                            items.length - 1
+                        );
+
+                    this.highlight(items);
+
+                }
+
+
+                else if (
+                    event.key === 'ArrowUp'
+                ) {
+
+                    event.preventDefault();
+
+                    this.activeIndex =
+                        Math.max(
+                            this.activeIndex - 1,
+                            0
+                        );
+
+                    this.highlight(items);
+
+                }
+
+
+                else if (
+                    event.key === 'Enter'
+                ) {
+
+                    if (
+                        this.activeIndex >= 0 &&
+                        this.customers[
+                            this.activeIndex
+                        ]
+                    ) {
+
+                        event.preventDefault();
+
+                        this.selectCustomer(
+                            this.customers[
+                                this.activeIndex
+                            ]
+                        );
+
+                    }
+
+                }
+
+
+                else if (
+                    event.key === 'Escape'
+                ) {
+
+                    this.hideSuggestions();
+
+                }
+
+            }
+        );
+
+
+        document.addEventListener(
+            'click',
+            event => {
+
+                if (
+                    !this.input.contains(
+                        event.target
+                    ) &&
+                    !this.suggestions.contains(
+                        event.target
+                    )
+                ) {
+
+                    this.hideSuggestions();
+
+                }
+
+            }
+        );
+
+
+        this.clearBtn?.addEventListener(
+            'click',
+            () => this.clearSelection()
+        );
+
+    }
+
+
+    async search(query) {
+
+        if (this.controller) {
+
+            this.controller.abort();
+
+        }
+
+
+        this.controller =
+            new AbortController();
+
+
+        try {
+
+            const url =
+                `/api/customer-autocomplete/?term=${encodeURIComponent(query)}`;
+
+
+            const response =
+                await fetch(
+                    url,
+                    {
+                        method: 'GET',
+
+                        headers: {
+                            'X-Requested-With':
+                                'XMLHttpRequest',
+
+                            'Accept':
+                                'application/json'
+                        },
+
+                        signal:
+                            this.controller.signal,
+
+                        cache:
+                            'no-store'
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    `HTTP ${response.status}`
+                );
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            if (Array.isArray(data)) {
+
+                this.customers =
+                    data;
+
+            }
+
+            else if (
+                Array.isArray(data.results)
+            ) {
+
+                this.customers =
+                    data.results;
+
+            }
+
+            else {
+
+                this.customers =
+                    [];
+
+            }
+
+
+            this.renderSuggestions(
+                this.customers
+            );
+
+        }
+
+
+        catch (error) {
+
+            if (
+                error.name === 'AbortError'
+            ) {
+
+                return;
+
+            }
+
+
+            console.error(
+                'Customer autocomplete error:',
+                error
+            );
+
+
+            this.renderMessage(
+                'Unable to load customers'
+            );
+
+        }
+
+    }
+
+
+    renderSuggestions(customers) {
+
+        this.suggestions.innerHTML = '';
+
+
+        if (!customers.length) {
+
+            this.renderMessage(
+                'No customer found'
+            );
+
+            return;
+
+        }
+
+
+        customers.forEach(
+            (customer, index) => {
+
+                const item =
+                    document.createElement(
+                        'div'
+                    );
+
+
+                item.className =
+                    'suggestion-item';
+
+
+                item.dataset.index =
+                    index;
+
+
+                const company =
+                    document.createElement(
+                        'div'
+                    );
+
+
+                company.className =
+                    'suggestion-company';
+
+
+                company.textContent =
+                    this.getCompanyName(
+                        customer
+                    );
+
+
+                const contact =
+                    document.createElement(
+                        'div'
+                    );
+
+
+                contact.className =
+                    'suggestion-contact';
+
+
+                contact.textContent =
+                    this.getContact(
+                        customer
+                    );
+
+
+                const id =
+                    document.createElement(
+                        'div'
+                    );
+
+
+                id.className =
+                    'suggestion-id';
+
+
+                const customerId =
+                    customer.customer_id ||
+                    customer.id ||
+                    customer.pk ||
+                    '';
+
+
+                id.textContent =
+                    customerId
+                        ? `Customer ID: ${customerId}`
+                        : '';
+
+
+                const gst =
+                    document.createElement(
+                        'div'
+                    );
+
+
+                gst.className =
+                    'suggestion-gst';
+
+
+                const gstNumber =
+                    customer.gstn ||
+                    customer.gst ||
+                    customer.gstin ||
+                    customer.gst_number ||
+                    '';
+
+
+                gst.textContent =
+                    gstNumber
+                        ? `GST: ${gstNumber}`
+                        : '';
+
+
+                item.appendChild(company);
+
+
+                if (
+                    contact.textContent.trim()
+                ) {
+
+                    item.appendChild(contact);
+
+                }
+
+
+                if (
+                    id.textContent.trim()
+                ) {
+
+                    item.appendChild(id);
+
+                }
+
+
+                if (
+                    gst.textContent.trim()
+                ) {
+
+                    item.appendChild(gst);
+
+                }
+
+
+                item.addEventListener(
+                    'mousedown',
+                    event => {
+
+                        event.preventDefault();
+
+                        this.selectCustomer(
+                            customer
+                        );
+
+                    }
+                );
+
+
+                this.suggestions.appendChild(
+                    item
+                );
+
+            }
+        );
+
+
+        this.suggestions.style.display =
+            'block';
+
+        this.suggestions.classList.add(
+            'open'
+        );
+
+    }
+
+
+    getCompanyName(customer) {
+
+        return (
+            customer.company_name ||
+            customer.company ||
+            customer.name ||
+            customer.customer_name ||
+            customer.business_name ||
+            ''
+        );
+
+    }
+
+
+    getContactPerson(customer) {
+        return (
+            customer.contact_person ||
+            customer.contact_name ||
+            ''
+        );
+    }
+
+    getContactNumber(customer) {
+        return (
+            customer.contact_number ||
+            customer.phone_number ||
+            customer.phone ||
+            customer.mobile ||
+            ''
+        );
+    }
+
+    // Used in the Bill To customer preview.
+    getContact(customer) {
+        return [this.getContactPerson(customer), this.getContactNumber(customer)]
+            .filter(Boolean).join(' | ');
+    }
+
+
+    getCustomerId(customer) {
+
+        return (
+            customer.customer_id ||
+            customer.id ||
+            customer.pk ||
+            ''
+        );
+
+    }
+
+
+    selectCustomer(customer) {
+
+        if (!customer) {
+            return;
+        }
+
+
+        if (
+            this.type === 'consignor'
+        ) {
+
+            this.fillConsignor(
+                customer
+            );
+
+        }
+
+        else if (
+            this.type === 'consignee'
+        ) {
+
+            this.fillConsignee(
+                customer
+            );
+
+        }
+
+        else if (
+            this.type === 'billto'
+        ) {
+
+            this.fillBillTo(
+                customer
+            );
+
+        }
+
+
+        this.input.value =
+            this.getCompanyName(
+                customer
+            );
+
+
+        this.hideSuggestions();
+
+
+        if (this.clearBtn) {
+
+            this.clearBtn.style.display =
+                'inline-flex';
+
+        }
+
+    }
+
+
+    /* =====================================================
+       BILL TO CUSTOMER
+    ===================================================== */
+
+    fillBillTo(customer) {
+
+        const customerId =
+            this.getCustomerId(
+                customer
+            );
+
+
+        /*
+         * Actual Django ForeignKey field.
+         *
+         * Because the model uses:
+         *
+         * to_field="customer_id"
+         *
+         * the value submitted here must be
+         * CustomerMaster.customer_id.
+         */
+
+        const field =
+            document.getElementById(
+                'id_billto_customer'
+            );
+
+
+        if (field) {
+
+            field.value =
+                customerId;
+
+            field.dispatchEvent(
+                new Event(
+                    'change',
+                    {
+                        bubbles: true
+                    }
+                )
+            );
+
+        }
+
+
+        const selectedCard =
+            document.getElementById(
+                'billto_selected_customer'
+            );
+
+
+        const selectedName =
+            document.getElementById(
+                'billto_selected_name'
+            );
+
+
+        const selectedMeta =
+            document.getElementById(
+                'billto_selected_meta'
+            );
+
+
+        if (selectedName) {
+
+            selectedName.textContent =
+                this.getCompanyName(
+                    customer
+                );
+
+        }
+
+
+        if (selectedMeta) {
+
+            const contact =
+                this.getContact(
+                    customer
+                );
+
+
+            const gst =
+                customer.gstn ||
+                customer.gst ||
+                customer.gstin ||
+                customer.gst_number ||
+                '';
+
+
+            const details = [];
+
+
+            if (customerId) {
+
+                details.push(
+                    `Customer ID: ${customerId}`
+                );
+
+            }
+
+
+            if (contact) {
+
+                details.push(
+                    contact
+                );
+
+            }
+
+
+            if (gst) {
+
+                details.push(
+                    `GST: ${gst}`
+                );
+
+            }
+
+
+            selectedMeta.textContent =
+                details.join(' • ');
+
+        }
+
+
+        if (selectedCard) {
+
+            selectedCard.style.display =
+                'flex';
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CONSIGNOR
+    ===================================================== */
+
+    fillConsignor(customer) {
+
+        this.setField(
+            'consignor_name',
+            this.getCompanyName(customer)
+        );
+
+
+        this.setField(
+            'consignor_address',
+            this.formatAddress(customer)
+        );
+
+
+        this.setField(
+            'consignor_contact_person',
+            this.getContactPerson(customer)
+        );
+
+        this.setField(
+            'consignor_contact',
+            this.getContactNumber(customer)
+        );
+
+
+        this.setField(
+            'consignor_gst',
+            this.getGST(customer)
+        );
+
+    }
+
+
+    /* =====================================================
+       CONSIGNEE
+    ===================================================== */
+
+    fillConsignee(customer) {
+
+        this.setField(
+            'consignee_name',
+            this.getCompanyName(customer)
+        );
+
+
+        this.setField(
+            'consignee_address',
+            this.formatAddress(customer)
+        );
+
+
+        this.setField(
+            'consignee_contact_person',
+            this.getContactPerson(customer)
+        );
+
+        this.setField(
+            'consignee_contact',
+            this.getContactNumber(customer)
+        );
+
+
+        this.setField(
+            'consignee_gst',
+            this.getGST(customer)
+        );
+
+    }
+
+
+    getGST(customer) {
+
+        return (
+            customer.gstn ||
+            customer.gst ||
+            customer.gstin ||
+            customer.gst_number ||
+            ''
+        );
+
+    }
+
+
+    formatAddress(customer) {
+
+        if (
+            customer.address &&
+            typeof customer.address === 'string'
+        ) {
+
+            const parts = [
+
+                customer.address,
+                customer.city,
+                customer.state,
+                customer.pin_code ||
+                customer.pincode
+
+            ];
+
+
+            return parts
+                .filter(
+                    value =>
+                        value !== null &&
+                        value !== undefined &&
+                        String(value).trim() !== ''
+                )
+                .map(
+                    value =>
+                        String(value).trim()
+                )
+                .join(', ');
+
+        }
+
+
+        const parts = [
+
+            customer.address_line_1 ||
+            customer.address1,
+
+            customer.address_line_2 ||
+            customer.address2,
+
+            customer.area ||
+            customer.locality,
+
+            customer.city,
+
+            customer.district,
+
+            customer.state,
+
+            customer.pin_code ||
+            customer.pincode ||
+            customer.zipcode
+
+        ];
+
+
+        return parts
+            .filter(
+                value =>
+                    value !== null &&
+                    value !== undefined &&
+                    String(value).trim() !== ''
+            )
+            .map(
+                value =>
+                    String(value).trim()
+            )
+            .join(', ');
+
+    }
+
+
+    setField(fieldName, value) {
+
+        const field =
+            document.getElementById(
+                `id_${fieldName}`
+            );
+
+
+        if (!field) {
+
+            console.error(
+                `Django field not found: id_${fieldName}`
+            );
+
+            return;
+
+        }
+
+
+        field.value =
+            value !== null &&
+            value !== undefined
+                ? String(value)
+                : '';
+
+
+        field.dispatchEvent(
+            new Event(
+                'input',
+                {
+                    bubbles: true
+                }
+            )
+        );
+
+
+        field.dispatchEvent(
+            new Event(
+                'change',
+                {
+                    bubbles: true
+                }
+            )
+        );
+
+
+        field.classList.add(
+            'auto-filled'
+        );
+
+
+        field.style.transition =
+            'background-color .25s ease';
+
+
+        field.style.backgroundColor =
+            '#eff6ff';
+
+
+        setTimeout(
+            () => {
+
+                field.style.backgroundColor =
+                    '';
+
+            },
+            900
+        );
+
+    }
+
+
+    clearSelection() {
+
+        this.input.value = '';
+
+
+        if (
+            this.type === 'billto'
+        ) {
+
+            const field =
+                document.getElementById(
+                    'id_billto_customer'
+                );
+
+
+            if (field) {
+
+                field.value = '';
+
+                field.dispatchEvent(
+                    new Event(
+                        'change',
+                        {
+                            bubbles: true
+                        }
+                    )
+                );
+
+            }
+
+
+            const card =
+                document.getElementById(
+                    'billto_selected_customer'
+                );
+
+
+            if (card) {
+
+                card.style.display =
+                    'none';
+
+            }
+
+        }
+
+
+        else {
+
+            const prefix =
+                this.type === 'consignor'
+                    ? 'consignor'
+                    : 'consignee';
+
+
+            [
+                'name',
+                'address',
+                'contact_person',
+                'contact',
+                'gst'
+            ].forEach(
+                fieldName => {
+
+                    const field =
+                        document.getElementById(
+                            `id_${prefix}_${fieldName}`
+                        );
+
+
+                    if (field) {
+
+                        field.value =
+                            '';
+
+                        field.classList.remove(
+                            'auto-filled'
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+
+
+        if (this.clearBtn) {
+
+            this.clearBtn.style.display =
+                'none';
+
+        }
+
+
+        this.hideSuggestions();
+
+        this.input.focus();
+
+    }
+
+
+    highlight(items) {
+
+        items.forEach(
+            (item, index) => {
+
+                item.classList.toggle(
+                    'active',
+                    index ===
+                        this.activeIndex
+                );
+
+            }
+        );
+
+
+        if (
+            items[this.activeIndex]
+        ) {
+
+            items[
+                this.activeIndex
+            ].scrollIntoView({
+                block: 'nearest'
+            });
+
+        }
+
+    }
+
+
+    renderMessage(message) {
+
+        this.suggestions.innerHTML = '';
+
+
+        const empty =
+            document.createElement(
+                'div'
+            );
+
+
+        empty.className =
+            'suggestion-empty';
+
+
+        empty.textContent =
+            message;
+
+
+        this.suggestions.appendChild(
+            empty
+        );
+
+
+        this.suggestions.style.display =
+            'block';
+
+        this.suggestions.classList.add(
+            'open'
+        );
+
+    }
+
+
+    hideSuggestions() {
+
+        this.suggestions.style.display =
+            'none';
+
+        this.suggestions.classList.remove(
+            'open'
+        );
+
+        this.activeIndex =
+            -1;
+
+    }
+
+}
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+
+        new ContentManager();
+
+
+        new CustomerAutocomplete({
+
+            inputId:
+                'consignor_search',
+
+            suggestionId:
+                'consignor_suggestions',
+
+            clearBtnId:
+                'clear_consignor',
+
+            type:
+                'consignor'
+
+        });
+
+
+        new CustomerAutocomplete({
+
+            inputId:
+                'consignee_search',
+
+            suggestionId:
+                'consignee_suggestions',
+
+            clearBtnId:
+                'clear_consignee',
+
+            type:
+                'consignee'
+
+        });
+
+
+        /* =================================================
+           BILL TO CUSTOMER
+        ================================================= */
+
+        new CustomerAutocomplete({
+
+            inputId:
+                'billto_customer_search',
+
+            suggestionId:
+                'billto_customer_suggestions',
+
+            clearBtnId:
+                'clear_billto_customer',
+
+            type:
+                'billto'
+
+        });
+
+    }
+);
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,1170 @@
+```html
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Reimbursement Request{% endblock %}
+
+{% block content %}
+
+<style>
+    /* =========================================================
+       CREATE REIMBURSEMENT
+       ========================================================= */
+
+    .reimbursement-create-page {
+        padding: 24px 0 40px;
+    }
+
+    /* Header */
+    .page-header {
+        margin-bottom: 24px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        color: #667085;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: color .2s ease;
+    }
+
+    .back-link:hover {
+        color: #1f6feb;
+    }
+
+    .page-title {
+        margin: 0;
+        color: #172033;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -.4px;
+    }
+
+    .page-subtitle {
+        margin: 6px 0 0;
+        color: #7a8496;
+        font-size: 13px;
+    }
+
+    /* Main Card */
+    .form-card {
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #e8ecf2;
+        border-radius: 12px;
+        box-shadow: 0 4px 18px rgba(20, 35, 60, .05);
+    }
+
+    .form-card-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #edf0f4;
+        background: #fff;
+    }
+
+    .form-card-title {
+        margin: 0;
+        color: #253047;
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .form-card-description {
+        margin: 5px 0 0;
+        color: #8a94a6;
+        font-size: 12px;
+    }
+
+    .form-card-body {
+        padding: 24px 22px;
+    }
+
+    /* Request Type */
+    .section-label {
+        display: block;
+        margin-bottom: 9px;
+        color: #344054;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .required {
+        color: #dc2626;
+    }
+
+    .request-type-wrapper {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .request-type-option {
+        position: relative;
+        flex: 1;
+    }
+
+    .request-type-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .request-type-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 68px;
+        padding: 13px 15px;
+        border: 1px solid #dce2ea;
+        border-radius: 10px;
+        background: #fff;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .request-type-label:hover {
+        border-color: #a9c5f3;
+        background: #fafcff;
+    }
+
+    .request-type-option input:checked + .request-type-label {
+        border-color: #1f6feb;
+        background: #f4f8ff;
+        box-shadow: 0 0 0 2px rgba(31, 111, 235, .08);
+    }
+
+    .type-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border-radius: 9px;
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 17px;
+    }
+
+    .request-type-option input:checked + .request-type-label .type-icon {
+        background: #e5efff;
+        color: #1f6feb;
+    }
+
+    .type-content {
+        min-width: 0;
+    }
+
+    .type-title {
+        display: block;
+        margin-bottom: 3px;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .type-description {
+        display: block;
+        color: #8a94a6;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    /* Fields */
+    .field-group {
+        margin-bottom: 20px;
+    }
+
+    .field-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #344054;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .form-control-custom,
+    .form-select-custom {
+        display: block;
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 12px;
+        border: 1px solid #dce2ea;
+        border-radius: 8px;
+        outline: none;
+        background: #fff;
+        color: #273247;
+        font-size: 13px;
+        transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .form-control-custom::placeholder {
+        color: #a0a8b6;
+    }
+
+    .form-control-custom:focus,
+    .form-select-custom:focus {
+        border-color: #80aef5;
+        box-shadow: 0 0 0 3px rgba(31, 111, 235, .09);
+    }
+
+    textarea.form-control-custom {
+        min-height: 105px;
+        resize: vertical;
+    }
+
+    /* Readonly Employee ID */
+    .employee-id-wrapper {
+        position: relative;
+    }
+
+    .employee-id-wrapper .form-control-custom {
+        padding-right: 42px;
+        background: #f8fafc;
+        color: #344054;
+        font-weight: 600;
+        cursor: not-allowed;
+    }
+
+    .employee-locked-icon {
+        position: absolute;
+        top: 50%;
+        right: 13px;
+        transform: translateY(-50%);
+        color: #8a94a6;
+        font-size: 14px;
+    }
+
+    .field-help {
+        margin-top: 5px;
+        color: #8a94a6;
+        font-size: 11px;
+    }
+
+    /* File Upload */
+    .file-upload-wrapper {
+        position: relative;
+    }
+
+    .file-upload-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 78px;
+        padding: 13px 15px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 9px;
+        background: #fafbfc;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .file-upload-box:hover {
+        border-color: #8bb2ed;
+        background: #f8fbff;
+    }
+
+    .file-upload-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        border-radius: 8px;
+        background: #eef4ff;
+        color: #1f6feb;
+        font-size: 17px;
+    }
+
+    .file-upload-text {
+        min-width: 0;
+    }
+
+    .file-upload-title {
+        display: block;
+        color: #344054;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .file-upload-subtitle {
+        display: block;
+        margin-top: 3px;
+        color: #98a2b3;
+        font-size: 11px;
+    }
+
+    .file-upload-wrapper input[type="file"] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+
+    #fileName {
+        display: none;
+        margin-top: 7px;
+        padding: 7px 10px;
+        border-radius: 6px;
+        background: #f2f4f7;
+        color: #475467;
+        font-size: 11px;
+    }
+
+    /* Amount */
+    .amount-wrapper {
+        position: relative;
+    }
+
+    .amount-symbol {
+        position: absolute;
+        top: 50%;
+        left: 13px;
+        transform: translateY(-50%);
+        color: #667085;
+        font-size: 13px;
+        font-weight: 600;
+        pointer-events: none;
+    }
+
+    .amount-input {
+        padding-left: 30px !important;
+        font-size: 14px !important;
+        font-weight: 600;
+    }
+
+    /* Info Box */
+    .info-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 4px;
+        padding: 12px 14px;
+        border: 1px solid #dbeafe;
+        border-radius: 8px;
+        background: #f5f9ff;
+        color: #526075;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .info-box i {
+        margin-top: 1px;
+        color: #1f6feb;
+        font-size: 14px;
+    }
+
+    /* Footer */
+    .form-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 9px;
+        padding: 16px 22px;
+        border-top: 1px solid #edf0f4;
+        background: #fafbfc;
+    }
+
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+        padding: 0 16px;
+        border: 1px solid #dce2ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #596579;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .btn-cancel:hover {
+        background: #f5f7fa;
+        color: #344054;
+    }
+
+    .btn-submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 8px;
+        background: #1f6feb;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(31, 111, 235, .16);
+        transition: all .2s ease;
+    }
+
+    .btn-submit:hover {
+        background: #185abc;
+        box-shadow: 0 5px 14px rgba(31, 111, 235, .22);
+        transform: translateY(-1px);
+    }
+
+    /* Alert */
+    .form-alert {
+        margin-bottom: 20px;
+        padding: 11px 14px;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 12px;
+    }
+
+    /* Admin employee selector */
+    .admin-employee-field {
+        margin-bottom: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+
+        .reimbursement-create-page {
+            padding: 18px 0 30px;
+        }
+
+        .page-title {
+            font-size: 20px;
+        }
+
+        .form-card-header,
+        .form-card-body,
+        .form-footer {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        .request-type-wrapper {
+            flex-direction: column;
+        }
+
+        .form-footer {
+            flex-direction: column-reverse;
+        }
+
+        .btn-cancel,
+        .btn-submit {
+            width: 100%;
+        }
+
+    }
+</style>
+
+
+<div class="container-fluid reimbursement-create-page">
+
+    <!-- =========================================================
+         PAGE HEADER
+         ========================================================= -->
+
+    <div class="page-header">
+
+        <a href="{% url 'reimbursement_list' %}"
+           class="back-link">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Reimbursements
+
+        </a>
+
+        <h1 class="page-title">
+            Create Reimbursement Request
+        </h1>
+
+        <p class="page-subtitle">
+            Submit an advance or claim for approval
+        </p>
+
+    </div>
+
+
+    <!-- =========================================================
+         FORM CARD
+         ========================================================= -->
+
+    <div class="row justify-content-center">
+
+        <div class="col-12 col-xl-10">
+
+            <div class="form-card">
+
+                <div class="form-card-header">
+
+                    <h2 class="form-card-title">
+                        Request Details
+                    </h2>
+
+                    <p class="form-card-description">
+                        Enter the details of your reimbursement request below.
+                    </p>
+
+                </div>
+
+
+                <form method="post"
+                      enctype="multipart/form-data"
+                      id="reimbursementForm">
+
+                    {% csrf_token %}
+
+
+                    <div class="form-card-body">
+
+                        <!-- =================================================
+                             ERROR MESSAGES
+                             ================================================= -->
+
+                        {% if messages %}
+
+                            {% for message in messages %}
+
+                                <div class="form-alert">
+
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+
+                                    {{ message }}
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% endif %}
+
+
+                        <!-- =================================================
+                             REQUEST TYPE
+                             ================================================= -->
+
+                        <div class="field-group">
+
+                            <label class="section-label">
+
+                                Request Type
+                                <span class="required">*</span>
+
+                            </label>
+
+
+                            <div class="request-type-wrapper">
+
+                                <!-- Advance -->
+
+                                <div class="request-type-option">
+
+                                    <input type="radio"
+                                           name="request_type"
+                                           id="requestAdvance"
+                                           value="ADVANCE"
+                                           {% if form_data.request_type == 'ADVANCE' or not form_data.request_type %}
+                                               checked
+                                           {% endif %}>
+
+                                    <label for="requestAdvance"
+                                           class="request-type-label">
+
+                                        <span class="type-icon">
+
+                                            <i class="bi bi-wallet2"></i>
+
+                                        </span>
+
+                                        <span class="type-content">
+
+                                            <span class="type-title">
+                                                Advance
+                                            </span>
+
+                                            <span class="type-description">
+                                                Request funds in advance for an upcoming expense.
+                                            </span>
+
+                                        </span>
+
+                                    </label>
+
+                                </div>
+
+
+                                <!-- Claim -->
+
+                                <div class="request-type-option">
+
+                                    <input type="radio"
+                                           name="request_type"
+                                           id="requestClaim"
+                                           value="CLAIM"
+                                           {% if form_data.request_type == 'CLAIM' %}
+                                               checked
+                                           {% endif %}>
+
+                                    <label for="requestClaim"
+                                           class="request-type-label">
+
+                                        <span class="type-icon">
+
+                                            <i class="bi bi-receipt"></i>
+
+                                        </span>
+
+                                        <span class="type-content">
+
+                                            <span class="type-title">
+                                                Claim
+                                            </span>
+
+                                            <span class="type-description">
+                                                Claim reimbursement for an expense already incurred.
+                                            </span>
+
+                                        </span>
+
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             EMPLOYEE
+                             ================================================= -->
+
+                        {% if is_admin %}
+
+                            <div class="admin-employee-field">
+
+                                <label for="employee"
+                                       class="field-label">
+
+                                    Employee
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                <select name="employee"
+                                        id="employee"
+                                        class="form-select-custom"
+                                        required>
+
+                                    <option value="">
+                                        Select Employee
+                                    </option>
+
+                                    {% for employee in employees %}
+
+                                        <option value="{{ employee.id }}"
+                                            {% if form_data.employee == employee.id|stringformat:"s" %}
+                                                selected
+                                            {% endif %}>
+
+                                            {% if employee.salary_profile %}
+
+                                                {{ employee.salary_profile.employee_id }}
+
+                                                —
+
+                                            {% endif %}
+
+                                            {{ employee.get_full_name|default:employee.username }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                        {% else %}
+
+                            <!-- Employee ID automatically populated -->
+
+                            <div class="field-group">
+
+                                <label class="field-label">
+                                    Employee ID
+                                </label>
+
+                                <div class="employee-id-wrapper">
+
+                                    <input type="text"
+                                           class="form-control-custom"
+                                           value="{{ request.user.salary_profile.employee_id }}"
+                                           readonly>
+
+                                    <i class="bi bi-lock employee-locked-icon"></i>
+
+                                </div>
+
+                                <div class="field-help">
+
+                                    <i class="bi bi-info-circle me-1"></i>
+
+                                    Employee ID is automatically assigned from your account.
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- =================================================
+                             CATEGORY + AMOUNT
+                             ================================================= -->
+
+                        <div class="row">
+
+                            <!-- Category -->
+
+                            <div class="col-12 col-md-6">
+
+                                <div class="field-group">
+
+                                    <label for="category"
+                                           class="field-label">
+
+                                        Category of Expenses
+                                        <span class="required">*</span>
+
+                                    </label>
+
+                                    <select name="category"
+                                            id="category"
+                                            class="form-select-custom"
+                                            required>
+
+                                        <option value="">
+                                            Select Expense Category
+                                        </option>
+
+                                        <option value="TRAVEL"
+                                            {% if form_data.category == 'TRAVEL' %}
+                                                selected
+                                            {% endif %}>
+                                            Travel
+                                        </option>
+
+                                        <option value="FOOD"
+                                            {% if form_data.category == 'FOOD' %}
+                                                selected
+                                            {% endif %}>
+                                            Food
+                                        </option>
+
+                                        <option value="FUEL"
+                                            {% if form_data.category == 'FUEL' %}
+                                                selected
+                                            {% endif %}>
+                                            Fuel
+                                        </option>
+
+                                        <option value="ACCOMMODATION"
+                                            {% if form_data.category == 'ACCOMMODATION' %}
+                                                selected
+                                            {% endif %}>
+                                            Accommodation
+                                        </option>
+
+                                        <option value="OFFICE"
+                                            {% if form_data.category == 'OFFICE' %}
+                                                selected
+                                            {% endif %}>
+                                            Office Expense
+                                        </option>
+
+                                        <option value="COMMUNICATION"
+                                            {% if form_data.category == 'COMMUNICATION' %}
+                                                selected
+                                            {% endif %}>
+                                            Communication
+                                        </option>
+
+                                        <option value="MEDICAL"
+                                            {% if form_data.category == 'MEDICAL' %}
+                                                selected
+                                            {% endif %}>
+                                            Medical
+                                        </option>
+
+                                        <option value="LOCAL_CONVEYANCE"
+                                            {% if form_data.category == 'LOCAL_CONVEYANCE' %}
+                                                selected
+                                            {% endif %}>
+                                            Local Conveyance
+                                        </option>
+
+                                        <option value="OTHER"
+                                            {% if form_data.category == 'OTHER' %}
+                                                selected
+                                            {% endif %}>
+                                            Other
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- Amount -->
+
+                            <div class="col-12 col-md-6">
+
+                                <div class="field-group">
+
+                                    <label for="amount"
+                                           class="field-label">
+
+                                        Amount
+                                        <span class="required">*</span>
+
+                                    </label>
+
+                                    <div class="amount-wrapper">
+
+                                        <span class="amount-symbol">
+                                            ₹
+                                        </span>
+
+                                        <input type="number"
+                                               name="amount"
+                                               id="amount"
+                                               class="form-control-custom amount-input"
+                                               placeholder="0.00"
+                                               min="0.01"
+                                               step="0.01"
+                                               value="{{ form_data.amount|default:'' }}"
+                                               required>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             DESCRIPTION
+                             ================================================= -->
+
+                        <div class="field-group">
+
+                            <label for="description"
+                                   class="field-label">
+
+                                Description
+                                <span class="required">*</span>
+
+                            </label>
+
+                            <textarea name="description"
+                                      id="description"
+                                      class="form-control-custom"
+                                      placeholder="Describe the purpose of this request..."
+                                      maxlength="1000"
+                                      required>{{ form_data.description|default:'' }}</textarea>
+
+                            <div class="field-help">
+                                Provide a clear description of the expense or purpose of the advance.
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             DOCUMENT
+                             ================================================= -->
+
+                        <div class="field-group">
+
+                            <label for="document_file"
+                                   class="field-label">
+
+                                Supporting Document
+
+                                <span id="documentRequired"
+                                      class="required"
+                                      style="display:none;">
+                                    *
+                                </span>
+
+                            </label>
+
+                            <div class="file-upload-wrapper">
+
+                                <label for="document_file"
+                                       class="file-upload-box">
+
+                                    <span class="file-upload-icon">
+
+                                        <i class="bi bi-cloud-arrow-up"></i>
+
+                                    </span>
+
+                                    <span class="file-upload-text">
+
+                                        <span class="file-upload-title">
+                                            Click to upload document
+                                        </span>
+
+                                        <span class="file-upload-subtitle">
+                                            PDF, JPG, JPEG, PNG • Maximum 10 MB
+                                        </span>
+
+                                    </span>
+
+                                </label>
+
+                                <input type="file"
+                                       name="document_file"
+                                       id="document_file"
+                                       accept=".pdf,.jpg,.jpeg,.png">
+
+                                <div id="fileName"></div>
+
+                            </div>
+
+                            <div class="field-help"
+                                 id="documentHelp">
+
+                                Supporting document is optional for an Advance.
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             REMARKS
+                             ================================================= -->
+
+                        <div class="field-group">
+
+                            <label for="remarks"
+                                   class="field-label">
+
+                                Remarks
+
+                            </label>
+
+                            <textarea name="remarks"
+                                      id="remarks"
+                                      class="form-control-custom"
+                                      placeholder="Add any additional remarks..."
+                                      maxlength="500">{{ form_data.remarks|default:'' }}</textarea>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             INFORMATION
+                             ================================================= -->
+
+                        <div class="info-box">
+
+                            <i class="bi bi-info-circle"></i>
+
+                            <div>
+
+                                After submission, your request will be sent for approval.
+
+                                The status will initially be
+
+                                <strong>Pending for Approval</strong>.
+
+                                Once approved, the status will change to
+
+                                <strong>Approved</strong>.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         FOOTER
+                         ================================================= -->
+
+                    <div class="form-footer">
+
+                        <a href="{% url 'reimbursement_list' %}"
+                           class="btn-cancel">
+
+                            Cancel
+
+                        </a>
+
+                        <button type="submit"
+                                class="btn-submit">
+
+                            <i class="bi bi-send"></i>
+
+                            Submit Request
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =============================================================
+     JAVASCRIPT
+     ============================================================= -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const claimRadio = document.getElementById("requestClaim");
+    const advanceRadio = document.getElementById("requestAdvance");
+
+    const documentInput = document.getElementById("document_file");
+    const documentRequired = document.getElementById("documentRequired");
+    const documentHelp = document.getElementById("documentHelp");
+
+    const fileName = document.getElementById("fileName");
+
+
+    /* =========================================================
+       REQUEST TYPE
+       ========================================================= */
+
+    function updateRequestType() {
+
+        if (claimRadio.checked) {
+
+            documentRequired.style.display = "inline";
+
+            documentHelp.innerHTML =
+                '<i class="bi bi-info-circle me-1"></i>' +
+                'Supporting document is required for a Claim.';
+
+            documentInput.required = true;
+
+        } else {
+
+            documentRequired.style.display = "none";
+
+            documentHelp.innerHTML =
+                '<i class="bi bi-info-circle me-1"></i>' +
+                'Supporting document is optional for an Advance.';
+
+            documentInput.required = false;
+        }
+
+    }
+
+
+    if (claimRadio) {
+        claimRadio.addEventListener(
+            "change",
+            updateRequestType
+        );
+    }
+
+    if (advanceRadio) {
+        advanceRadio.addEventListener(
+            "change",
+            updateRequestType
+        );
+    }
+
+
+    updateRequestType();
+
+
+    /* =========================================================
+       FILE NAME
+       ========================================================= */
+
+    if (documentInput) {
+
+        documentInput.addEventListener(
+            "change",
+            function () {
+
+                if (this.files.length > 0) {
+
+                    const selectedFile = this.files[0];
+
+                    fileName.style.display = "block";
+
+                    fileName.innerHTML =
+                        '<i class="bi bi-paperclip me-1"></i>' +
+                        selectedFile.name;
+
+                } else {
+
+                    fileName.style.display = "none";
+                    fileName.innerHTML = "";
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       FORM SUBMIT PROTECTION
+       ========================================================= */
+
+    const form = document.getElementById(
+        "reimbursementForm"
+    );
+
+    const submitButton = form.querySelector(
+        ".btn-submit"
+    );
+
+    form.addEventListener(
+        "submit",
+        function () {
+
+            submitButton.disabled = true;
+
+            submitButton.innerHTML =
+                '<span class="spinner-border spinner-border-sm me-1"></span>' +
+                'Submitting...';
+
+        }
+    );
+
+});
+
+</script>
+
+{% endblock %}

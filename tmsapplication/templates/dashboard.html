@@ -1,0 +1,1317 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Dashboard - {{ company.name|default:"Company Name" }}
+{% endblock %}
+
+{% block page_title %}
+    Dashboard
+{% endblock %}
+
+{% block breadcrumb %}
+    Dashboard
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* =========================================================
+   DASHBOARD
+========================================================= */
+
+.dashboard {
+    width: 100%;
+}
+
+
+/* =========================================================
+   WELCOME CARD
+========================================================= */
+
+.dashboard-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+
+    padding: 24px 26px;
+    margin-bottom: 20px;
+
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+
+.welcome-content {
+    min-width: 0;
+}
+
+
+.welcome-content h2 {
+    margin: 0 0 6px;
+
+    color: #1f2937;
+
+    font-size: 24px;
+    font-weight: 700;
+
+    line-height: 1.3;
+}
+
+
+.welcome-content p {
+    margin: 0;
+
+    color: #6b7280;
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+.welcome-meta {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+
+.welcome-date {
+    color: #374151;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+.welcome-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    margin-top: 7px;
+
+    padding: 5px 10px;
+
+    background: #eff6ff;
+    color: #2563eb;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   STATISTICS
+========================================================= */
+
+.dashboard-stats {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 16px;
+
+    margin-bottom: 20px;
+}
+
+
+.dashboard-stat {
+    position: relative;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    padding: 18px 20px;
+
+    box-shadow: 0 2px 7px rgba(0,0,0,.04);
+
+    transition:
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+
+.dashboard-stat:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 5px 15px rgba(0,0,0,.07);
+}
+
+
+.stat-content {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+}
+
+
+.stat-label {
+    margin-bottom: 7px;
+
+    color: #6b7280;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+.stat-value {
+    color: #1f2937;
+
+    font-size: 25px;
+    font-weight: 700;
+
+    line-height: 1.1;
+}
+
+
+.stat-icon {
+    width: 44px;
+    height: 44px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #eff6ff;
+    color: #2563eb;
+
+    border-radius: 10px;
+
+    font-size: 18px;
+}
+
+
+/* =========================================================
+   STAT TREND
+========================================================= */
+
+.stat-trend {
+    display: inline-flex;
+
+    align-items: center;
+    gap: 4px;
+
+    margin-top: 10px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+.trend-positive {
+    color: #16a34a;
+}
+
+
+.trend-negative {
+    color: #dc2626;
+}
+
+
+/* =========================================================
+   MAIN GRID
+========================================================= */
+
+.dashboard-grid {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.7fr)
+        minmax(280px, 1fr);
+
+    gap: 20px;
+
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.dashboard-card {
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 7px rgba(0,0,0,.04);
+
+    overflow: hidden;
+}
+
+
+.card-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 17px 20px;
+
+    border-bottom: 1px solid #eef0f2;
+}
+
+
+.card-header h3 {
+    margin: 0;
+
+    color: #1f2937;
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+
+.card-header p {
+    margin: 3px 0 0;
+
+    color: #9ca3af;
+
+    font-size: 11px;
+}
+
+
+.card-body {
+    padding: 0;
+}
+
+
+/* =========================================================
+   RECENT SHIPMENTS
+========================================================= */
+
+.shipment-table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+
+.shipment-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    font-size: 12px;
+}
+
+
+.shipment-table th {
+    padding: 11px 15px;
+
+    background: #f8fafc;
+
+    color: #6b7280;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-align: left;
+
+    white-space: nowrap;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+
+.shipment-table td {
+    padding: 12px 15px;
+
+    color: #374151;
+
+    border-bottom: 1px solid #f1f5f9;
+
+    white-space: nowrap;
+}
+
+
+.shipment-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+
+.shipment-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+
+.consignment-number {
+    color: #2563eb;
+
+    font-weight: 700;
+}
+
+
+.shipment-date {
+    color: #6b7280;
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.status-badge {
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 4px 9px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+.status-delivered {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+
+.status-transit {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+
+.status-booked {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+
+.status-default {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+
+/* =========================================================
+   FLEET
+========================================================= */
+
+.fleet-body {
+    padding: 20px;
+}
+
+
+.fleet-summary {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+}
+
+
+.fleet-value {
+    color: #1f2937;
+
+    font-size: 27px;
+    font-weight: 700;
+}
+
+
+.fleet-label {
+    margin-top: 3px;
+
+    color: #6b7280;
+
+    font-size: 11px;
+}
+
+
+.fleet-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #eff6ff;
+    color: #2563eb;
+
+    border-radius: 10px;
+}
+
+
+/* Progress */
+
+.progress-container {
+    margin-top: 12px;
+}
+
+
+.progress-label {
+    display: flex;
+
+    justify-content: space-between;
+
+    margin-bottom: 7px;
+
+    color: #6b7280;
+
+    font-size: 11px;
+}
+
+
+.progress-bar {
+    height: 7px;
+
+    background: #e5e7eb;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+}
+
+
+.progress-fill {
+    height: 100%;
+
+    background: #1abcfe;
+
+    border-radius: 10px;
+
+    transition: width .4s ease;
+}
+
+
+/* =========================================================
+   QUICK ACTIONS
+========================================================= */
+
+.quick-actions {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 10px;
+
+    padding: 18px 20px;
+}
+
+
+.quick-action {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 11px;
+
+    background: #f8fafc;
+
+    border: 1px solid #eef0f2;
+
+    border-radius: 8px;
+
+    color: #374151;
+
+    text-decoration: none;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+
+.quick-action:hover {
+    background: #eff6ff;
+
+    border-color: #bfdbfe;
+
+    transform: translateY(-1px);
+}
+
+
+.quick-action-icon {
+    width: 30px;
+    height: 30px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+
+    color: #2563eb;
+
+    border-radius: 7px;
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.dashboard-empty {
+    padding: 35px 20px;
+
+    text-align: center;
+
+    color: #9ca3af;
+
+    font-size: 12px;
+}
+
+
+.dashboard-empty i {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 24px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .dashboard-stats {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .dashboard-welcome {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        padding: 20px;
+    }
+
+
+    .welcome-meta {
+        width: 100%;
+
+        text-align: left;
+    }
+
+
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+    }
+
+
+    .dashboard-stat {
+        padding: 16px;
+    }
+
+
+    .quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+
+    .card-header {
+        padding: 15px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .welcome-content h2 {
+        font-size: 20px;
+    }
+
+
+    .stat-value {
+        font-size: 22px;
+    }
+
+
+    .shipment-table {
+        min-width: 600px;
+    }
+
+}
+
+</style>
+
+
+<div class="dashboard">
+
+
+    <!-- =====================================================
+         WELCOME
+    ====================================================== -->
+
+    <div class="dashboard-welcome">
+
+        <div class="welcome-content">
+
+            <h2>
+                {{ user_greeting }},
+                {{ request.user.first_name|default:request.user.username }}
+            </h2>
+
+            <p>
+                Welcome to {{ company.name|default:"Company Name" }}.
+                Monitor your transport operations from one place.
+            </p>
+
+        </div>
+
+
+        <div class="welcome-meta">
+
+            <div class="welcome-date">
+
+                <i class="fas fa-calendar-day"></i>
+
+                {{ current_date|date:"d M Y" }}
+
+            </div>
+
+
+            <div class="welcome-role">
+
+                <i class="fas fa-user-shield"></i>
+
+                {{ request.user.role|default:"User" }}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         STATISTICS
+    ====================================================== -->
+
+    <div class="dashboard-stats">
+
+
+        <!-- TOTAL -->
+
+        <div class="dashboard-stat">
+
+            <div class="stat-content">
+
+                <div>
+
+                    <div class="stat-label">
+                        Total Shipments
+                    </div>
+
+                    <div class="stat-value">
+
+                        {{ shipment_stats.total_shipments.current|default:"0" }}
+
+                    </div>
+
+
+                    {% if shipment_stats.total_shipments.change is not None %}
+
+                    <div class="
+                        stat-trend
+                        {% if shipment_stats.total_shipments.trend == 'positive' %}
+                            trend-positive
+                        {% else %}
+                            trend-negative
+                        {% endif %}
+                    ">
+
+                        {% if shipment_stats.total_shipments.trend == 'positive' %}
+                            <i class="fas fa-arrow-up"></i>
+                        {% else %}
+                            <i class="fas fa-arrow-down"></i>
+                        {% endif %}
+
+                        {{ shipment_stats.total_shipments.change }}%
+
+                        <span>vs last month</span>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="stat-icon">
+
+                    <i class="fas fa-box"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- IN TRANSIT -->
+
+        <div class="dashboard-stat">
+
+            <div class="stat-content">
+
+                <div>
+
+                    <div class="stat-label">
+                        In Transit
+                    </div>
+
+                    <div class="stat-value">
+
+                        {{ shipment_stats.in_transit.current|default:"0" }}
+
+                    </div>
+
+
+                    {% if shipment_stats.in_transit.change is not None %}
+
+                    <div class="
+                        stat-trend
+                        {% if shipment_stats.in_transit.trend == 'positive' %}
+                            trend-positive
+                        {% else %}
+                            trend-negative
+                        {% endif %}
+                    ">
+
+                        {% if shipment_stats.in_transit.trend == 'positive' %}
+                            <i class="fas fa-arrow-up"></i>
+                        {% else %}
+                            <i class="fas fa-arrow-down"></i>
+                        {% endif %}
+
+                        {{ shipment_stats.in_transit.change }}%
+
+                        <span>vs last month</span>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="stat-icon">
+
+                    <i class="fas fa-truck"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- DELIVERED -->
+
+        <div class="dashboard-stat">
+
+            <div class="stat-content">
+
+                <div>
+
+                    <div class="stat-label">
+                        Delivered
+                    </div>
+
+                    <div class="stat-value">
+
+                        {{ shipment_stats.delivered.current|default:"0" }}
+
+                    </div>
+
+
+                    {% if shipment_stats.delivered.change is not None %}
+
+                    <div class="
+                        stat-trend
+                        {% if shipment_stats.delivered.trend == 'positive' %}
+                            trend-positive
+                        {% else %}
+                            trend-negative
+                        {% endif %}
+                    ">
+
+                        {% if shipment_stats.delivered.trend == 'positive' %}
+                            <i class="fas fa-arrow-up"></i>
+                        {% else %}
+                            <i class="fas fa-arrow-down"></i>
+                        {% endif %}
+
+                        {{ shipment_stats.delivered.change }}%
+
+                        <span>vs last month</span>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="stat-icon">
+
+                    <i class="fas fa-circle-check"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- PENDING -->
+
+        <div class="dashboard-stat">
+
+            <div class="stat-content">
+
+                <div>
+
+                    <div class="stat-label">
+                        Pending POD
+                    </div>
+
+                    <div class="stat-value">
+
+                        {{ shipment_stats.pending.current|default:"0" }}
+
+                    </div>
+
+
+                    {% if shipment_stats.pending.change is not None %}
+
+                    <div class="
+                        stat-trend
+                        {% if shipment_stats.pending.trend == 'positive' %}
+                            trend-positive
+                        {% else %}
+                            trend-negative
+                        {% endif %}
+                    ">
+
+                        {% if shipment_stats.pending.trend == 'positive' %}
+                            <i class="fas fa-arrow-up"></i>
+                        {% else %}
+                            <i class="fas fa-arrow-down"></i>
+                        {% endif %}
+
+                        {{ shipment_stats.pending.change }}%
+
+                        <span>vs last month</span>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="stat-icon">
+
+                    <i class="fas fa-file-circle-check"></i>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ====================================================== -->
+
+    <div class="dashboard-grid">
+
+
+        <!-- =================================================
+             RECENT SHIPMENTS
+        ================================================== -->
+
+        <div class="dashboard-card">
+
+            <div class="card-header">
+
+                <div>
+
+                    <h3>
+                        Recent Shipments
+                    </h3>
+
+                    <p>
+                        Latest shipment activity
+                    </p>
+
+                </div>
+
+
+                <a
+                    href="{% url 'shipment_list' %}"
+                    class="quick-action"
+                    style="
+                        padding:6px 10px;
+                        background:#eff6ff;
+                        border:none;
+                        color:#2563eb;
+                    "
+                >
+
+                    View All
+
+                    <i class="fas fa-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+
+            <div class="card-body">
+
+                <div class="shipment-table-wrapper">
+
+                    <table class="shipment-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Consignment
+                                </th>
+
+                                <th>
+                                    Date
+                                </th>
+
+                                <th>
+                                    Origin
+                                </th>
+
+                                <th>
+                                    Destination
+                                </th>
+
+                                <th>
+                                    Status
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for shipment in recent_shipments %}
+
+                            <tr>
+
+                                <td class="consignment-number">
+
+                                    {{ shipment.consignment_no|default:"—" }}
+
+                                </td>
+
+
+                                <td class="shipment-date">
+
+                                    {% if shipment.date %}
+                                        {{ shipment.date|date:"d M Y" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    {{ shipment.origin|default:"—" }}
+
+                                </td>
+
+
+                                <td>
+
+                                    {{ shipment.destination|default:"—" }}
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if shipment.status|lower == "delivered" %}
+
+                                        <span class="status-badge status-delivered">
+                                            Delivered
+                                        </span>
+
+                                    {% elif shipment.status|lower == "in transit" or shipment.status|lower == "in-transit" %}
+
+                                        <span class="status-badge status-transit">
+                                            In Transit
+                                        </span>
+
+                                    {% elif shipment.status|lower == "booked" %}
+
+                                        <span class="status-badge status-booked">
+                                            Booked
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-default">
+                                            {{ shipment.status|default:"—" }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td
+                                    colspan="5"
+                                    class="dashboard-empty"
+                                >
+
+                                    <i class="fas fa-box-open"></i>
+
+                                    No recent shipments found.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             FLEET UTILIZATION
+        ================================================== -->
+
+        <div class="dashboard-card">
+
+            <div class="card-header">
+
+                <div>
+
+                    <h3>
+                        Fleet Utilization
+                    </h3>
+
+                    <p>
+                        Current fleet overview
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="fleet-body">
+
+                <div class="fleet-summary">
+
+                    <div>
+
+                        <div class="fleet-value">
+
+                            {{ fleet_utilization.percentage|default:"0" }}%
+
+                        </div>
+
+                        <div class="fleet-label">
+
+                            Fleet utilization
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="fleet-icon">
+
+                        <i class="fas fa-truck"></i>
+
+                    </div>
+
+                </div>
+
+
+                <div class="progress-container">
+
+                    <div class="progress-label">
+
+                        <span>
+                            Utilization
+                        </span>
+
+                        <strong>
+                            {{ fleet_utilization.percentage|default:"0" }}%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="progress-bar">
+
+                        <div
+                            class="progress-fill"
+                            style="
+                                width:
+                                {{ fleet_utilization.percentage|default:'0' }}%;
+                            "
+                        ></div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         QUICK ACTIONS
+    ====================================================== -->
+
+   {% if quick_actions %}
+
+    <div class="dashboard-card">
+
+        <div class="card-header">
+
+            <div>
+
+                <h3>
+                    Quick Actions
+                </h3>
+
+                <p>
+                    Frequently used operations
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="quick-actions">
+
+            {% for action in quick_actions %}
+
+                {% if action.available %}
+
+                    <a
+                        href="{% url action.url %}"
+                        class="quick-action"
+                    >
+
+                        <span class="quick-action-icon">
+
+                            <i class="{{ action.icon|default:'fas fa-arrow-right' }}"></i>
+
+                        </span>
+
+
+                        <span>
+
+                            {{ action.name|default:"Open" }}
+
+                        </span>
+
+                    </a>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+</div>
+
+{% endblock %}

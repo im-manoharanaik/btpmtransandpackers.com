@@ -1,0 +1,1884 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reimbursements{% endblock %}
+
+{% block content %}
+
+<style>
+    /* =========================================================
+       REIMBURSEMENT PAGE
+       ========================================================= */
+
+    .reimbursement-page {
+        padding: 24px 0 40px;
+    }
+
+
+    /* =========================================================
+       PAGE HEADER
+       ========================================================= */
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .page-title-wrap {
+        min-width: 0;
+    }
+
+    .page-title {
+        margin: 0;
+        color: #172033;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.4px;
+    }
+
+    .page-subtitle {
+        margin: 6px 0 0;
+        color: #7a8496;
+        font-size: 13px;
+    }
+
+    .btn-create-request {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 17px;
+        border: 0;
+        border-radius: 9px;
+        background: #1f6feb;
+        color: #fff !important;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(31, 111, 235, 0.18);
+        transition: all 0.2s ease;
+    }
+
+    .btn-create-request:hover {
+        background: #185abc;
+        color: #fff !important;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(31, 111, 235, 0.22);
+    }
+
+
+    /* =========================================================
+       SUMMARY CARDS
+       ========================================================= */
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .summary-card {
+        position: relative;
+        overflow: hidden;
+        padding: 18px;
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(20, 35, 60, 0.045);
+    }
+
+    .summary-card::after {
+        content: "";
+        position: absolute;
+        right: -28px;
+        bottom: -32px;
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: #f4f7fb;
+    }
+
+    .summary-label {
+        position: relative;
+        z-index: 1;
+        margin-bottom: 8px;
+        color: #7a8496;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: .45px;
+    }
+
+    .summary-value {
+        position: relative;
+        z-index: 1;
+        color: #172033;
+        font-size: 23px;
+        line-height: 1;
+        font-weight: 700;
+    }
+
+    .summary-card.pending .summary-value {
+        color: #a16207;
+    }
+
+    .summary-card.approved .summary-value {
+        color: #15803d;
+    }
+
+
+    /* =========================================================
+       FILTER CARD
+       ========================================================= */
+
+    .filter-card {
+        overflow: hidden;
+        margin-bottom: 22px;
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(20, 35, 60, 0.045);
+    }
+
+    .filter-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 54px;
+        padding: 0 18px;
+        border-bottom: 1px solid #edf0f4;
+        cursor: pointer;
+        user-select: none;
+        transition: background .2s ease;
+    }
+
+    .filter-header:hover {
+        background: #fafcff;
+    }
+
+    .filter-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 0;
+        color: #253047;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .filter-title > i {
+        color: #1f6feb;
+        font-size: 15px;
+    }
+
+    .filter-active-dot {
+        display: none;
+        width: 7px;
+        height: 7px;
+        margin-left: 2px;
+        border-radius: 50%;
+        background: #1f6feb;
+    }
+
+    .filter-active-dot.show {
+        display: inline-block;
+    }
+
+
+    /* =========================================================
+       COLLAPSE / EXPAND BUTTON
+       ========================================================= */
+
+    .filter-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        border: 1px solid #dce2ea;
+        border-radius: 7px;
+        background: #fff;
+        color: #526075;
+        transition: all .2s ease;
+    }
+
+    .filter-toggle:hover {
+        border-color: #9dbdf0;
+        background: #f3f7fd;
+        color: #1f6feb;
+    }
+
+    .filter-toggle i {
+        display: block;
+        font-size: 14px;
+        line-height: 1;
+        transition: transform .25s ease;
+    }
+
+    .filter-card.collapsed .filter-toggle i {
+        transform: rotate(180deg);
+    }
+
+
+    /* =========================================================
+       FILTER BODY
+       ========================================================= */
+
+    .filter-body {
+        max-height: 300px;
+        overflow: hidden;
+        padding: 16px 18px;
+        opacity: 1;
+        transition:
+            max-height .25s ease,
+            padding .25s ease,
+            opacity .2s ease;
+    }
+
+    .filter-card.collapsed .filter-body {
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        opacity: 0;
+    }
+
+
+    /* =========================================================
+       FILTER ROW
+       ========================================================= */
+
+    .filter-row {
+        display: flex;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+        width: 100%;
+    }
+
+    .filter-field {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .filter-field.status-field {
+        flex: 0 0 220px;
+    }
+
+    .filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+    }
+
+    .filter-label {
+        display: block;
+        margin-bottom: 6px;
+        color: #4b5567;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .filter-control {
+        display: block;
+        width: 100%;
+        height: 40px;
+        padding: 8px 12px;
+        border: 1px solid #dce2ea;
+        border-radius: 8px;
+        outline: none;
+        background: #fff;
+        color: #273247;
+        font-size: 12px;
+        transition:
+            border-color .2s ease,
+            box-shadow .2s ease;
+    }
+
+    .filter-control::placeholder {
+        color: #a0a8b6;
+    }
+
+    .filter-control:hover {
+        border-color: #c8d0dc;
+    }
+
+    .filter-control:focus {
+        border-color: #80aef5;
+        box-shadow: 0 0 0 3px rgba(31, 111, 235, .09);
+    }
+
+    select.filter-control {
+        cursor: pointer;
+    }
+
+
+    /* =========================================================
+       FILTER BUTTONS
+       ========================================================= */
+
+    .btn-filter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 40px;
+        padding: 0 15px;
+        border: 0;
+        border-radius: 8px;
+        background: #1f6feb;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all .2s ease;
+    }
+
+    .btn-filter:hover {
+        background: #185abc;
+        box-shadow: 0 4px 10px rgba(31, 111, 235, .16);
+    }
+
+    .btn-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 40px;
+        padding: 0 13px;
+        border: 1px solid #dce2ea;
+        border-radius: 8px;
+        background: #fff;
+        color: #596579;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all .2s ease;
+    }
+
+    .btn-reset:hover {
+        background: #f7f9fc;
+        color: #273247;
+        border-color: #cbd3df;
+    }
+
+
+    /* =========================================================
+       TABLE CARD
+       ========================================================= */
+
+    .table-card {
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 12px;
+        box-shadow: 0 3px 14px rgba(20, 35, 60, 0.045);
+    }
+
+    .table-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+    .table-title {
+        margin: 0;
+        color: #253047;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .request-count {
+        color: #7a8496;
+        font-size: 12px;
+    }
+
+    .table-topbar-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-download-report {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 0 13px;
+        border: 1px solid #15803d;
+        border-radius: 8px;
+        background: #15803d;
+        color: #fff !important;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .btn-download-report:hover {
+        border-color: #166534;
+        background: #166534;
+        color: #fff !important;
+        box-shadow: 0 4px 10px rgba(21, 128, 61, .16);
+        transform: translateY(-1px);
+    }
+
+    .btn-download-report:focus-visible {
+        outline: 3px solid rgba(21, 128, 61, .22);
+        outline-offset: 2px;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .reimbursement-table {
+        width: 100%;
+        min-width: 1180px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+
+    /* =========================================================
+       TABLE HEADER
+       ========================================================= */
+
+    .reimbursement-table thead th {
+        padding: 13px 14px;
+        border-bottom: 1px solid #e5e9ef;
+        background: #f8fafc;
+        color: #697386;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .45px;
+        white-space: nowrap;
+    }
+
+    .reimbursement-table thead th:first-child {
+        padding-left: 18px;
+    }
+
+
+    /* =========================================================
+       TABLE BODY
+       ========================================================= */
+
+    .reimbursement-table tbody td {
+        padding: 14px;
+        border-bottom: 1px solid #eef1f5;
+        color: #344054;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .reimbursement-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .reimbursement-table tbody tr {
+        transition: background .15s ease;
+    }
+
+    .reimbursement-table tbody tr:hover {
+        background: #fafcff;
+    }
+
+    .reimbursement-table tbody td:first-child {
+        padding-left: 18px;
+    }
+
+
+    /* =========================================================
+       REQUEST ID
+       ========================================================= */
+
+    .request-id {
+        display: inline-block;
+        color: #1f6feb;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .request-id:hover {
+        text-decoration: underline;
+    }
+
+    .request-type {
+        display: block;
+        margin-top: 3px;
+        color: #8a94a6;
+        font-size: 11px;
+    }
+
+
+    /* =========================================================
+       CREATED DATE / TIME
+       ========================================================= */
+
+    .created-date {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        white-space: nowrap;
+    }
+
+    .created-date-value {
+        color: #344054;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .created-time-value {
+        color: #8a94a6;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+
+    /* =========================================================
+       EMPLOYEE
+       ========================================================= */
+
+    .employee-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .employee-id {
+        color: #344054;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .employee-name {
+        color: #8a94a6;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+
+    /* =========================================================
+       DESCRIPTION
+       ========================================================= */
+
+    .description-cell {
+        max-width: 240px;
+    }
+
+    .description-text {
+        overflow: hidden;
+        color: #4b5567;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+
+    /* =========================================================
+       DOCUMENT
+       ========================================================= */
+
+    .document-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border: 1px solid #dce2ea;
+        border-radius: 7px;
+        background: #fff;
+        color: #526075;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all .2s ease;
+    }
+
+    .document-btn:hover {
+        border-color: #aeb8c7;
+        background: #f8fafc;
+        color: #1f2937;
+    }
+
+    .no-document {
+        color: #a0a8b6;
+    }
+
+
+    /* =========================================================
+       AMOUNT
+       ========================================================= */
+
+    .amount {
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .amount.advance {
+        color: #dc2626;
+    }
+
+    .amount.claim {
+        color: #15803d;
+    }
+
+
+    /* =========================================================
+       STATUS
+       ========================================================= */
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .status-pending {
+        color: #a16207;
+        background: #fef9c3;
+    }
+
+    .status-approved {
+        color: #15803d;
+        background: #dcfce7;
+    }
+
+    .status-default {
+        color: #64748b;
+        background: #f1f5f9;
+    }
+
+
+    /* =========================================================
+       ACTION / VIEW BUTTON
+       ========================================================= */
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid #dce2ea;
+        border-radius: 7px;
+        background: #fff;
+        color: #526075;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all .2s ease;
+    }
+
+    .action-btn:hover {
+        border-color: #9dbdf0;
+        background: #f3f7fd;
+        color: #1f6feb;
+    }
+
+    .action-btn i {
+        font-size: 15px;
+        line-height: 1;
+    }
+
+
+    /* =========================================================
+       EMPTY STATE
+       ========================================================= */
+
+    .empty-state {
+        padding: 60px 20px !important;
+        text-align: center;
+    }
+
+    .empty-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 58px;
+        height: 58px;
+        margin-bottom: 14px;
+        border-radius: 50%;
+        background: #f4f7fb;
+        color: #8a94a6;
+        font-size: 24px;
+    }
+
+    .empty-title {
+        margin: 0 0 5px;
+        color: #344054;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .empty-text {
+        margin: 0 0 18px;
+        color: #8a94a6;
+        font-size: 12px;
+    }
+
+    .empty-create {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 13px;
+        border-radius: 7px;
+        background: #1f6feb;
+        color: #fff !important;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 1100px) {
+
+        .filter-row {
+            gap: 9px;
+        }
+
+        .filter-field.status-field {
+            flex: 0 0 180px;
+        }
+
+        .btn-filter,
+        .btn-reset {
+            padding-left: 11px;
+            padding-right: 11px;
+        }
+
+    }
+
+
+    @media (max-width: 768px) {
+
+        .reimbursement-page {
+            padding: 18px 0 30px;
+        }
+
+        .page-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .page-title {
+            font-size: 20px;
+        }
+
+        .btn-create-request {
+            width: 100%;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .summary-card {
+            padding: 15px;
+        }
+
+        .filter-body {
+            max-height: 500px;
+            padding: 15px;
+        }
+
+        .filter-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-field,
+        .filter-field.status-field {
+            flex: 1 1 auto;
+            width: 100%;
+        }
+
+        .filter-actions {
+            width: 100%;
+        }
+
+        .btn-filter,
+        .btn-reset {
+            flex: 1;
+        }
+
+        .table-topbar {
+            padding: 14px 15px;
+            align-items: flex-start;
+            gap: 12px;
+            flex-direction: column;
+        }
+
+        .table-topbar-actions {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+    }
+
+
+    @media (max-width: 480px) {
+
+        .page-title {
+            font-size: 19px;
+        }
+
+        .page-subtitle {
+            font-size: 12px;
+        }
+
+        .filter-header {
+            padding: 0 15px;
+        }
+
+    }
+
+</style>
+
+
+<div class="container-fluid reimbursement-page">
+
+    <!-- =========================================================
+         PAGE HEADER
+         ========================================================= -->
+
+    <div class="page-header">
+
+        <div class="page-title-wrap">
+
+            <h1 class="page-title">
+                Reimbursements
+            </h1>
+
+            <p class="page-subtitle">
+                Manage employee advances and expense claims
+            </p>
+
+        </div>
+
+
+        <a href="{% url 'reimbursement_create' %}"
+           class="btn-create-request">
+
+            <i class="bi bi-plus-lg"></i>
+
+            Create Request
+
+        </a>
+
+    </div>
+
+
+    <!-- =========================================================
+         SUMMARY CARDS
+         ========================================================= -->
+
+    <div class="summary-grid">
+
+        <!-- Total -->
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                Total Requests
+            </div>
+
+            <div class="summary-value">
+                {{ total_count|default:reimbursements|length }}
+            </div>
+
+        </div>
+
+
+        <!-- Pending -->
+
+        <div class="summary-card pending">
+
+            <div class="summary-label">
+                Pending Approval
+            </div>
+
+            <div class="summary-value">
+                {{ pending_count|default:"0" }}
+            </div>
+
+        </div>
+
+
+        <!-- Approved -->
+
+        <div class="summary-card approved">
+
+            <div class="summary-label">
+                Approved
+            </div>
+
+            <div class="summary-value">
+                {{ approved_count|default:"0" }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         FILTER CARD
+         ========================================================= -->
+
+    <div class="filter-card"
+         id="reimbursementFilterCard">
+
+        <!-- Filter Header -->
+
+        <div class="filter-header"
+             id="filterHeader"
+             role="button"
+             tabindex="0"
+             aria-expanded="true"
+             aria-controls="filterBody">
+
+            <h2 class="filter-title">
+
+                <i class="bi bi-funnel"></i>
+
+                Filter Requests
+
+                <span class="filter-active-dot"
+                      id="filterActiveDot">
+                </span>
+
+            </h2>
+
+
+            <!-- COLLAPSE / EXPAND ICON -->
+
+            <span class="filter-toggle"
+                  title="Collapse / Expand Filters"
+                  aria-label="Collapse or expand filters">
+
+                <i class="bi bi-chevron-up"
+                   id="filterToggleIcon">
+                </i>
+
+            </span>
+
+        </div>
+
+
+        <!-- Filter Body -->
+
+        <div class="filter-body"
+             id="filterBody">
+
+            <form method="get" action="{% url 'reimbursement_list' %}">
+
+                <div class="filter-row">
+
+                    <!-- =================================================
+                         REQUEST ID
+                         ================================================= -->
+
+                    <div class="filter-field">
+
+                        <label for="request_id"
+                               class="filter-label">
+
+                            Request ID
+
+                        </label>
+
+                        <input type="text"
+                               id="request_id"
+                               name="request_id"
+                               class="filter-control"
+                               placeholder="Search Request ID"
+                               value="{{ request.GET.request_id|default:'' }}">
+
+                    </div>
+
+
+                    <!-- =================================================
+                         EMPLOYEE ID
+                         ================================================= -->
+
+                    <div class="filter-field">
+
+                        <label for="employee_name"
+                               class="filter-label">
+
+                            Employee Name
+
+                        </label>
+
+                        <input type="text"
+                               id="employee_name"
+                               name="employee_name"
+                               class="filter-control"
+                               list="employeeNameSuggestions"
+                               placeholder="Type or select employee name"
+                               autocomplete="off"
+                               value="{{ request.GET.employee_name|default:'' }}">
+
+                        <datalist id="employeeNameSuggestions">
+                            {% for employee in employee_suggestions %}
+                                <option value="{{ employee.get_full_name|default:employee.username }}"></option>
+                            {% endfor %}
+                        </datalist>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         DATE RANGE: CREATED DATE
+                         ================================================= -->
+
+                    <div class="filter-field">
+
+                        <label for="date_from" class="filter-label">
+                            From Date
+                        </label>
+
+                        <input type="date"
+                               id="date_from"
+                               name="date_from"
+                               class="filter-control"
+                               value="{{ date_from|default:'' }}">
+
+                    </div>
+
+                    <div class="filter-field">
+
+                        <label for="date_to" class="filter-label">
+                            To Date
+                        </label>
+
+                        <input type="date"
+                               id="date_to"
+                               name="date_to"
+                               class="filter-control"
+                               value="{{ date_to|default:'' }}">
+
+                    </div>
+
+
+                    <!-- =================================================
+                         REQUEST TYPE: ADVANCE / CLAIM
+                         ================================================= -->
+
+                    <div class="filter-field status-field">
+
+                        <label for="request_type" class="filter-label">
+                            Request Type
+                        </label>
+
+                        <select id="request_type"
+                                name="request_type"
+                                class="filter-control">
+
+                            <option value="">
+                                All Types
+                            </option>
+
+                            <option value="ADVANCE"
+                                {% if request.GET.request_type == 'ADVANCE' %}
+                                    selected
+                                {% endif %}>
+                                Advance
+                            </option>
+
+                            <option value="CLAIM"
+                                {% if request.GET.request_type == 'CLAIM' %}
+                                    selected
+                                {% endif %}>
+                                Claim
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         STATUS
+                         ================================================= -->
+
+                    <div class="filter-field status-field">
+
+                        <label for="status"
+                               class="filter-label">
+
+                            Status
+
+                        </label>
+
+                        <select id="status"
+                                name="status"
+                                class="filter-control">
+
+                            <option value="">
+                                All Status
+                            </option>
+
+                            <option value="PENDING"
+                                {% if request.GET.status == 'PENDING' %}
+                                    selected
+                                {% endif %}>
+
+                                Pending for Approval
+
+                            </option>
+
+                            <option value="APPROVED"
+                                {% if request.GET.status == 'APPROVED' %}
+                                    selected
+                                {% endif %}>
+                                Approved
+                            </option>
+
+                            <option value="REJECTED"
+                                {% if request.GET.status == 'REJECTED' %}
+                                    selected
+                                {% endif %}>
+                                Rejected
+                            </option>
+
+                            <option value="Settled"
+                                {% if request.GET.status == 'Settled' %}
+                                    selected
+                                {% endif %}>
+                                Settled
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         ACTIONS
+                         ================================================= -->
+
+                    <div class="filter-actions">
+
+                        <button type="submit"
+                                class="btn-filter">
+
+                            <i class="bi bi-search"></i>
+
+                            Apply
+
+                        </button>
+
+
+                        <a href="{% url 'reimbursement_list' %}"
+                           class="btn-reset">
+
+                            <i class="bi bi-arrow-counterclockwise"></i>
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         TABLE
+         ========================================================= -->
+
+    <div class="table-card">
+
+        <!-- Table Header -->
+
+        <div class="table-topbar">
+
+            <h2 class="table-title">
+                Reimbursement Requests
+            </h2>
+
+            <div class="table-topbar-actions">
+
+                <span class="request-count">
+
+                    {{ reimbursements|length }}
+                    request{{ reimbursements|length|pluralize }}
+
+                </span>
+
+                <button type="button"
+                        class="btn-download-report"
+                        id="downloadReimbursementReport"
+                        title="Download the currently displayed reimbursement report as CSV">
+
+                    <i class="bi bi-download"></i>
+                    Download Report
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- Table -->
+
+        <div class="table-wrap">
+
+            <table class="reimbursement-table">
+
+                <thead>
+
+                    <tr>
+
+                        <!-- REQUEST ID -->
+
+                        <th>
+                            Request ID
+                        </th>
+
+
+                        <!-- CREATED DATE & TIME -->
+
+                        <th>
+                            Created Date &amp; Time
+                        </th>
+
+
+                        <!-- EMPLOYEE -->
+
+                        <th>
+                            Employee ID
+                        </th>
+
+
+                        <!-- CATEGORY -->
+
+                        <th>
+                            Category of Expenses
+                        </th>
+
+
+                        <!-- DESCRIPTION -->
+
+                        <th>
+                            Description
+                        </th>
+
+
+                        <!-- DOCUMENT -->
+
+                        <th>
+                            Document File
+                        </th>
+
+
+                        <!-- AMOUNT -->
+
+                        <th class="text-end">
+                            Amount
+                        </th>
+
+
+                        <!-- STATUS -->
+
+                        <th>
+                            Status
+                        </th>
+
+
+                        <!-- ACTION -->
+
+                        <th class="text-center">
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for reimbursement in reimbursements %}
+
+                    <tr>
+
+                        <!-- =================================================
+                             REQUEST ID
+                             ================================================= -->
+
+                        <td>
+
+                            <a href="{% url 'reimbursement_detail' reimbursement.request_id %}"
+                               class="request-id">
+
+                                {{ reimbursement.request_id }}
+
+                            </a>
+
+
+                            <span class="request-type">
+
+                                {% if reimbursement.request_type == 'ADVANCE' %}
+
+                                    Advance
+
+                                {% elif reimbursement.request_type == 'CLAIM' %}
+
+                                    Claim
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- =================================================
+                             CREATED DATE & TIME
+                             ================================================= -->
+
+                        <td>
+
+                            {% if reimbursement.created_at %}
+
+                                <div class="created-date">
+
+                                    <span class="created-date-value">
+
+                                        {{ reimbursement.created_at|date:"d-M-Y" }}
+
+                                    </span>
+
+                                    <span class="created-time-value">
+
+                                        {{ reimbursement.created_at|date:"h:i A" }}
+
+                                    </span>
+
+                                </div>
+
+                            {% else %}
+
+                                <span class="no-document">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             EMPLOYEE ID
+                             ================================================= -->
+
+                        <td>
+
+                            <div class="employee-info">
+
+                                <span class="employee-id">
+
+                                    {% if reimbursement.employee.salary_profile %}
+
+                                        {{ reimbursement.employee.salary_profile.employeeid }}
+
+                                    {% else %}
+
+                                        EMP-{{ reimbursement.employee.id }}
+
+                                    {% endif %}
+
+                                </span>
+
+
+                                <span class="employee-name">
+
+                                    {{ reimbursement.employee.get_full_name|default:reimbursement.employee.username }}
+
+                                </span>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- =================================================
+                             CATEGORY
+                             ================================================= -->
+
+                        <td>
+
+                            {{ reimbursement.get_category_display }}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             DESCRIPTION
+                             ================================================= -->
+
+                        <td class="description-cell">
+
+                            <div class="description-text"
+                                 title="{{ reimbursement.description }}">
+
+                                {{ reimbursement.description }}
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- =================================================
+                             DOCUMENT
+                             ================================================= -->
+
+                        <td>
+
+                            {% if reimbursement.document_file %}
+
+                                <a href="{{ reimbursement.document_file.url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="document-btn">
+
+                                    <i class="bi bi-paperclip"></i>
+
+                                    View File
+
+                                </a>
+
+                            {% else %}
+
+                                <span class="no-document">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             AMOUNT
+                             ================================================= -->
+
+                        <td class="text-end">
+
+                            {% if reimbursement.request_type == 'ADVANCE' %}
+
+                                <span class="amount advance">
+
+                                    − ₹{{ reimbursement.amount|floatformat:2 }}
+
+                                </span>
+
+                            {% elif reimbursement.request_type == 'CLAIM' %}
+
+                                <span class="amount claim">
+
+                                    + ₹{{ reimbursement.amount|floatformat:2 }}
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="amount">
+
+                                    ₹{{ reimbursement.amount|floatformat:2 }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             STATUS
+                             ================================================= -->
+
+                        <td>
+
+                            {% if reimbursement.status == 'PENDING' %}
+
+                                <span class="status-badge status-pending">
+
+                                    Pending for Approval
+
+                                </span>
+
+                            {% elif reimbursement.status == 'APPROVED' %}
+
+                                <span class="status-badge status-approved">
+
+                                    Approved
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-default">
+
+                                    {{ reimbursement.get_status_display }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             ACTION / VIEW
+                             ================================================= -->
+
+                        <td class="text-center">
+
+                            <a href="{% url 'reimbursement_detail' reimbursement.request_id %}"
+                               class="action-btn"
+                               title="View Request"
+                               aria-label="View Request">
+
+                                <i class="bi-eye"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <!-- =================================================
+                         EMPTY STATE
+                         ================================================= -->
+
+                    <tr>
+
+                        <td colspan="9"
+                            class="empty-state">
+
+                            <div class="empty-icon">
+
+                                <i class="bi bi-receipt"></i>
+
+                            </div>
+
+
+                            <h3 class="empty-title">
+
+                                No reimbursement requests found
+
+                            </h3>
+
+
+                            <p class="empty-text">
+
+                                No requests match your current filters.
+
+                            </p>
+
+
+                            <a href="{% url 'reimbursement_create' %}"
+                               class="empty-create">
+
+                                <i class="bi bi-plus-lg"></i>
+
+                                Create Request
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =============================================================
+     FILTER COLLAPSE / EXPAND
+     ============================================================= -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const filterCard =
+        document.getElementById("reimbursementFilterCard");
+
+    const filterHeader =
+        document.getElementById("filterHeader");
+
+    const filterActiveDot =
+        document.getElementById("filterActiveDot");
+
+
+    /* =========================================================
+       COLLAPSE / EXPAND
+       ========================================================= */
+
+    function toggleFilter() {
+
+        const collapsed =
+            filterCard.classList.toggle("collapsed");
+
+        filterHeader.setAttribute(
+            "aria-expanded",
+            String(!collapsed)
+        );
+
+    }
+
+
+    filterHeader.addEventListener(
+        "click",
+        toggleFilter
+    );
+
+
+    /* =========================================================
+       KEYBOARD ACCESSIBILITY
+       ========================================================= */
+
+    filterHeader.addEventListener(
+        "keydown",
+        function (event) {
+
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+
+                event.preventDefault();
+
+                toggleFilter();
+
+            }
+
+        }
+    );
+
+
+    /* =========================================================
+       ACTIVE FILTER INDICATOR
+       ========================================================= */
+
+    const requestId =
+        document.getElementById("request_id");
+
+    const employeeName =
+        document.getElementById("employee_name");
+
+    const requestType =
+        document.getElementById("request_type");
+
+    const status =
+        document.getElementById("status");
+
+    const dateFrom =
+        document.getElementById("date_from");
+
+    const dateTo =
+        document.getElementById("date_to");
+
+
+    function checkActiveFilters() {
+
+        const hasFilter =
+            requestId.value.trim() !== "" ||
+            employeeName.value.trim() !== "" ||
+            requestType.value !== "" ||
+            status.value !== "" ||
+            dateFrom.value !== "" ||
+            dateTo.value !== "";
+
+
+        if (hasFilter) {
+
+            filterActiveDot.classList.add("show");
+
+        } else {
+
+            filterActiveDot.classList.remove("show");
+
+        }
+
+    }
+
+
+    requestId.addEventListener(
+        "input",
+        checkActiveFilters
+    );
+
+
+    employeeName.addEventListener(
+        "input",
+        checkActiveFilters
+    );
+
+
+    requestType.addEventListener(
+        "change",
+        checkActiveFilters
+    );
+
+
+    status.addEventListener(
+        "change",
+        checkActiveFilters
+    );
+
+    dateFrom.addEventListener(
+        "change",
+        checkActiveFilters
+    );
+
+    dateTo.addEventListener(
+        "change",
+        checkActiveFilters
+    );
+
+
+    checkActiveFilters();
+
+    /* =========================================================
+       DOWNLOAD REPORT (CSV)
+       Exports the rows currently shown in the reimbursement table.
+       ========================================================= */
+
+    const downloadReportButton =
+        document.getElementById("downloadReimbursementReport");
+
+    if (downloadReportButton) {
+        downloadReportButton.addEventListener("click", function () {
+            const table = document.querySelector(".reimbursement-table");
+
+            if (!table) {
+                alert("Reimbursement table was not found.");
+                return;
+            }
+
+            const csvEscape = function (value) {
+                const cleaned = String(value ?? "")
+                    .replace(/\s+/g, " ")
+                    .trim();
+                return '"' + cleaned.replace(/"/g, '""') + '"';
+            };
+
+            const rows = [];
+            const headerCells = Array.from(table.querySelectorAll("thead th"));
+            rows.push(headerCells.map(cell => csvEscape(cell.innerText)).join(","));
+
+            const bodyRows = Array.from(table.querySelectorAll("tbody tr"));
+            let exportedCount = 0;
+
+            bodyRows.forEach(function (row) {
+                // Skip the empty-state row when there are no requests.
+                if (row.querySelector(".empty-state")) return;
+
+                const cells = Array.from(row.querySelectorAll("td"));
+                if (!cells.length) return;
+
+                const values = cells.map(function (cell, index) {
+                    // Export useful text instead of the icon-only Action column.
+                    if (index === cells.length - 1) {
+                        const link = cell.querySelector("a[href]");
+                        return link ? "View Request" : cell.innerText;
+                    }
+                    return cell.innerText;
+                });
+
+                rows.push(values.map(csvEscape).join(","));
+                exportedCount += 1;
+            });
+
+            if (exportedCount === 0) {
+                alert("There are no reimbursement requests to download.");
+                return;
+            }
+
+            const csvContent = "\uFEFF" + rows.join("\r\n");
+            const blob = new Blob([csvContent], {
+                type: "text/csv;charset=utf-8;"
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const now = new Date();
+            const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+
+            link.href = url;
+            link.download = "reimbursement_report_" + today + ".csv";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        });
+    }
+
+});
+
+</script>
+
+{% endblock %}

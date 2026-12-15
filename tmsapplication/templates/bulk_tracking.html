@@ -1,0 +1,2250 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<div class="tracking-container">
+    <!-- Search Form -->
+    <div class="search-section">
+        <form method="get" action="{% url 'bulk_tracking' %}" class="search-form" id="trackingForm">
+            <div class="form-group">
+                <label for="consignments" class="form-label">
+                    <i class="fas fa-barcode" aria-hidden="true"></i>
+                    Consignment Numbers
+                </label>
+                <div class="input-wrapper">
+                    <textarea
+                        name="consignments"
+                        id="consignments"
+                        rows="3"
+                        class="form-input"
+                        placeholder="Enter consignment numbers separated by space, comma, or new lines&#10;Example: 25000000001, 25000000002, 25000000003"
+                        aria-describedby="consignments-help">{{ request.GET.consignments }}</textarea>
+                    <div class="input-counter">
+                        <span id="consignment-count">0</span> consignments
+                    </div>
+                </div>
+                <small id="consignments-help" class="form-help">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    Separate multiple consignment numbers with spaces, commas, or new lines
+                </small>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn-track" id="trackBtn">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <span class="btn-text">Track Shipments</span>
+                    <div class="btn-loader" style="display: none;">
+                        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                    </div>
+                </button>
+                <button type="button" class="btn-clear" id="clearBtn">
+                    <i class="fas fa-eraser" aria-hidden="true"></i> Clear
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-section" id="results">
+        {% if request.GET.consignments %}
+            <div class="results-header">
+                <h2>
+                    <i class="fas fa-list-alt" aria-hidden="true"></i>
+                    Tracking Results
+                    <span class="results-count">({{ shipments|length }} found)</span>
+                </h2>
+                {% if shipments %}
+                <div class="results-actions">
+                    <button class="btn-expand-all" id="expandAllBtn">
+                        <i class="fas fa-expand-alt" aria-hidden="true"></i> Expand All
+                    </button>
+                    <button class="btn-collapse-all" id="collapseAllBtn" style="display: none;">
+                        <i class="fas fa-compress-alt" aria-hidden="true"></i> Collapse All
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        {% for shipment in shipments %}
+        <article class="shipment-card" data-shipment="{{ shipment.consignment_no }}">
+            <header class="card-header status-{{ shipment.status|lower|slugify }}">
+                <div class="header-left">
+                    <h3 class="consignment-number">
+                        <i class="fas fa-box" aria-hidden="true"></i>
+                        {{ shipment.consignment_no }}
+                    </h3>
+                    <div class="status-info">
+                        <span class="status-badge">
+                            <i class="status-icon fas
+                                {% if shipment.status == 'Delivered' %}fa-check-circle
+                                {% elif shipment.status == 'In Transit' %}fa-truck-moving
+                                {% else %}fa-clock{% endif %}" aria-hidden="true"></i>
+                            {{ shipment.status|default:"Booked" }}
+                        </span>
+                        <span class="shipment-date">{{ shipment.delivery_date|date:"d M Y" }}</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="route-summary">
+                        <span class="route-text">
+                            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                            {{ shipment.origin|truncatechars:15 }} → {{ shipment.destination|truncatechars:15 }}
+                        </span>
+                    </div>
+                    <button class="toggle-btn"
+                            onclick="toggleShipmentDetails({{ forloop.counter }})"
+                            aria-expanded="false"
+                            aria-label="Toggle shipment details for {{ shipment.consignment_no }}">
+                        <i class="fas fa-chevron-down" id="toggle-icon-{{ forloop.counter }}" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </header>
+
+            <div id="details-{{ forloop.counter }}" class="card-body" style="display: none;">
+                <!-- Tab Navigation -->
+                <nav class="tab-nav" role="tablist">
+                    <button class="tab-btn active"
+                            onclick="showTab({{ forloop.counter }}, 'overview')"
+                            role="tab"
+                            aria-selected="true"
+                            id="overview-{{ forloop.counter }}"
+                            type="button">
+                        <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+                        Overview
+                    </button>
+                    <button class="tab-btn"
+                            onclick="showTab({{ forloop.counter }}, 'parties')"
+                            role="tab"
+                            aria-selected="false"
+                            id="parties-{{ forloop.counter }}"
+                            type="button">
+                        <i class="fas fa-users" aria-hidden="true"></i>
+                        Parties
+                    </button>
+                    <button class="tab-btn"
+                            onclick="showTab({{ forloop.counter }}, 'summary')"
+                            role="tab"
+                            aria-selected="false"
+                            id="summary-{{ forloop.counter }}"
+                            type="button">
+                        <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                        Summary
+                    </button>
+                </nav>
+
+                <!-- Overview Tab -->
+                <div id="overview-panel-{{ forloop.counter }}" class="tab-panel active">
+                    <div class="overview-grid">
+                        <div class="detail-group">
+                            <h4><i class="fas fa-route" aria-hidden="true"></i> Route Information</h4>
+                            <div class="detail-row">
+                                <span class="label">Origin</span>
+                                <span class="value">{{ shipment.origin }} - {{ shipment.origin_pin }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Destination</span>
+                                <span class="value">{{ shipment.destination }} - {{ shipment.destination_pin }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Vehicle</span>
+                                <span class="value">{{ shipment.vehicle_no|default:"Not Assigned" }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Driver</span>
+                                <span class="value">{{ shipment.driver_details|default:"Not Assigned" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-group">
+                            <h4><i class="fas fa-cog" aria-hidden="true"></i> Service Details</h4>
+                            <div class="detail-row">
+                                <span class="label">Shipment Type</span>
+                                <span class="value">{{ shipment.shipment_type|default:"-" }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Pack Type</span>
+                                <span class="value">{{ shipment.pack_type|default:"-" }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Payment Mode</span>
+                                <span class="value">{{ shipment.payment_mode|default:"-" }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Est. Delivery</span>
+                                <span class="value">{{ shipment.estimated_delivery_date|date:"d M Y"|default:"-" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-group">
+                            <h4><i class="fas fa-file-invoice" aria-hidden="true"></i> Document References</h4>
+                            <div class="detail-row">
+                                <span class="label">Invoice No</span>
+                                <span class="value">{{ shipment.invoice_ref_number|default:"-" }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">E-Way Bill</span>
+                                <span class="value">{{ shipment.ewaybill_number|default:"-" }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">SO Number</span>
+                                <span class="value">{{ shipment.so_number|default:"-" }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="label">Freight</span>
+                                <span class="value">₹{{ shipment.freight|floatformat:0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parties Tab -->
+                <div id="parties-panel-{{ forloop.counter }}" class="tab-panel">
+                    <div class="parties-grid">
+                        <div class="party-card">
+                            <h4><i class="fas fa-user" aria-hidden="true"></i> Consignor (Sender)</h4>
+                            <div class="party-details">
+                                <div class="party-row">
+                                    <span class="party-label">Name</span>
+                                    <span class="party-value">{{ shipment.consignor_name }}</span>
+                                </div>
+                                <div class="party-row">
+                                    <span class="party-label">Address</span>
+                                    <span class="party-value">{{ shipment.consignor_address }}</span>
+                                </div>
+                                <div class="party-row">
+                                    <span class="party-label">GST</span>
+                                    <span class="party-value">{{ shipment.consignor_gst|default:"Not Provided" }}</span>
+                                </div>
+                                <div class="party-row">
+                                    <span class="party-label">Contact</span>
+                                    <span class="party-value">
+                                        <a href="tel:{{ shipment.consignor_contact }}" class="contact-link">
+                                            <i class="fas fa-phone" aria-hidden="true"></i>
+                                            {{ shipment.consignor_contact }}
+                                        </a>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="party-card">
+                            <h4><i class="fas fa-user-check" aria-hidden="true"></i> Consignee (Receiver)</h4>
+                            <div class="party-details">
+                                <div class="party-row">
+                                    <span class="party-label">Name</span>
+                                    <span class="party-value">{{ shipment.consignee_name }}</span>
+                                </div>
+                                <div class="party-row">
+                                    <span class="party-label">Address</span>
+                                    <span class="party-value">{{ shipment.consignee_address }}</span>
+                                </div>
+                                <div class="party-row">
+                                    <span class="party-label">GST</span>
+                                    <span class="party-value">{{ shipment.consignee_gst|default:"Not Provided" }}</span>
+                                </div>
+                                <div class="party-row">
+                                    <span class="party-label">Contact</span>
+                                    <span class="party-value">
+                                        <a href="tel:{{ shipment.consignee_contact }}" class="contact-link">
+                                            <i class="fas fa-phone" aria-hidden="true"></i>
+                                            {{ shipment.consignee_contact }}
+                                        </a>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Tab -->
+                <div id="summary-panel-{{ forloop.counter }}" class="tab-panel">
+                    <div class="summary-grid">
+                        <div class="summary-card">
+                            <div class="summary-icon">
+                                <i class="fas fa-boxes" aria-hidden="true"></i>
+                            </div>
+                            <div class="summary-info">
+                                <span class="summary-label">Articles</span>
+                                <span class="summary-value">{{ shipment.no_article }}</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="summary-icon">
+                                <i class="fas fa-weight-hanging" aria-hidden="true"></i>
+                            </div>
+                            <div class="summary-info">
+                                <span class="summary-label">Actual Weight</span>
+                                <span class="summary-value">{{ shipment.actual_weight }} kg</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="summary-icon">
+                                <i class="fas fa-balance-scale" aria-hidden="true"></i>
+                            </div>
+                            <div class="summary-info">
+                                <span class="summary-label">Charged Weight</span>
+                                <span class="summary-value">{{ shipment.charged_weight }} kg</span>
+                            </div>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-icon">
+                                <i class="fas fa-rupee-sign" aria-hidden="true"></i>
+                            </div>
+                            <div class="summary-info">
+                                <span class="summary-label">Declared Value</span>
+                                <span class="summary-value">₹{{ shipment.value|floatformat:0 }}</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="summary-icon">
+                                <i class="fas fa-money-bill-wave" aria-hidden="true"></i>
+                            </div>
+                            <div class="summary-info">
+                                <span class="summary-label">Freight Charges</span>
+                                <span class="summary-value">₹{{ shipment.freight|floatformat:0 }}</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-card">
+                            <div class="summary-icon">
+                                <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                            </div>
+                            <div class="summary-info">
+                                <span class="summary-label">Est. Delivery</span>
+                                <span class="summary-value">{{ shipment.estimated_delivery_date|date:"d M Y"|default:"-" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="no-results">
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <h4>No Shipments Found</h4>
+            <p>Please check your consignment numbers and try again.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+// Toggle shipment details
+function toggleShipmentDetails(counter) {
+    const detailsElement = document.getElementById('details-' + counter);
+    const iconElement = document.getElementById('toggle-icon-' + counter);
+    const toggleBtn = iconElement?.closest('.toggle-btn');
+
+    if (!detailsElement || !iconElement) return;
+
+    if (detailsElement.style.display === 'none' || detailsElement.style.display === '') {
+        detailsElement.style.display = 'block';
+        iconElement.className = 'fas fa-chevron-up';
+        toggleBtn?.setAttribute('aria-expanded', 'true');
+    } else {
+        detailsElement.style.display = 'none';
+        iconElement.className = 'fas fa-chevron-down';
+        toggleBtn?.setAttribute('aria-expanded', 'false');
+    }
+}
+
+// Show specific tab
+function showTab(counter, tabName) {
+    // Hide all tab panels for this shipment
+    const allPanels = document.querySelectorAll(`#details-${counter} .tab-panel`);
+    allPanels.forEach(panel => {
+        panel.classList.remove('active');
+        panel.style.display = 'none';
+    });
+
+    // Remove active class from all tab buttons for this shipment
+    const allTabs = document.querySelectorAll(`#details-${counter} .tab-btn`);
+    allTabs.forEach(tab => {
+        tab.classList.remove('active');
+        tab.setAttribute('aria-selected', 'false');
+    });
+
+    // Show selected tab panel
+    const selectedPanel = document.getElementById(`${tabName}-panel-${counter}`);
+    if (selectedPanel) {
+        selectedPanel.classList.add('active');
+        selectedPanel.style.display = 'block';
+    }
+
+    // Set active tab button
+    const selectedTab = document.getElementById(`${tabName}-${counter}`);
+    if (selectedTab) {
+        selectedTab.classList.add('active');
+        selectedTab.setAttribute('aria-selected', 'true');
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-expand if only one result
+    const shipmentCards = document.querySelectorAll('.shipment-card');
+    if (shipmentCards.length === 1) {
+        toggleShipmentDetails(1);
+    }
+
+    // Initialize consignment counter
+    updateConsignmentCount();
+
+    // Expand/Collapse All functionality
+    const expandAllBtn = document.getElementById('expandAllBtn');
+    const collapseAllBtn = document.getElementById('collapseAllBtn');
+
+    expandAllBtn?.addEventListener('click', function() {
+        shipmentCards.forEach((card, index) => {
+            const details = document.getElementById(`details-${index + 1}`);
+            const icon = document.getElementById(`toggle-icon-${index + 1}`);
+            if (details && details.style.display === 'none') {
+                toggleShipmentDetails(index + 1);
+            }
+        });
+        expandAllBtn.style.display = 'none';
+        collapseAllBtn.style.display = 'inline-block';
+    });
+
+    collapseAllBtn?.addEventListener('click', function() {
+        shipmentCards.forEach((card, index) => {
+            const details = document.getElementById(`details-${index + 1}`);
+            if (details && details.style.display === 'block') {
+                toggleShipmentDetails(index + 1);
+            }
+        });
+        collapseAllBtn.style.display = 'none';
+        expandAllBtn.style.display = 'inline-block';
+    });
+});
+
+// Update consignment count
+function updateConsignmentCount() {
+    const textarea = document.getElementById('consignments');
+    const counter = document.getElementById('consignment-count');
+
+    if (textarea && counter) {
+        const text = textarea.value.trim();
+        const count = text ? text.split(/[\s,\n]+/).filter(item => item.length > 0).length : 0;
+        counter.textContent = count;
+    }
+}
+
+// Clear form
+document.getElementById('clearBtn')?.addEventListener('click', function() {
+    const textarea = document.getElementById('consignments');
+    if (textarea) {
+        textarea.value = '';
+        updateConsignmentCount();
+        textarea.focus();
+    }
+});
+
+// Update counter on input
+document.getElementById('consignments')?.addEventListener('input', updateConsignmentCount);
+
+// Form loading state
+document.getElementById('trackingForm')?.addEventListener('submit', function() {
+    const trackBtn = document.getElementById('trackBtn');
+    const btnText = trackBtn?.querySelector('.btn-text');
+    const btnLoader = trackBtn?.querySelector('.btn-loader');
+
+    if (trackBtn && btnText && btnLoader) {
+        trackBtn.disabled = true;
+        btnText.style.display = 'none';
+        btnLoader.style.display = 'inline-block';
+    }
+});
+</script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f5f7fa;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+}
+
+.tracking-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+/* Search Section */
+.search-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border: 1px solid #e1e5e9;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 1rem;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.form-input {
+    width: 100%;
+    padding: 1rem;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    resize: vertical;
+    transition: all 0.3s ease;
+    font-family: inherit;
+    min-height: 80px;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #ff6f61;
+    box-shadow: 0 0 0 4px rgba(255,111,97,0.1);
+}
+
+.input-counter {
+    position: absolute;
+    top: 0.5rem;
+    right: 1rem;
+    background: #ff6f61;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.form-help {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #666;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    justify-content: center;
+}
+
+.btn-track, .btn-clear {
+    padding: 0.875rem 2rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-track {
+    background: linear-gradient(135deg, #ff6f61, #e55a4c);
+    color: white;
+    box-shadow: 0 4px 12px rgba(255,111,97,0.3);
+}
+
+.btn-track:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255,111,97,0.4);
+}
+
+.btn-track:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-clear {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-clear:hover {
+    background: #5a6268;
+    transform: translateY(-1px);
+}
+
+/* Results Section */
+.results-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border: 1px solid #e1e5e9;
+}
+
+.results-header h2 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.results-count {
+    font-weight: 400;
+    color: #666;
+    font-size: 1rem;
+}
+
+.results-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.btn-expand-all, .btn-collapse-all {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-expand-all:hover, .btn-collapse-all:hover {
+    background: #218838;
+    transform: translateY(-1px);
+}
+
+/* Shipment Cards */
+.shipment-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border: 1px solid #e1e5e9;
+    transition: all 0.3s ease;
+}
+
+.shipment-card:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+
+.card-header {
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    font-weight: 500;
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+}
+
+.card-header.status-delivered {
+    background: linear-gradient(135deg, #28a745, #20862d);
+}
+
+.card-header.status-in-transit {
+    background: linear-gradient(135deg, #ffc107, #e0a800);
+    color: #333;
+}
+
+.card-header.status-booked {
+    background: linear-gradient(135deg, #17a2b8, #138496);
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.consignment-number {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.status-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    padding: 0.375rem 0.75rem;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.shipment-date {
+    font-size: 0.875rem;
+    opacity: 0.9;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.route-summary {
+    text-align: right;
+}
+
+.route-text {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    opacity: 0.95;
+}
+
+.toggle-btn {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: none;
+    padding: 0.75rem;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.toggle-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.05);
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+/* Tab Navigation */
+.tab-nav {
+    display: flex;
+    border-bottom: 3px solid #f1f3f4;
+    margin-bottom: 2rem;
+    background: #f8f9fa;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 1rem 1.5rem;
+    font-size: 0.95rem;
+    color: #666;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    justify-content: center;
+    font-weight: 500;
+}
+
+.tab-btn:hover {
+    color: #ff6f61;
+    background: rgba(255,111,97,0.05);
+}
+
+.tab-btn.active {
+    color: #ff6f61;
+    border-bottom-color: #ff6f61;
+    background: white;
+    font-weight: 600;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+}
+
+.tab-panel {
+    display: none;
+    animation: fadeIn 0.3s ease-in;
+}
+
+.tab-panel.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Overview Tab */
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+}
+
+.detail-group {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 1.75rem;
+    border-radius: 12px;
+    border: 1px solid #e1e5e9;
+    transition: all 0.3s ease;
+}
+
+.detail-group:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+
+.detail-group h4 {
+    margin: 0 0 1.25rem 0;
+    color: #2c3e50;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    border-bottom: 2px solid #e1e5e9;
+    padding-bottom: 0.75rem;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f1f3f4;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row .label {
+    font-weight: 600;
+    color: #495057;
+    flex-shrink: 0;
+}
+
+.detail-row .value {
+    color: #2c3e50;
+    font-weight: 600;
+    text-align: right;
+    margin-left: 1rem;
+}
+
+/* Parties Tab */
+.parties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+}
+
+.party-card {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    padding: 2rem;
+    border-radius: 12px;
+    border: 1px solid #e1e5e9;
+    transition: all 0.3s ease;
+}
+
+.party-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+
+.party-card h4 {
+    margin: 0 0 1.5rem 0;
+    color: #2c3e50;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    border-bottom: 2px solid #e1e5e9;
+    padding-bottom: 0.75rem;
+}
+
+.party-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid #f1f3f4;
+}
+
+.party-row:last-child {
+    border-bottom: none;
+}
+
+.party-label {
+    font-weight: 600;
+    color: #495057;
+    flex-shrink: 0;
+    min-width: 80px;
+}
+
+.party-value {
+    color: #2c3e50;
+    font-weight: 500;
+    text-align: right;
+    margin-left: 1rem;
+    flex: 1;
+    line-height: 1.4;
+}
+
+.contact-link {
+    color: #ff6f61;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    justify-content: flex-end;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.contact-link:hover {
+    color: #e55a4c;
+    text-decoration: underline;
+}
+
+/* Summary Tab */
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+
+.summary-card {
+    background: linear-gradient(135deg, #ffffff, #f8f9fa);
+    padding: 2rem;
+    border-radius: 12px;
+    border: 1px solid #e1e5e9;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.summary-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #ff6f61, #e55a4c);
+}
+
+.summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+.summary-icon {
+    background: linear-gradient(135deg, #ff6f61, #e55a4c);
+    color: white;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(255,111,97,0.3);
+}
+
+.summary-info {
+    flex: 1;
+}
+
+.summary-label {
+    display: block;
+    font-size: 0.875rem;
+    color: #666;
+    margin-bottom: 0.375rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.summary-value {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #2c3e50;
+    line-height: 1.2;
+}
+
+/* No Results */
+.no-results {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #666;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    border: 1px solid #e1e5e9;
+}
+
+.no-results i {
+    font-size: 4rem;
+    color: #dee2e6;
+    margin-bottom: 1.5rem;
+}
+
+.no-results h4 {
+    color: #495057;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+}
+
+.no-results p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .tracking-container {
+        max-width: 100%;
+        padding: 0 1rem;
+    }
+
+    .overview-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .parties-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .tracking-container {
+        margin: 1rem auto;
+    }
+
+    .search-section {
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .card-header {
+        padding: 1rem 1.5rem;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+
+    .header-left, .header-right {
+        align-items: flex-start;
+    }
+
+    .header-right {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    .tab-nav {
+        flex-direction: column;
+    }
+
+    .tab-btn {
+        justify-content: flex-start;
+        padding: 0.875rem 1.25rem;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-track, .btn-clear {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .results-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+    }
+
+    .results-actions {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .search-section {
+        padding: 1rem;
+    }
+
+    .card-header {
+        padding: 1rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-group, .party-card, .summary-card {
+        padding: 1.25rem;
+    }
+
+    .consignment-number {
+        font-size: 1.1rem;
+    }
+
+    .no-results {
+        padding: 3rem 1rem;
+    }
+}
+
+/* Loading States */
+.btn-loader {
+    display: none;
+}
+
+.form-input:invalid {
+    border-color: #dc3545;
+}
+
+.form-input:valid {
+    border-color: #28a745;
+}
+
+/* Print Styles */
+@media print {
+    .search-section,
+    .results-header,
+    .toggle-btn,
+    .tab-nav {
+        display: none !important;
+    }
+
+    .card-body {
+        display: block !important;
+    }
+
+    .tab-panel {
+        display: block !important;
+        page-break-inside: avoid;
+    }
+}
+
+
+/* ============================================================
+   GTMS / BULK SHIPMENT TRACKING
+   Final design refinement. Functionality intentionally unchanged.
+   ============================================================ */
+
+:root{
+    --gtms-primary:#2563eb;
+    --gtms-primary-dark:#1d4ed8;
+    --gtms-primary-soft:#eff6ff;
+    --gtms-success:#16a34a;
+    --gtms-warning:#d97706;
+    --gtms-danger:#dc2626;
+    --gtms-text:#172033;
+    --gtms-muted:#667085;
+    --gtms-border:#e4e7ec;
+    --gtms-surface:#ffffff;
+    --gtms-page:#f5f7fb;
+    --gtms-radius:12px;
+    --gtms-shadow:0 2px 10px rgba(16,24,40,.05);
+    --gtms-shadow-lg:0 8px 24px rgba(16,24,40,.08);
+}
+
+.tracking-container{
+    width:100% !important;
+    max-width:none !important;
+    margin:0 auto !important;
+    padding:4px 12px 30px !important;
+    color:var(--gtms-text);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+
+.tracking-container *{box-sizing:border-box;}
+
+/* Search */
+.search-section{
+    width:100%;
+    margin:0 0 18px !important;
+    padding:18px 20px !important;
+    background:var(--gtms-surface);
+    border:1px solid var(--gtms-border);
+    border-radius:var(--gtms-radius);
+    box-shadow:var(--gtms-shadow);
+}
+
+.search-form .form-group{margin:0;}
+
+.form-label{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin:0 0 7px !important;
+    color:#344054 !important;
+    font-size:12px !important;
+    font-weight:700 !important;
+}
+
+.form-label i{color:var(--gtms-primary);}
+
+.input-wrapper{position:relative;}
+
+.form-input{
+    width:100% !important;
+    min-height:76px;
+    padding:10px 12px !important;
+    padding-right:120px !important;
+    border:1px solid #d0d5dd !important;
+    border-radius:8px !important;
+    background:#fff !important;
+    color:#101828 !important;
+    font:inherit;
+    font-size:13px !important;
+    line-height:1.55;
+    resize:vertical;
+    outline:none;
+    transition:border-color .18s ease,box-shadow .18s ease;
+}
+
+.form-input:hover{border-color:#b8c0cc !important;}
+
+.form-input:focus{
+    border-color:var(--gtms-primary) !important;
+    box-shadow:0 0 0 3px rgba(37,99,235,.10) !important;
+}
+
+.input-counter{
+    position:absolute;
+    top:9px !important;
+    right:10px !important;
+    padding:4px 8px !important;
+    border:1px solid #dbeafe !important;
+    border-radius:999px !important;
+    background:var(--gtms-primary-soft) !important;
+    color:var(--gtms-primary-dark) !important;
+    font-size:10px !important;
+    font-weight:700 !important;
+}
+
+.form-help{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-top:6px !important;
+    color:#667085 !important;
+    font-size:11px !important;
+}
+
+.form-help i{color:var(--gtms-primary);}
+
+.form-actions{
+    display:flex !important;
+    align-items:center;
+    justify-content:flex-start !important;
+    gap:8px !important;
+    margin-top:14px !important;
+}
+
+.btn-track,.btn-clear,
+.btn-expand-all,.btn-collapse-all{
+    min-height:36px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:8px 13px !important;
+    border-radius:8px !important;
+    font-size:11px !important;
+    font-weight:700 !important;
+    line-height:1;
+    cursor:pointer;
+    transition:.18s ease;
+}
+
+.btn-track{
+    color:#fff !important;
+    background:var(--gtms-primary) !important;
+    border:1px solid var(--gtms-primary) !important;
+    box-shadow:0 1px 2px rgba(16,24,40,.08);
+}
+
+.btn-track:hover{
+    background:var(--gtms-primary-dark) !important;
+    border-color:var(--gtms-primary-dark) !important;
+    transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(37,99,235,.18);
+}
+
+.btn-clear{
+    color:#344054 !important;
+    background:#fff !important;
+    border:1px solid #d0d5dd !important;
+}
+
+.btn-clear:hover{
+    background:#f9fafb !important;
+    border-color:#98a2b3 !important;
+}
+
+/* Results heading */
+.results-section{width:100%;}
+
+.results-header{
+    width:100%;
+    min-height:54px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin:0 0 12px !important;
+    padding:11px 15px !important;
+    background:#fbfcfe !important;
+    border:1px solid var(--gtms-border) !important;
+    border-radius:10px !important;
+    box-shadow:none !important;
+}
+
+.results-header h2{
+    margin:0 !important;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:var(--gtms-text) !important;
+    font-size:14px !important;
+    font-weight:750 !important;
+}
+
+.results-header h2 i{color:var(--gtms-primary);}
+
+.results-count{
+    color:#667085 !important;
+    font-size:11px !important;
+    font-weight:500 !important;
+}
+
+.results-actions{
+    display:flex;
+    gap:7px;
+}
+
+.btn-expand-all,.btn-collapse-all{
+    color:#344054 !important;
+    background:#fff !important;
+    border:1px solid #d0d5dd !important;
+}
+
+.btn-expand-all:hover,.btn-collapse-all:hover{
+    color:var(--gtms-primary) !important;
+    border-color:#93c5fd !important;
+    background:#f8fbff !important;
+}
+
+/* Shipment cards */
+.shipment-card{
+    width:100%;
+    margin-bottom:12px;
+    background:#fff !important;
+    border:1px solid var(--gtms-border) !important;
+    border-radius:10px !important;
+    box-shadow:var(--gtms-shadow) !important;
+    overflow:hidden;
+    transition:box-shadow .18s ease,border-color .18s ease;
+}
+
+.shipment-card:hover{
+    border-color:#d0d5dd !important;
+    box-shadow:var(--gtms-shadow-lg) !important;
+}
+
+.card-header{
+    min-height:64px;
+    padding:11px 15px !important;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    color:#344054 !important;
+    background:#fbfcfe !important;
+    border-bottom:1px solid var(--gtms-border);
+}
+
+.card-header.status-delivered{
+    background:#f7fcf9 !important;
+    border-left:3px solid var(--gtms-success);
+}
+
+.card-header.status-in-transit{
+    background:#fffaf0 !important;
+    border-left:3px solid var(--gtms-warning);
+}
+
+.card-header.status-booked{
+    background:#f8fbff !important;
+    border-left:3px solid var(--gtms-primary);
+}
+
+.header-left{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.consignment-number{
+    margin:0 !important;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:var(--gtms-text) !important;
+    font-family:"Courier New",monospace;
+    font-size:14px !important;
+    font-weight:750 !important;
+}
+
+.consignment-number i{
+    color:var(--gtms-primary);
+    font-family:inherit;
+}
+
+.status-info{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+.status-badge{
+    display:inline-flex !important;
+    align-items:center;
+    gap:5px;
+    min-height:22px;
+    padding:4px 8px !important;
+    border-radius:999px !important;
+    background:#f2f4f7 !important;
+    color:#475467 !important;
+    font-size:9px !important;
+    font-weight:750 !important;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+}
+
+.status-booked .status-badge{
+    background:#eff8ff !important;
+    color:#175cd3 !important;
+}
+
+.status-in-transit .status-badge{
+    background:#fffaeb !important;
+    color:#b54708 !important;
+}
+
+.status-delivered .status-badge{
+    background:#ecfdf3 !important;
+    color:#067647 !important;
+}
+
+.shipment-date{
+    color:#667085 !important;
+    font-size:10px !important;
+}
+
+.header-right{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:10px;
+    min-width:0;
+}
+
+.route-summary{
+    min-width:0;
+}
+
+.route-text{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    color:#475467 !important;
+    font-size:11px !important;
+    font-weight:600;
+    white-space:nowrap;
+}
+
+.route-text i{color:var(--gtms-primary);}
+
+.toggle-btn{
+    width:32px;
+    height:32px;
+    flex:0 0 32px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid #d0d5dd !important;
+    border-radius:8px !important;
+    background:#fff !important;
+    color:#475467 !important;
+    cursor:pointer;
+    transition:.18s ease;
+}
+
+.toggle-btn:hover{
+    color:var(--gtms-primary) !important;
+    border-color:#93c5fd !important;
+    background:#f8fbff !important;
+}
+
+/* Expanded body and tabs */
+.card-body{
+    padding:0 !important;
+    background:#fff;
+}
+
+.tab-nav{
+    display:flex;
+    width:100%;
+    border-bottom:1px solid var(--gtms-border);
+    background:#fbfcfe;
+}
+
+.tab-btn{
+    flex:1;
+    min-height:42px;
+    padding:9px 12px !important;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    border:0 !important;
+    border-bottom:2px solid transparent !important;
+    background:transparent !important;
+    color:#667085 !important;
+    font-size:11px !important;
+    font-weight:650 !important;
+    cursor:pointer;
+    transition:.18s ease;
+}
+
+.tab-btn:hover{
+    color:var(--gtms-primary) !important;
+    background:#f8fbff !important;
+}
+
+.tab-btn.active{
+    color:var(--gtms-primary) !important;
+    border-bottom-color:var(--gtms-primary) !important;
+    background:#fff !important;
+    font-weight:750 !important;
+}
+
+.tab-panel{padding:16px !important;}
+
+.overview-grid,
+.parties-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+
+.detail-group,
+.party-card{
+    padding:14px !important;
+    background:#fff !important;
+    border:1px solid var(--gtms-border) !important;
+    border-radius:9px !important;
+    box-shadow:none !important;
+}
+
+.detail-group:hover,
+.party-card:hover{
+    transform:none !important;
+    box-shadow:var(--gtms-shadow) !important;
+}
+
+.detail-group h4,
+.party-card h4{
+    margin:0 0 9px !important;
+    padding-bottom:8px !important;
+    border-bottom:1px solid #eef1f5 !important;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:#344054 !important;
+    font-size:12px !important;
+    font-weight:750 !important;
+}
+
+.detail-group h4 i,
+.party-card h4 i{color:var(--gtms-primary);}
+
+.detail-row,
+.party-row{
+    min-height:34px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:15px;
+    padding:7px 0 !important;
+    border-bottom:1px solid #f2f4f7 !important;
+}
+
+.detail-row:last-child,
+.party-row:last-child{border-bottom:0 !important;}
+
+.detail-row .label,
+.party-label{
+    color:#667085 !important;
+    font-size:10px !important;
+    font-weight:600 !important;
+}
+
+.detail-row .value,
+.party-value{
+    margin-left:auto !important;
+    color:#344054 !important;
+    font-size:11px !important;
+    font-weight:650 !important;
+    text-align:right;
+    overflow-wrap:anywhere;
+}
+
+.contact-link{
+    color:var(--gtms-primary) !important;
+    font-size:11px;
+    font-weight:650;
+    text-decoration:none;
+}
+
+.contact-link:hover{text-decoration:underline;}
+
+.summary-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+}
+
+.summary-card{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:11px;
+    min-height:72px;
+    padding:13px !important;
+    background:#fff !important;
+    border:1px solid var(--gtms-border) !important;
+    border-radius:9px !important;
+    box-shadow:none !important;
+}
+
+.summary-card::before{
+    content:none !important;
+}
+
+.summary-card:hover{
+    transform:none !important;
+    box-shadow:var(--gtms-shadow) !important;
+}
+
+.summary-icon{
+    width:34px !important;
+    height:34px !important;
+    flex:0 0 34px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:8px !important;
+    background:var(--gtms-primary-soft) !important;
+    color:var(--gtms-primary) !important;
+    font-size:13px !important;
+    box-shadow:none !important;
+}
+
+.summary-info{min-width:0;}
+
+.summary-label{
+    display:block;
+    margin-bottom:3px !important;
+    color:#667085 !important;
+    font-size:9px !important;
+    font-weight:650 !important;
+    text-transform:uppercase;
+    letter-spacing:.045em;
+}
+
+.summary-value{
+    display:block;
+    color:#172033 !important;
+    font-size:14px !important;
+    font-weight:750 !important;
+    line-height:1.2;
+    overflow-wrap:anywhere;
+}
+
+.no-results{
+    width:100%;
+    padding:45px 20px !important;
+    background:#fff !important;
+    border:1px solid var(--gtms-border) !important;
+    border-radius:10px !important;
+    box-shadow:var(--gtms-shadow) !important;
+}
+
+.no-results i{
+    display:block;
+    margin-bottom:10px !important;
+    color:#cbd5e1 !important;
+    font-size:32px !important;
+}
+
+.no-results h4{
+    margin:0 0 5px !important;
+    color:#475467 !important;
+    font-size:14px !important;
+}
+
+.no-results p{
+    margin:0 !important;
+    color:#667085 !important;
+    font-size:11px !important;
+}
+
+/* Keep the existing loading/validation/print behavior clean */
+.btn-loader{display:none;}
+
+@media (max-width:900px){
+    .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+@media (max-width:700px){
+    .tracking-container{padding:2px 8px 24px !important;}
+
+    .search-section{padding:15px !important;}
+
+    .form-input{padding-right:100px !important;}
+
+    .results-header{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .results-actions{width:100%;}
+
+    .btn-expand-all,.btn-collapse-all{flex:1;}
+
+    .card-header{
+        flex-direction:column;
+        align-items:stretch;
+    }
+
+    .header-right{
+        justify-content:space-between;
+    }
+
+    .route-text{white-space:normal;}
+
+    .overview-grid,
+    .parties-grid,
+    .summary-grid{
+        grid-template-columns:1fr;
+    }
+
+    .tab-nav{overflow-x:auto;}
+
+    .tab-btn{
+        min-width:110px;
+        flex:0 0 auto;
+    }
+}
+
+@media (max-width:480px){
+    .form-actions{flex-direction:column !important;align-items:stretch !important;}
+
+    .btn-track,.btn-clear{
+        width:100%;
+    }
+
+    .detail-row,
+    .party-row{
+        flex-direction:column;
+        gap:3px;
+    }
+
+    .detail-row .value,
+    .party-value{
+        margin-left:0 !important;
+        text-align:left;
+    }
+}
+
+@media print{
+    .search-section,
+    .results-header,
+    .toggle-btn,
+    .tab-nav{
+        display:none !important;
+    }
+
+    .card-body{
+        display:block !important;
+    }
+
+    .tab-panel{
+        display:block !important;
+        page-break-inside:avoid;
+    }
+}
+
+
+
+/* ============================================================
+   FINAL GTMS FINETUNING
+   Uses the existing bulk-tracking functionality unchanged.
+   ============================================================ */
+
+.tracking-container{
+    max-width:none !important;
+    width:100% !important;
+    padding:2px 10px 28px !important;
+}
+
+/* Search panel: cleaner, tighter enterprise layout */
+.search-section{
+    padding:16px 18px !important;
+    margin-bottom:14px !important;
+    border-radius:10px !important;
+}
+
+.form-group{margin-bottom:12px !important;}
+
+.form-label{
+    margin-bottom:6px !important;
+    font-size:11px !important;
+}
+
+.form-input{
+    min-height:72px !important;
+    padding:9px 11px !important;
+    padding-right:115px !important;
+    border-radius:7px !important;
+    font-size:12px !important;
+}
+
+.input-counter{
+    top:8px !important;
+    right:8px !important;
+    padding:4px 8px !important;
+    font-size:9px !important;
+}
+
+.form-help{
+    margin-top:5px !important;
+    font-size:10px !important;
+}
+
+.form-actions{
+    margin-top:11px !important;
+    gap:7px !important;
+}
+
+.btn-track,.btn-clear{
+    min-height:34px !important;
+    padding:8px 12px !important;
+    border-radius:7px !important;
+    font-size:10px !important;
+}
+
+/* Results */
+.results-header{
+    min-height:48px !important;
+    margin-bottom:9px !important;
+    padding:9px 13px !important;
+    border-radius:9px !important;
+}
+
+.results-header h2{
+    font-size:13px !important;
+}
+
+.results-count{
+    font-size:10px !important;
+}
+
+/* Shipment card */
+.shipment-card{
+    margin-bottom:9px !important;
+    border-radius:9px !important;
+}
+
+.card-header{
+    min-height:58px !important;
+    padding:9px 13px !important;
+}
+
+.consignment-number{
+    font-size:13px !important;
+}
+
+.status-badge{
+    min-height:20px !important;
+    padding:3px 7px !important;
+    font-size:8px !important;
+}
+
+.shipment-date{
+    font-size:9px !important;
+}
+
+.route-text{
+    font-size:10px !important;
+}
+
+.toggle-btn{
+    width:29px !important;
+    height:29px !important;
+    flex-basis:29px !important;
+}
+
+/* Detail tabs */
+.tab-btn{
+    min-height:39px !important;
+    padding:8px 10px !important;
+    font-size:10px !important;
+}
+
+.tab-panel{
+    padding:13px !important;
+}
+
+.overview-grid,
+.parties-grid{
+    gap:9px !important;
+}
+
+.detail-group,
+.party-card{
+    padding:11px !important;
+    border-radius:8px !important;
+}
+
+.detail-group h4,
+.party-card h4{
+    margin-bottom:7px !important;
+    padding-bottom:7px !important;
+    font-size:11px !important;
+}
+
+.detail-row,
+.party-row{
+    min-height:31px !important;
+    padding:6px 0 !important;
+}
+
+.detail-row .label,
+.party-label{
+    font-size:9px !important;
+}
+
+.detail-row .value,
+.party-value,
+.contact-link{
+    font-size:10px !important;
+}
+
+.summary-grid{
+    gap:9px !important;
+}
+
+.summary-card{
+    min-height:62px !important;
+    padding:10px !important;
+    border-radius:8px !important;
+}
+
+.summary-icon{
+    width:31px !important;
+    height:31px !important;
+    flex-basis:31px !important;
+    font-size:12px !important;
+}
+
+.summary-label{
+    font-size:8px !important;
+}
+
+.summary-value{
+    font-size:13px !important;
+}
+
+/* Better empty state */
+.no-results{
+    padding:38px 18px !important;
+    border-radius:9px !important;
+}
+
+.no-results i{
+    font-size:28px !important;
+    margin-bottom:8px !important;
+}
+
+.no-results h4{
+    font-size:13px !important;
+}
+
+.no-results p{
+    font-size:10px !important;
+}
+
+/* Desktop: use all available width */
+@media (min-width:1100px){
+    .overview-grid{
+        grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    }
+
+    .parties-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    }
+
+    .summary-grid{
+        grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+    }
+}
+
+@media (max-width:700px){
+    .tracking-container{
+        padding:2px 6px 20px !important;
+    }
+
+    .search-section{
+        padding:13px !important;
+    }
+
+    .form-input{
+        padding-right:95px !important;
+    }
+}
+
+
+
+/* =========================================================
+   PREMIUM MOTION LAYER
+   Scoped to the bulk tracking page; no external libraries.
+   ========================================================= */
+.tracking-container .search-section {
+    animation: trackingFadeUp .75s cubic-bezier(.2,.75,.25,1) both;
+    transform-origin: center top;
+}
+
+.tracking-container .results-header {
+    animation: trackingFadeUp .65s .12s cubic-bezier(.2,.75,.25,1) both;
+}
+
+.tracking-container .shipment-card {
+    animation: trackingCardIn .7s cubic-bezier(.2,.75,.25,1) both;
+    transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+    will-change: transform;
+}
+
+.tracking-container .shipment-card:nth-of-type(1) { animation-delay: .08s; }
+.tracking-container .shipment-card:nth-of-type(2) { animation-delay: .16s; }
+.tracking-container .shipment-card:nth-of-type(3) { animation-delay: .24s; }
+.tracking-container .shipment-card:nth-of-type(4) { animation-delay: .32s; }
+.tracking-container .shipment-card:nth-of-type(5) { animation-delay: .40s; }
+.tracking-container .shipment-card:nth-of-type(n+6) { animation-delay: .46s; }
+
+.tracking-container .shipment-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px rgba(15, 35, 65, .13);
+}
+
+.tracking-container .card-header {
+    transition: filter .25s ease, background-color .25s ease;
+}
+
+.tracking-container .shipment-card:hover .card-header {
+    filter: saturate(1.08);
+}
+
+.tracking-container .toggle-btn,
+.tracking-container .btn-track,
+.tracking-container .btn-clear,
+.tracking-container .btn-expand-all,
+.tracking-container .btn-collapse-all,
+.tracking-container .tab-btn {
+    transition: transform .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+
+.tracking-container .toggle-btn:hover,
+.tracking-container .btn-track:hover,
+.tracking-container .btn-clear:hover,
+.tracking-container .btn-expand-all:hover,
+.tracking-container .btn-collapse-all:hover,
+.tracking-container .tab-btn:hover {
+    transform: translateY(-2px);
+}
+
+.tracking-container .toggle-btn:active,
+.tracking-container .btn-track:active,
+.tracking-container .btn-clear:active,
+.tracking-container .btn-expand-all:active,
+.tracking-container .btn-collapse-all:active,
+.tracking-container .tab-btn:active {
+    transform: scale(.97);
+}
+
+.tracking-container .card-body {
+    transform-origin: top center;
+    animation: trackingDetailsOpen .42s cubic-bezier(.2,.75,.25,1) both;
+}
+
+.tracking-container .tab-panel.active {
+    animation: trackingPanelIn .35s ease both;
+}
+
+.tracking-container .detail-group,
+.tracking-container .party-card {
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.tracking-container .detail-group:hover,
+.tracking-container .party-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 35, 65, .09);
+}
+
+.tracking-container .detail-row,
+.tracking-container .party-row {
+    animation: trackingRowIn .4s ease both;
+}
+
+.tracking-container .detail-row:nth-child(2),
+.tracking-container .party-row:nth-child(2) { animation-delay: .04s; }
+.tracking-container .detail-row:nth-child(3),
+.tracking-container .party-row:nth-child(3) { animation-delay: .08s; }
+.tracking-container .detail-row:nth-child(4),
+.tracking-container .party-row:nth-child(4) { animation-delay: .12s; }
+.tracking-container .detail-row:nth-child(5),
+.tracking-container .party-row:nth-child(5) { animation-delay: .16s; }
+
+.tracking-container .form-input {
+    transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+}
+
+.tracking-container .form-input:focus {
+    box-shadow: 0 0 0 4px rgba(36, 99, 235, .12);
+}
+
+.tracking-container .status-badge {
+    animation: trackingBadgeIn .55s .2s ease both;
+}
+
+.tracking-container .no-results {
+    animation: trackingFadeUp .6s ease both;
+}
+
+@keyframes trackingFadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes trackingCardIn {
+    from { opacity: 0; transform: translateY(22px) scale(.985); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes trackingDetailsOpen {
+    from { opacity: 0; transform: translateY(-8px) scaleY(.985); }
+    to   { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+
+@keyframes trackingPanelIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes trackingRowIn {
+    from { opacity: 0; transform: translateX(-7px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes trackingBadgeIn {
+    from { opacity: 0; transform: scale(.88); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tracking-container *,
+    .tracking-container *::before,
+    .tracking-container *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+</style>
+
+{% endblock %}

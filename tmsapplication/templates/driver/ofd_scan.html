@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+
+{% block title %}OFD Scan | DI - TMS{% endblock %}
+
+{% block extra_css %}
+<style>
+.ofd-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+    color: #172033;
+}
+
+.ofd-header {
+    margin-bottom: 24px;
+}
+
+.ofd-header h2 {
+    margin: 0 0 7px;
+    font-size: 25px;
+    font-weight: 750;
+    color: #071739;
+}
+
+.ofd-header p {
+    margin: 0;
+    color: #667085;
+    font-size: 13px;
+}
+
+.ofd-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e4e7ec;
+    border-radius: 14px;
+    box-shadow: 0 5px 22px rgba(16,24,40,.06);
+}
+
+.ofd-card-header {
+    padding: 20px 24px;
+    background: #f8fbff;
+    border-bottom: 1px solid #e4e7ec;
+}
+
+.ofd-card-header h3 {
+    margin: 0 0 5px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ofd-card-header p {
+    margin: 0;
+    color: #667085;
+    font-size: 12px;
+}
+
+.ofd-card-body {
+    padding: 28px 24px;
+}
+
+.ofd-scan-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 18px;
+    color: #2563eb;
+    background: #eff6ff;
+    border-radius: 18px;
+    font-size: 30px;
+}
+
+.ofd-instruction {
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.ofd-instruction h4 {
+    margin: 0 0 7px;
+    font-size: 20px;
+    font-weight: 750;
+}
+
+.ofd-instruction p {
+    margin: 0;
+    color: #667085;
+    font-size: 13px;
+}
+
+.ofd-form {
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.ofd-form label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* LR input with barcode image background */
+.ofd-input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 76px;
+    padding: 14px 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    outline: none;
+
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 750;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+    color: #071739;
+
+    background-color: #fff;
+    background-image: url("/static/images/barcode.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 180px 45px;
+}
+
+/* Hide the background barcode when LR text is entered */
+.ofd-input.has-value {
+    background-image: none;
+    background-color: #fff;
+}
+
+.ofd-input::placeholder {
+    color: #667085;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    opacity: 1;
+}
+
+.ofd-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37,99,235,.10);
+}
+
+.ofd-submit {
+    width: 30%;
+    margin: 0 auto;
+    min-height: 48px;
+    margin-top: 14px;
+    border: 0;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.ofd-submit:hover {
+    background: #1d4ed8;
+}
+
+.ofd-submit:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.ofd-result {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0 auto 24px;
+    padding: 16px;
+    border: 1px solid;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.ofd-result i {
+    margin-top: 3px;
+    font-size: 20px;
+}
+
+.ofd-result strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.ofd-result p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.ofd-success {
+    color: #166534;
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.ofd-error {
+    color: #991b1b;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.ofd-warning {
+    color: #92400e;
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+
+.ofd-status {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: rgba(255,255,255,.7);
+    border: 1px solid currentColor;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.ofd-tips {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.ofd-tip {
+    padding: 15px;
+    background: #f8fafc;
+    border: 1px solid #e4e7ec;
+    border-radius: 9px;
+}
+
+.ofd-tip i {
+    margin-bottom: 9px;
+    color: #2563eb;
+    font-size: 17px;
+}
+
+.ofd-tip strong {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+}
+
+.ofd-tip p {
+    margin: 0;
+    color: #667085;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+@media(max-width:600px) {
+    .ofd-page {
+        padding: 16px 10px 45px;
+    }
+
+    .ofd-card-body {
+        padding: 22px 16px;
+    }
+
+    .ofd-card-header {
+        padding: 17px;
+    }
+
+    .ofd-header h2 {
+        font-size: 22px;
+    }
+
+    .ofd-tips {
+        grid-template-columns: 1fr;
+    }
+
+    .ofd-input {
+        min-height: 68px;
+        font-size: 17px;
+        background-size: 150px 38px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="ofd-page">
+
+    <div class="ofd-header">
+        <h2>
+            <i class="fas fa-barcode" style="color:#2563eb;"></i>
+            OFD Scan
+        </h2>
+        <p>
+            Scan shipment LR numbers to mark them Out For Delivery.
+        </p>
+    </div>
+
+    <section class="ofd-card">
+
+        <div class="ofd-card-header">
+            <h3>
+                <i class="fas fa-truck-loading"></i>
+                Shipment Out for Delivery
+            </h3>
+            <p>Scan or enter one LR number at a time.</p>
+        </div>
+
+        <div class="ofd-card-body">
+
+            {% if result %}
+            <div class="ofd-result
+                {% if result.type == 'success' %}
+                    ofd-success
+                {% elif result.type == 'warning' %}
+                    ofd-warning
+                {% else %}
+                    ofd-error
+                {% endif %}"
+                role="status"
+                aria-live="polite">
+
+                <i class="fas
+                    {% if result.type == 'success' %}
+                        fa-check-circle
+                    {% elif result.type == 'warning' %}
+                        fa-exclamation-circle
+                    {% else %}
+                        fa-times-circle
+                    {% endif %}">
+                </i>
+
+                <div>
+                    <strong>
+                        {% if result.type == 'success' %}
+                            Scan Successful
+                        {% elif result.type == 'warning' %}
+                            Already Scanned
+                        {% else %}
+                            Scan Failed
+                        {% endif %}
+                    </strong>
+
+                    <p>{{ result.message }}</p>
+
+                    {% if result.lr %}
+                    <span class="ofd-status">
+                        {{ result.lr }} — {{ result.status }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+
+            <form
+                method="post"
+                class="ofd-form"
+                id="ofdScanForm"
+                autocomplete="off">
+
+                {% csrf_token %}
+
+                <label for="consignment_no">
+                    LR / Consignment Number
+                </label>
+
+                <input
+                    type="text"
+                    id="consignment_no"
+                    name="consignment_no"
+                    class="ofd-input"
+                    placeholder="Scan or enter LR number"
+                    value=""
+                    maxlength="100"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    required
+                    autofocus
+                >
+
+                <button
+                    type="submit"
+                    class="ofd-submit"
+                    id="ofdSubmit">
+
+                    <i class="fas fa-check-circle"></i>
+                    Mark Out For Delivery
+
+                </button>
+
+            </form>
+
+            <div class="ofd-tips">
+
+                <div class="ofd-tip">
+                    <i class="fas fa-barcode"></i>
+                    <strong>Scan LR</strong>
+                    <p>
+                        Use your barcode scanner or type the LR
+                        number manually.
+                    </p>
+                </div>
+
+                <div class="ofd-tip">
+                    <i class="fas fa-keyboard"></i>
+                    <strong>Press Enter</strong>
+                    <p>
+                        The form submits when your scanner sends
+                        the Enter key.
+                    </p>
+                </div>
+
+                <div class="ofd-tip">
+                    <i class="fas fa-sync-alt"></i>
+                    <strong>Scan Next</strong>
+                    <p>
+                        After processing the result, the input
+                        is ready for another LR.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const input = document.getElementById("consignment_no");
+    const form = document.getElementById("ofdScanForm");
+    const submitButton = document.getElementById("ofdSubmit");
+
+    /*
+     * Show barcode image only when the input is empty.
+     * Hide the image as soon as an LR number is entered.
+     */
+    function updateBarcodeBackground() {
+        if (!input) return;
+
+        const hasValue = input.value.trim() !== "";
+        input.classList.toggle("has-value", hasValue);
+    }
+
+    if (input) {
+        updateBarcodeBackground();
+
+        input.addEventListener("input", updateBarcodeBackground);
+
+        input.focus();
+    }
+
+    if (form) {
+        form.addEventListener("submit", function (event) {
+
+            if (!input || !input.value.trim()) {
+                event.preventDefault();
+
+                if (input) {
+                    input.focus();
+                }
+
+                return;
+            }
+
+            if (submitButton) {
+                submitButton.disabled = true;
+
+                submitButton.innerHTML =
+                    '<i class="fas fa-spinner fa-spin"></i> Updating Status...';
+            }
+        });
+    }
+
+});
+</script>
+{% endblock %}

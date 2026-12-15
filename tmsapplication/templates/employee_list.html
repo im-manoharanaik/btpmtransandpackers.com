@@ -1,0 +1,1182 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+    /* =====================================================
+       EMPLOYEE DATABASE
+    ===================================================== */
+
+    .employee-page {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 12px 0 35px;
+    }
+
+
+    /* =====================================================
+       HEADER
+    ===================================================== */
+
+    .employee-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+
+        margin-bottom: 18px;
+        padding-bottom: 15px;
+
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .employee-header-left {
+        min-width: 0;
+    }
+
+    .employee-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+
+        margin: 0;
+
+        color: #1f2937;
+
+        font-size: 21px;
+        font-weight: 700;
+
+        line-height: 1.3;
+    }
+
+    .employee-title i {
+        color: #2563eb;
+        font-size: 19px;
+    }
+
+    .employee-subtitle {
+        margin: 5px 0 0;
+
+        color: #6b7280;
+
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+
+    /* =====================================================
+       ADD EMPLOYEE
+    ===================================================== */
+
+    .add-employee-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+
+        min-height: 38px;
+
+        padding: 8px 15px;
+
+        background: #2563eb;
+        color: #ffffff;
+
+        border: 1px solid #2563eb;
+        border-radius: 7px;
+
+        font-size: 12px;
+        font-weight: 600;
+        font-family: inherit;
+
+        text-decoration: none;
+
+        white-space: nowrap;
+
+        cursor: pointer;
+
+        transition:
+            background-color .15s ease,
+            border-color .15s ease,
+            box-shadow .15s ease;
+    }
+
+    .add-employee-btn:hover {
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+
+        color: #ffffff;
+        text-decoration: none;
+
+        box-shadow: 0 3px 8px rgba(37, 99, 235, .18);
+    }
+
+
+    /* =====================================================
+       CARD
+    ===================================================== */
+
+    .employee-card {
+        background: #ffffff;
+
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+
+        overflow: hidden;
+
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .05);
+    }
+
+
+    /* =====================================================
+       TABLE WRAPPER
+    ===================================================== */
+
+    .employee-table-wrapper {
+        width: 100%;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        -webkit-overflow-scrolling: touch;
+    }
+
+
+    /* =====================================================
+       TABLE
+    ===================================================== */
+
+    .employee-table {
+        width: 100%;
+
+        border-collapse: collapse;
+
+        table-layout: auto;
+
+        font-size: 12px;
+    }
+
+
+    /* =====================================================
+       HEADER
+    ===================================================== */
+
+    .employee-table thead th {
+        padding: 11px 13px;
+
+        background: #f8fafc;
+
+        color: #374151;
+
+        border-bottom: 1px solid #e5e7eb;
+
+        font-size: 11px;
+        font-weight: 700;
+
+        text-align: left;
+
+        white-space: nowrap;
+    }
+
+
+    /* =====================================================
+       BODY
+    ===================================================== */
+
+    .employee-table tbody td {
+        padding: 11px 13px;
+
+        color: #374151;
+
+        border-bottom: 1px solid #f1f5f9;
+
+        vertical-align: middle;
+
+        white-space: nowrap;
+    }
+
+    .employee-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .employee-table tbody tr {
+        transition: background-color .15s ease;
+    }
+
+    .employee-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+
+    /* =====================================================
+       EMPLOYEE ID
+    ===================================================== */
+
+    .employee-id {
+        display: inline-flex;
+        align-items: center;
+
+        color: #2563eb;
+
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+
+    /* =====================================================
+       NAME
+    ===================================================== */
+
+    .employee-name-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .employee-avatar {
+        width: 30px;
+        height: 30px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        flex-shrink: 0;
+
+        border-radius: 50%;
+
+        background: #eff6ff;
+        color: #2563eb;
+
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .employee-name {
+        color: #1f2937;
+
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .employee-email {
+        margin-top: 2px;
+
+        color: #9ca3af;
+
+        font-size: 10px;
+    }
+
+
+    /* =====================================================
+       SECONDARY
+    ===================================================== */
+
+    .secondary-text {
+        color: #9ca3af;
+
+        font-size: 11px;
+    }
+
+
+    /* =====================================================
+       STATUS
+    ===================================================== */
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+
+        padding: 4px 9px;
+
+        border-radius: 20px;
+
+        font-size: 10px;
+        font-weight: 700;
+
+        line-height: 1.2;
+
+        white-space: nowrap;
+    }
+
+    .status-badge i {
+        font-size: 7px;
+    }
+
+    .status-active {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-inactive {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+
+    /* =====================================================
+       ACTIONS
+    ===================================================== */
+
+    .employee-actions {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+
+        min-height: 30px;
+
+        padding: 5px 9px;
+
+        border-radius: 5px;
+
+        font-size: 10px;
+        font-weight: 600;
+        font-family: inherit;
+
+        text-decoration: none;
+
+        white-space: nowrap;
+
+        transition:
+            background-color .15s ease,
+            color .15s ease,
+            border-color .15s ease;
+    }
+
+
+    /* VIEW */
+
+    .view-btn {
+        background: #eff6ff;
+
+        color: #2563eb;
+
+        border: 1px solid #dbeafe;
+    }
+
+    .view-btn:hover {
+        background: #dbeafe;
+
+        color: #1d4ed8;
+
+        text-decoration: none;
+    }
+
+
+    /* UPDATE */
+
+    .update-btn {
+        background: #f0fdf4;
+
+        color: #15803d;
+
+        border: 1px solid #dcfce7;
+    }
+
+    .update-btn:hover {
+        background: #dcfce7;
+
+        color: #166534;
+
+        text-decoration: none;
+    }
+
+
+    /* =====================================================
+       EMPTY
+    ===================================================== */
+
+    .empty-row td {
+        padding: 60px 20px !important;
+
+        text-align: center;
+
+        color: #9ca3af;
+    }
+
+    .empty-icon {
+        display: block;
+
+        margin-bottom: 10px;
+
+        color: #cbd5e1;
+
+        font-size: 32px;
+    }
+
+    .empty-title {
+        display: block;
+
+        color: #6b7280;
+
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .empty-text {
+        display: block;
+
+        margin-top: 4px;
+
+        color: #9ca3af;
+
+        font-size: 11px;
+    }
+
+
+    /* =====================================================
+       FOOTER
+    ===================================================== */
+
+    .table-footer {
+        display: flex;
+
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 10px;
+
+        padding: 10px 13px;
+
+        background: #ffffff;
+
+        border-top: 1px solid #f1f5f9;
+
+        color: #6b7280;
+
+        font-size: 10px;
+    }
+
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media (max-width: 900px) {
+
+        .employee-table {
+            min-width: 950px;
+        }
+
+    }
+
+
+    @media (max-width: 650px) {
+
+        .employee-page {
+            padding: 8px 0 25px;
+        }
+
+        .employee-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .add-employee-btn {
+            width: 100%;
+        }
+
+        .employee-title {
+            font-size: 19px;
+        }
+
+        .employee-subtitle {
+            font-size: 11px;
+        }
+
+    }
+
+
+
+    /* =====================================================
+       EMPLOYEE SEARCH & FILTERS
+    ===================================================== */
+
+    .employee-filter-card {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+    }
+
+    .employee-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 13px;
+        align-items: end;
+    }
+
+    .employee-filter-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .employee-filter-field label {
+        color: #374151;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .employee-filter-field input,
+    .employee-filter-field select {
+        width: 100%;
+        height: 37px;
+        box-sizing: border-box;
+        padding: 7px 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #374151;
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .employee-filter-field input:focus,
+    .employee-filter-field select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, .10);
+    }
+
+    .employee-filter-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 37px;
+    }
+
+    .employee-filter-btn,
+    .employee-reset-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 37px;
+        padding: 7px 13px;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+
+    .employee-filter-btn {
+        color: #ffffff;
+        background: #2563eb;
+        border: 1px solid #2563eb;
+    }
+
+    .employee-filter-btn:hover {
+        color: #ffffff;
+        background: #1d4ed8;
+        border-color: #1d4ed8;
+    }
+
+    .employee-reset-btn {
+        color: #374151;
+        background: #f9fafb;
+        border: 1px solid #d1d5db;
+    }
+
+    .employee-reset-btn:hover {
+        color: #111827;
+        background: #f3f4f6;
+        text-decoration: none;
+    }
+
+    .employee-filter-summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #f1f5f9;
+        color: #6b7280;
+        font-size: 10px;
+    }
+
+    @media (max-width: 1000px) {
+        .employee-filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 650px) {
+        .employee-filter-card {
+            padding: 12px;
+        }
+
+        .employee-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .employee-filter-actions {
+            width: 100%;
+        }
+
+        .employee-filter-btn,
+        .employee-reset-btn {
+            flex: 1;
+        }
+
+        .employee-filter-summary {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+
+</style>
+
+
+<div class="employee-page">
+
+
+    <!-- =====================================================
+         PAGE HEADER
+         ===================================================== -->
+
+    <div class="employee-header">
+
+        <div class="employee-header-left">
+
+            <h2 class="employee-title">
+
+                <i class="fas fa-users"></i>
+
+                Employee Database
+
+            </h2>
+
+            <p class="employee-subtitle">
+
+                Manage employee information, employment details,
+                bank, PAN and salary information.
+
+            </p>
+
+        </div>
+
+
+        <!-- ADD EMPLOYEE -->
+
+        <a
+            href="{% url 'employee_add' %}"
+            class="add-employee-btn"
+        >
+
+            <i class="fas fa-plus"></i>
+
+            Add Employee
+
+        </a>
+
+    </div>
+
+
+    <!-- =====================================================
+         TABLE CARD
+         ===================================================== -->
+
+
+
+    <!-- =====================================================
+         EMPLOYEE SEARCH & FILTERS
+    ===================================================== -->
+
+    <div class="employee-filter-card">
+        <form method="get" action="">
+            <div class="employee-filter-grid">
+
+                <div class="employee-filter-field">
+                    <label for="employee-search">Search Employee</label>
+                    <input
+                        type="text"
+                        id="employee-search"
+                        name="search"
+                        value="{{ search|default:'' }}"
+                        placeholder="Name, Employee ID, username or email"
+                    >
+                </div>
+
+                <div class="employee-filter-field">
+                    <label for="employee-department">Department</label>
+                    <select id="employee-department" name="department">
+                        <option value="">All Departments</option>
+                        {% for item in departments %}
+                            <option value="{{ item }}" {% if department == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="employee-filter-field">
+                    <label for="employee-designation">Designation</label>
+                    <select id="employee-designation" name="designation">
+                        <option value="">All Designations</option>
+                        {% for item in designations %}
+                            <option value="{{ item }}" {% if designation == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="employee-filter-field">
+                    <label for="employee-employment-type">Employment Type</label>
+                    <select id="employee-employment-type" name="employment_type">
+                        <option value="">All Employment Types</option>
+                        {% for item in employment_types %}
+                            <option value="{{ item }}" {% if employment_type == item %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="employee-filter-field">
+                    <label for="employee-status">Status</label>
+                    <select id="employee-status" name="status">
+                        <option value="">All Status</option>
+                        <option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+
+                <div class="employee-filter-field">
+                    <label for="joining-date-from">Joining Date From</label>
+                    <input type="date" id="joining-date-from" name="date_from" value="{{ date_from|default:'' }}">
+                </div>
+
+                <div class="employee-filter-field">
+                    <label for="joining-date-to">Joining Date To</label>
+                    <input type="date" id="joining-date-to" name="date_to" value="{{ date_to|default:'' }}">
+                </div>
+
+                <div class="employee-filter-actions">
+                    <button type="submit" class="employee-filter-btn">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <a href="{{ request.path }}" class="employee-reset-btn">
+                        <i class="fas fa-undo"></i> Reset
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+        <div class="employee-filter-summary">
+            <span><i class="fas fa-filter"></i> Search and filter employee records</span>
+            <span>
+                {% if employees %}
+                    {{ employees|length }} matching employee{{ employees|length|pluralize }}
+                {% else %}
+                    0 matching employees
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+
+    <div class="employee-card">
+
+        <div class="employee-table-wrapper">
+
+            <table class="employee-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Employee ID
+                        </th>
+
+                        <th>
+                            Employee Name
+                        </th>
+
+                        <th>
+                            Department
+                        </th>
+
+                        <th>
+                            Designation
+                        </th>
+
+                        <th>
+                            Joining Date
+                        </th>
+
+                        <th>
+                            Employment Type
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for employee in employees %}
+
+                    <tr>
+
+
+                        <!-- =================================================
+                             EMPLOYEE ID
+                             ================================================= -->
+
+                        <td>
+
+                            <span class="employee-id">
+
+                                {% if employee.employee_code %}
+
+                                    {{ employee.employee_code }}
+
+                                {% elif employee.employee_id %}
+
+                                    {{ employee.employee_id }}
+
+                                {% elif employee.id %}
+
+                                    EMP-{{ employee.id }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- =================================================
+                             EMPLOYEE NAME
+                             ================================================= -->
+
+                        <td>
+
+                            <div class="employee-name-wrapper">
+
+                                <div class="employee-avatar">
+
+                                    {% if employee.first_name %}
+
+                                        {{ employee.first_name|first|upper }}
+
+                                    {% elif employee.name %}
+
+                                        {{ employee.name|first|upper }}
+
+                                    {% else %}
+
+                                        E
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <div>
+
+                                    <div class="employee-name">
+
+                                        {% if employee.get_full_name %}
+
+                                            {{ employee.get_full_name }}
+
+                                        {% elif employee.name %}
+
+                                            {{ employee.name }}
+
+                                        {% elif employee.username %}
+
+                                            {{ employee.username }}
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if employee.email %}
+
+                                        <div class="employee-email">
+
+                                            {{ employee.email }}
+
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- =================================================
+                             DEPARTMENT
+                             ================================================= -->
+
+                        <td>
+
+                            {% if employee.department %}
+
+                                {{ employee.department }}
+
+                            {% else %}
+
+                                <span class="secondary-text">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             DESIGNATION
+                             ================================================= -->
+
+                        <td>
+
+                            {% if employee.designation %}
+
+                                {{ employee.designation }}
+
+                            {% else %}
+
+                                <span class="secondary-text">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             JOINING DATE
+                             ================================================= -->
+
+                        <td>
+
+                            {% if employee.joining_date %}
+
+                                {{ employee.joining_date|date:"d-m-Y" }}
+
+                            {% else %}
+
+                                <span class="secondary-text">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             EMPLOYMENT TYPE
+                             ================================================= -->
+
+                        <td>
+
+                            {% if employee.employment_type %}
+
+                                {{ employee.employment_type }}
+
+                            {% else %}
+
+                                <span class="secondary-text">
+                                    —
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             STATUS
+                             ================================================= -->
+
+                        <td>
+
+                            {% if employee.is_active %}
+
+                                <span class="status-badge status-active">
+
+                                    <i class="fas fa-circle"></i>
+
+                                    Active
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-inactive">
+
+                                    <i class="fas fa-circle"></i>
+
+                                    Inactive
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- =================================================
+                             ACTION
+                             ================================================= -->
+
+                        <td>
+
+                            <div class="employee-actions">
+
+
+                                <!-- VIEW -->
+
+                                <a
+                                    href="{% url 'employee_detail' employee.pk %}"
+                                    class="action-btn view-btn"
+                                    title="View Employee"
+                                >
+
+                                    <i class="fas fa-eye"></i>
+
+                                    View
+
+                                </a>
+
+
+                                <!-- UPDATE -->
+
+                                <a
+                                    href="{% url 'employee_edit' employee.pk %}"
+                                    class="action-btn update-btn"
+                                    title="Update Employee"
+                                >
+
+                                    <i class="fas fa-edit"></i>
+
+                                    Update
+
+                                </a>
+
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <!-- =================================================
+                         EMPTY STATE
+                         ================================================= -->
+
+                    <tr class="empty-row">
+
+                        <td colspan="8">
+
+                            <i class="fas fa-users empty-icon"></i>
+
+                            <span class="empty-title">
+
+                                No employees found
+
+                            </span>
+
+                            <span class="empty-text">
+
+                                Add your first employee to the database.
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- =====================================================
+             FOOTER
+             ===================================================== -->
+
+        <div class="table-footer">
+
+            <span>
+
+                <i class="fas fa-database"></i>
+
+                Employee Database
+
+            </span>
+
+
+            <span>
+
+                {% if employees %}
+
+                    {{ employees|length }}
+                    employee{{ employees|length|pluralize }}
+
+                {% else %}
+
+                    0 employees
+
+                {% endif %}
+
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}  

@@ -1,0 +1,1478 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.expenses-page {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.page-header-left h2 {
+    margin: 0;
+
+    color: #2c3e50;
+
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.page-header-left h2 i {
+    margin-right: 6px;
+}
+
+.page-header-left p {
+    margin: 5px 0 0;
+
+    color: #6b7280;
+
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   FILTER CARD
+===================================================== */
+
+.filter-card {
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 8px;
+
+    padding: 14px 16px;
+
+    margin-bottom: 18px;
+
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+
+/* =====================================================
+   FILTER FORM
+===================================================== */
+
+.filter-form {
+    display: flex;
+
+    align-items: flex-end;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    width: 100%;
+}
+
+
+/* =====================================================
+   FILTER FIELD
+===================================================== */
+
+.filter-field {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    flex: 0 0 auto;
+}
+
+.filter-field label {
+    margin: 0;
+
+    color: #374151;
+
+    font-size: 11px;
+
+    font-weight: 600;
+}
+
+.filter-field input,
+.filter-field select {
+
+    height: 36px;
+
+    min-width: 145px;
+
+    padding: 7px 10px;
+
+    box-sizing: border-box;
+
+    border: 1px solid #d1d5db;
+
+    border-radius: 6px;
+
+    background: #ffffff;
+
+    color: #374151;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    outline: none;
+}
+
+.filter-field input:focus,
+.filter-field select:focus {
+
+    border-color: #1ABCFE;
+
+    box-shadow:
+        0 0 0 3px rgba(26, 188, 254, 0.10);
+}
+
+
+/* =====================================================
+   FILTER ACTIONS
+===================================================== */
+
+.filter-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    flex: 0 0 auto;
+}
+
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+.filter-btn,
+.today-btn,
+.report-btn {
+
+    height: 36px;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 6px;
+
+    padding: 0 14px;
+
+    border-radius: 6px;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    text-decoration: none;
+
+    transition:
+        background-color .2s ease,
+        box-shadow .2s ease,
+        transform .1s ease;
+}
+
+.filter-btn:active,
+.today-btn:active,
+.report-btn:active,
+.action-btn:active {
+
+    transform: translateY(1px);
+}
+
+
+/* =====================================================
+   FILTER BUTTON
+===================================================== */
+
+.filter-btn {
+
+    background: #1ABCFE;
+
+    color: #ffffff;
+
+    border: none;
+}
+
+.filter-btn:hover {
+
+    background: #0ea5e9;
+
+    box-shadow:
+        0 2px 6px rgba(14, 165, 233, .20);
+}
+
+
+/* =====================================================
+   TODAY BUTTON
+===================================================== */
+
+.today-btn {
+
+    background: #f1f5f9;
+
+    color: #374151;
+
+    border: 1px solid #dbe2ea;
+}
+
+.today-btn:hover {
+
+    background: #e2e8f0;
+}
+
+
+/* =====================================================
+   REPORT BUTTON
+===================================================== */
+
+.report-btn {
+
+    background: #16a34a;
+
+    color: #ffffff;
+
+    border: none;
+}
+
+.report-btn:hover {
+
+    background: #15803d;
+
+    box-shadow:
+        0 2px 6px rgba(22, 163, 74, .20);
+}
+
+
+/* =====================================================
+   TABLE CARD
+===================================================== */
+
+.table-card {
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 8px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 1px 5px rgba(0, 0, 0, .05);
+}
+
+
+/* =====================================================
+   TABLE WRAPPER
+===================================================== */
+
+.table-wrapper {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+    overflow-y: hidden;
+}
+
+
+/* =====================================================
+   TABLE
+===================================================== */
+
+.expenses-table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    table-layout: auto;
+
+    font-size: 12px;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   TABLE HEADER
+===================================================== */
+
+.expenses-table th {
+
+    padding: 11px 12px;
+
+    background: #f8fafc;
+
+    color: #374151;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    text-align: left;
+
+    border-bottom: 1px solid #e5e7eb;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   TABLE CELLS
+===================================================== */
+
+.expenses-table td {
+
+    padding: 10px 12px;
+
+    color: #4b5563;
+
+    border-bottom: 1px solid #f1f5f9;
+
+    vertical-align: middle;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   LAST ROW
+===================================================== */
+
+.expenses-table tbody tr:last-child td {
+
+    border-bottom: none;
+}
+
+
+/* =====================================================
+   ROW HOVER
+===================================================== */
+
+.expenses-table tbody tr:hover {
+
+    background: #f8fafc;
+}
+
+
+/* =====================================================
+   EXPENSE ID
+===================================================== */
+
+.expense-id {
+
+    display: inline-block;
+
+    padding: 4px 8px;
+
+    background: #f1f5f9;
+
+    border: 1px solid #e2e8f0;
+
+    border-radius: 5px;
+
+    color: #475569;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   EMPLOYEE ID
+===================================================== */
+
+.employee-id {
+
+    color: #475569;
+
+    font-size: 11px;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   EMPLOYEE NAME
+===================================================== */
+
+.employee-name {
+
+    color: #1f2937;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   DATE
+===================================================== */
+
+.expense-date {
+
+    color: #374151;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   AMOUNT
+===================================================== */
+
+.amount {
+
+    color: #111827;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   DESCRIPTION
+===================================================== */
+
+.description {
+
+    display: inline-block;
+
+    max-width: 220px;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    color: #6b7280;
+
+    font-size: 11px;
+
+    vertical-align: middle;
+}
+
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+.status {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 65px;
+
+    padding: 4px 9px;
+
+    border-radius: 12px;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* =====================================================
+   PENDING
+===================================================== */
+
+.status-pending {
+
+    background: #fef3c7;
+
+    color: #92400e;
+}
+
+
+/* =====================================================
+   APPROVED
+===================================================== */
+
+.status-approved {
+
+    background: #dcfce7;
+
+    color: #15803d;
+}
+
+
+/* =====================================================
+   REJECTED
+===================================================== */
+
+.status-rejected {
+
+    background: #fee2e2;
+
+    color: #dc2626;
+}
+
+
+/* =====================================================
+   PAID
+===================================================== */
+
+.status-paid {
+
+    background: #dbeafe;
+
+    color: #1d4ed8;
+}
+
+
+/* =====================================================
+   ACTIONS
+===================================================== */
+
+.action-group {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+}
+
+
+/* =====================================================
+   ACTION BUTTON
+===================================================== */
+
+.action-btn {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 5px;
+
+    padding: 6px 10px;
+
+    border: none;
+
+    border-radius: 5px;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    text-decoration: none;
+
+    white-space: nowrap;
+
+    font-family: inherit;
+
+    transition:
+        background-color .2s ease,
+        transform .1s ease;
+}
+
+
+/* =====================================================
+   APPROVE
+===================================================== */
+
+.approve-btn {
+
+    background: #dcfce7;
+
+    color: #15803d;
+}
+
+.approve-btn:hover {
+
+    background: #bbf7d0;
+}
+
+
+/* =====================================================
+   REJECT
+===================================================== */
+
+.reject-btn {
+
+    background: #fee2e2;
+
+    color: #dc2626;
+}
+
+.reject-btn:hover {
+
+    background: #fecaca;
+}
+
+
+/* =====================================================
+   PAID
+===================================================== */
+
+.paid-btn {
+
+    background: #dbeafe;
+
+    color: #1d4ed8;
+}
+
+.paid-btn:hover {
+
+    background: #bfdbfe;
+}
+
+
+/* =====================================================
+   NO DATA
+===================================================== */
+
+.no-data {
+
+    padding: 45px 20px !important;
+
+    text-align: center;
+
+    color: #9ca3af !important;
+
+    font-size: 13px;
+}
+
+.no-data i {
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 24px;
+
+    color: #cbd5e1;
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.table-footer {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 10px 14px;
+
+    background: #ffffff;
+
+    border-top: 1px solid #e5e7eb;
+
+    color: #6b7280;
+
+    font-size: 11px;
+}
+
+.table-footer strong {
+
+    color: #374151;
+}
+
+
+/* =====================================================
+   ACTION FORM
+===================================================== */
+
+.action-form {
+
+    display: inline-flex;
+
+    margin: 0;
+
+    padding: 0;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 800px) {
+
+    .filter-form {
+
+        flex-wrap: wrap;
+    }
+
+    .filter-actions {
+
+        width: 100%;
+    }
+
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .page-header {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 5px;
+    }
+
+
+    .filter-form {
+
+        flex-direction: column;
+
+        align-items: stretch;
+    }
+
+
+    .filter-field {
+
+        width: 100%;
+    }
+
+
+    .filter-field input,
+    .filter-field select {
+
+        width: 100%;
+    }
+
+
+    .filter-actions {
+
+        width: 100%;
+
+        flex-wrap: wrap;
+    }
+
+
+    .filter-btn,
+    .today-btn,
+    .report-btn {
+
+        flex: 1;
+    }
+
+
+    .table-footer {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 5px;
+    }
+
+}
+
+</style>
+
+
+<div class="expenses-page">
+
+
+    <!-- =================================================
+         HEADER
+    ================================================== -->
+
+    <div class="page-header">
+
+        <div class="page-header-left">
+
+            <h2>
+
+                <i
+                    class="fas fa-wallet"
+                    aria-hidden="true"
+                ></i>
+
+                Employee Expenses
+
+            </h2>
+
+            <p>
+
+                Review, approve, reject and manage employee expenses.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         FILTER
+    ================================================== -->
+
+    <div class="filter-card">
+
+        <form
+            method="get"
+            class="filter-form"
+            action=""
+        >
+
+
+            <!-- FROM DATE -->
+
+            <div class="filter-field">
+
+                <label for="from_date">
+
+                    From Date
+
+                </label>
+
+                <input
+                    type="date"
+                    name="from_date"
+                    id="from_date"
+                    value="{{ request.GET.from_date|default:'' }}"
+                >
+
+            </div>
+
+
+            <!-- TO DATE -->
+
+            <div class="filter-field">
+
+                <label for="to_date">
+
+                    To Date
+
+                </label>
+
+                <input
+                    type="date"
+                    name="to_date"
+                    id="to_date"
+                    value="{{ request.GET.to_date|default:'' }}"
+                >
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="filter-field">
+
+                <label for="status">
+
+                    Status
+
+                </label>
+
+                <select
+                    name="status"
+                    id="status"
+                >
+
+                    <option value="">
+
+                        All Status
+
+                    </option>
+
+                    <option
+                        value="Pending"
+                        {% if request.GET.status == "Pending" %}
+                            selected
+                        {% endif %}
+                    >
+
+                        Pending
+
+                    </option>
+
+                    <option
+                        value="Approved"
+                        {% if request.GET.status == "Approved" %}
+                            selected
+                        {% endif %}
+                    >
+
+                        Approved
+
+                    </option>
+
+                    <option
+                        value="Rejected"
+                        {% if request.GET.status == "Rejected" %}
+                            selected
+                        {% endif %}
+                    >
+
+                        Rejected
+
+                    </option>
+
+                    <option
+                        value="Paid"
+                        {% if request.GET.status == "Paid" %}
+                            selected
+                        {% endif %}
+                    >
+
+                        Paid
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+
+            <div class="filter-actions">
+
+
+                <!-- FILTER -->
+
+                <button
+                    type="submit"
+                    class="filter-btn"
+                >
+
+                    <i
+                        class="fas fa-filter"
+                        aria-hidden="true"
+                    ></i>
+
+                    Filter
+
+                </button>
+
+
+                <!-- TODAY -->
+
+                <a
+                    href="?from_date={% now 'Y-m-d' %}&to_date={% now 'Y-m-d' %}"
+                    class="today-btn"
+                >
+
+                    <i
+                        class="fas fa-calendar-day"
+                        aria-hidden="true"
+                    ></i>
+
+                    Today
+
+                </a>
+
+
+                <!-- REPORT -->
+
+                <a
+                    href="{% url 'expenses_report_download' %}{% if request.GET.from_date or request.GET.to_date or request.GET.status %}?{% if request.GET.from_date %}from_date={{ request.GET.from_date|urlencode }}{% endif %}{% if request.GET.to_date %}{% if request.GET.from_date %}&{% endif %}to_date={{ request.GET.to_date|urlencode }}{% endif %}{% if request.GET.status %}{% if request.GET.from_date or request.GET.to_date %}&{% endif %}status={{ request.GET.status|urlencode }}{% endif %}{% endif %}"
+                    class="report-btn"
+                >
+
+                    <i
+                        class="fas fa-file-csv"
+                        aria-hidden="true"
+                    ></i>
+
+                    Download Report
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =================================================
+         TABLE
+    ================================================== -->
+
+    <div class="table-card">
+
+        <div class="table-wrapper">
+
+            <table class="expenses-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">
+                            Expense ID
+                        </th>
+
+                        <th scope="col">
+                            Employee ID
+                        </th>
+
+                        <th scope="col">
+                            Employee Name
+                        </th>
+
+                        <th scope="col">
+                            Expense Date
+                        </th>
+
+                        <th scope="col">
+                            Expense Type
+                        </th>
+
+                        <th scope="col">
+                            Amount
+                        </th>
+
+                        <th scope="col">
+                            Description
+                        </th>
+
+                        <th scope="col">
+                            Status
+                        </th>
+
+                        <th scope="col">
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for expense in expenses %}
+
+                    <tr>
+
+
+                        <!-- EXPENSE ID -->
+
+                        <td>
+
+                            <span class="expense-id">
+
+                                {{ expense.expense_id|default:"—" }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- EMPLOYEE ID -->
+
+                        <td>
+
+                            {% if expense.employee %}
+
+                                <span class="employee-id">
+
+                                    {{ expense.employee.employee_id|default:"—" }}
+
+                                </span>
+
+                            {% elif expense.driver %}
+
+                                <span class="employee-id">
+
+                                    {{ expense.driver.driver_id|default:"—" }}
+
+                                </span>
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- EMPLOYEE NAME -->
+
+                        <td>
+
+                            <span class="employee-name">
+
+                                {% if expense.employee %}
+
+                                    {% if expense.employee.get_full_name %}
+
+                                        {{ expense.employee.get_full_name }}
+
+                                    {% elif expense.employee.username %}
+
+                                        {{ expense.employee.username }}
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                {% elif expense.driver %}
+
+                                    {% if expense.driver.get_full_name %}
+
+                                        {{ expense.driver.get_full_name }}
+
+                                    {% elif expense.driver.username %}
+
+                                        {{ expense.driver.username }}
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- EXPENSE DATE -->
+
+                        <td class="expense-date">
+
+                            {% if expense.expense_date %}
+
+                                {{ expense.expense_date|date:"d-m-Y" }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- EXPENSE TYPE -->
+
+                        <td>
+
+                            {{ expense.expense_type|default:"—" }}
+
+                        </td>
+
+
+                        <!-- AMOUNT -->
+
+                        <td class="amount">
+
+                            {% if expense.amount != None %}
+
+                                ₹{{ expense.amount|floatformat:2 }}
+
+                            {% else %}
+
+                                ₹0.00
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- DESCRIPTION -->
+
+                        <td>
+
+                            {% if expense.description %}
+
+                                <span
+                                    class="description"
+                                    title="{{ expense.description }}"
+                                >
+
+                                    {{ expense.description }}
+
+                                </span>
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            {% if expense.status == "Pending" %}
+
+                                <span class="status status-pending">
+
+                                    Pending
+
+                                </span>
+
+                            {% elif expense.status == "Approved" %}
+
+                                <span class="status status-approved">
+
+                                    Approved
+
+                                </span>
+
+                            {% elif expense.status == "Rejected" %}
+
+                                <span class="status status-rejected">
+
+                                    Rejected
+
+                                </span>
+
+                            {% elif expense.status == "Paid" %}
+
+                                <span class="status status-paid">
+
+                                    Paid
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="status">
+
+                                    {{ expense.status|default:"—" }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ACTION -->
+
+                        <td>
+
+                            <div class="action-group">
+
+
+                                <!-- =========================================
+                                     PENDING
+                                ========================================== -->
+
+                                {% if expense.status == "Pending" %}
+
+                                    <a
+                                        href="{% url 'driver_expense_approve' expense.expense_id %}"
+                                        class="action-btn approve-btn"
+                                        title="Approve expense {{ expense.expense_id }}"
+                                    >
+
+                                        <i
+                                            class="fas fa-check"
+                                            aria-hidden="true"
+                                        ></i>
+
+                                        Approve
+
+                                    </a>
+
+
+                                    <a
+                                        href="{% url 'driver_expense_reject' expense.expense_id %}"
+                                        class="action-btn reject-btn"
+                                        title="Reject expense {{ expense.expense_id }}"
+                                    >
+
+                                        <i
+                                            class="fas fa-times"
+                                            aria-hidden="true"
+                                        ></i>
+
+                                        Reject
+
+                                    </a>
+
+
+                                <!-- =========================================
+                                     APPROVED
+                                ========================================== -->
+
+                                {% elif expense.status == "Approved" %}
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'driver_expense_paid' expense.expense_id %}"
+                                        class="action-form"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="action-btn paid-btn"
+                                            title="Mark expense {{ expense.expense_id }} as paid"
+                                        >
+
+                                            <i
+                                                class="fas fa-money-bill-wave"
+                                                aria-hidden="true"
+                                            ></i>
+
+                                            Mark Paid
+
+                                        </button>
+
+                                    </form>
+
+
+                                <!-- =========================================
+                                     REJECTED / PAID / OTHER
+                                ========================================== -->
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="9"
+                            class="no-data"
+                        >
+
+                            <i
+                                class="fas fa-receipt"
+                                aria-hidden="true"
+                            ></i>
+
+                            No employee expenses found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- =================================================
+             FOOTER
+        ================================================== -->
+
+        <div class="table-footer">
+
+            <span>
+
+                Showing
+
+                <strong>
+                    {{ expenses|length }}
+                </strong>
+
+                expense{{ expenses|length|pluralize }}
+
+            </span>
+
+
+            {% if request.GET.from_date or request.GET.to_date or request.GET.status %}
+
+                <span>
+
+                    Filters applied
+
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% endblock %}

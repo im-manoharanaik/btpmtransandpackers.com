@@ -1,0 +1,796 @@
+{% extends "driverbase.html" %}
+
+{% load static %}
+
+{% block page_title %}
+    Search Shipment
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+
+    /* =========================================================
+       SEARCH SHIPMENT PAGE
+    ========================================================= */
+
+    .shipment-page {
+        width: 100%;
+    }
+
+
+    /* =========================================================
+       HEADER
+    ========================================================= */
+
+    .shipment-header {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 22px 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+        margin-bottom: 20px;
+    }
+
+
+    .shipment-title {
+        margin: 0;
+
+        color: #1f2937;
+
+        font-size: 24px;
+
+        font-weight: 700;
+    }
+
+
+    .shipment-title i {
+        color: #1ABCFE;
+        margin-right: 8px;
+    }
+
+
+    .shipment-description {
+        margin: 7px 0 20px;
+
+        color: #6b7280;
+
+        font-size: 14px;
+    }
+
+
+    /* =========================================================
+       SEARCH FORM
+    ========================================================= */
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+    }
+
+
+    .search-input-wrapper {
+        position: relative;
+        flex: 1;
+    }
+
+
+    .search-input-wrapper i {
+        position: absolute;
+
+        left: 14px;
+
+        top: 50%;
+
+        transform: translateY(-50%);
+
+        color: #9ca3af;
+    }
+
+
+    .search-input {
+        width: 100%;
+
+        height: 46px;
+
+        padding: 0 15px 0 42px;
+
+        border: 1px solid #d1d5db;
+
+        border-radius: 8px;
+
+        outline: none;
+
+        font-size: 14px;
+
+        color: #1f2937;
+
+        background: #ffffff;
+
+        transition: .2s;
+    }
+
+
+    .search-input:focus {
+        border-color: #1ABCFE;
+
+        box-shadow: 0 0 0 3px rgba(26,188,254,.12);
+    }
+
+
+    .search-button {
+        height: 46px;
+
+        padding: 0 20px;
+
+        border: none;
+
+        border-radius: 8px;
+
+        background: #1ABCFE;
+
+        color: #ffffff;
+
+        font-size: 14px;
+
+        font-weight: 600;
+
+        cursor: pointer;
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 8px;
+
+        transition: .2s;
+    }
+
+
+    .search-button:hover {
+        background: #0ea5e9;
+    }
+
+
+    /* =========================================================
+       RESULTS CARD
+    ========================================================= */
+
+    .results-card {
+        background: #ffffff;
+
+        border-radius: 12px;
+
+        padding: 20px;
+
+        box-shadow: 0 2px 8px rgba(0,0,0,.08);
+
+        overflow-x: auto;
+    }
+
+
+    .results-header {
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        margin-bottom: 18px;
+
+        gap: 10px;
+    }
+
+
+    .results-header h3 {
+        margin: 0;
+
+        color: #1f2937;
+
+        font-size: 18px;
+    }
+
+
+    .results-count {
+        color: #6b7280;
+
+        font-size: 13px;
+    }
+
+
+    /* =========================================================
+       TABLE
+    ========================================================= */
+
+    .shipment-table {
+        width: 100%;
+
+        border-collapse: collapse;
+
+        min-width: 950px;
+    }
+
+
+    .shipment-table th {
+        background: #f8fafc;
+
+        color: #4b5563;
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+        text-align: left;
+
+        padding: 13px 12px;
+
+        border-bottom: 1px solid #e5e7eb;
+
+        white-space: nowrap;
+    }
+
+
+    .shipment-table td {
+        padding: 14px 12px;
+
+        border-bottom: 1px solid #f1f5f9;
+
+        color: #374151;
+
+        font-size: 13px;
+
+        vertical-align: middle;
+    }
+
+
+    .shipment-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+
+    /* =========================================================
+       CONSIGNMENT NUMBER
+    ========================================================= */
+
+    .consignment-number {
+        display: inline-block;
+
+        padding: 6px 9px;
+
+        background: #eff6ff;
+
+        color: #2563eb;
+
+        border-radius: 6px;
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+    }
+
+
+    /* =========================================================
+       STATUS
+    ========================================================= */
+
+    .shipment-status {
+        display: inline-flex;
+
+        align-items: center;
+
+        gap: 5px;
+
+        padding: 5px 9px;
+
+        border-radius: 20px;
+
+        font-size: 11px;
+
+        font-weight: 700;
+
+        white-space: nowrap;
+    }
+
+
+    .status-delivered {
+        background: #f0fdf4;
+        color: #166534;
+    }
+
+
+    .status-transit {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+
+    .status-pending {
+        background: #fffbeb;
+        color: #92400e;
+    }
+
+
+    .status-default {
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+
+
+    /* =========================================================
+       VIEW BUTTON
+    ========================================================= */
+
+    .view-button {
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 6px;
+
+        padding: 7px 12px;
+
+        background: #1ABCFE;
+
+        color: #ffffff;
+
+        border-radius: 6px;
+
+        text-decoration: none;
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+        white-space: nowrap;
+
+        transition: .2s;
+    }
+
+
+    .view-button:hover {
+        background: #0ea5e9;
+        color: #ffffff;
+    }
+
+
+    /* =========================================================
+       EMPTY STATE
+    ========================================================= */
+
+    .empty-state {
+        text-align: center;
+
+        padding: 55px 20px;
+
+        color: #6b7280;
+    }
+
+
+    .empty-state i {
+        font-size: 42px;
+
+        color: #cbd5e1;
+
+        margin-bottom: 15px;
+    }
+
+
+    .empty-state h3 {
+        margin: 0 0 7px;
+
+        color: #374151;
+
+        font-size: 18px;
+    }
+
+
+    .empty-state p {
+        margin: 0;
+
+        font-size: 14px;
+    }
+
+
+    /* =========================================================
+       MOBILE
+    ========================================================= */
+
+    @media(max-width: 600px) {
+
+        .shipment-header {
+            padding: 18px;
+        }
+
+
+        .shipment-title {
+            font-size: 21px;
+        }
+
+
+        .search-form {
+            flex-direction: column;
+        }
+
+
+        .search-button {
+            width: 100%;
+        }
+
+
+        .results-card {
+            padding: 12px;
+        }
+
+    }
+
+</style>
+
+
+<div class="shipment-page">
+
+
+    <!-- =====================================================
+         SEARCH HEADER
+    ===================================================== -->
+
+    <div class="shipment-header">
+
+
+        <h2 class="shipment-title">
+
+            <i class="fas fa-search"></i>
+
+            Search Shipment
+
+        </h2>
+
+
+        <p class="shipment-description">
+
+            Search and view shipment details using the consignment number.
+
+        </p>
+
+
+        <!-- =================================================
+             SEARCH FORM
+        ================================================= -->
+
+        <form
+            method="GET"
+            action="{% url 'driver_shipment_search' %}"
+            class="search-form"
+        >
+
+            <div class="search-input-wrapper">
+
+                <i class="fas fa-barcode"></i>
+
+                <input
+                    type="text"
+                    name="consignment_no"
+                    value="{{ consignment_no }}"
+                    class="search-input"
+                    placeholder="Enter Consignment Number"
+                    autocomplete="off"
+                >
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="search-button"
+            >
+
+                <i class="fas fa-search"></i>
+
+                Search
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+
+    <!-- =====================================================
+         RESULTS
+    ===================================================== -->
+
+    <div class="results-card">
+
+
+        {% if consignment_no %}
+
+
+            <div class="results-header">
+
+                <h3>
+
+                    <i class="fas fa-list"></i>
+
+                    Search Results
+
+                </h3>
+
+
+                <span class="results-count">
+
+                    {{ shipments|length }}
+                    shipment{{ shipments|length|pluralize }}
+
+                </span>
+
+            </div>
+
+
+            {% if shipments %}
+
+
+                <table class="shipment-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Consignment No
+                            </th>
+
+                            <th>
+                                Date
+                            </th>
+
+                            <th>
+                                Origin
+                            </th>
+
+                            <th>
+                                Destination
+                            </th>
+
+                            <th>
+                                Vehicle No
+                            </th>
+
+                            <th>
+                                Shipment Type
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Action
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+
+                        {% for shipment in shipments %}
+
+                        <tr>
+
+
+                            <!-- CONSIGNMENT -->
+
+                            <td>
+
+                                <span class="consignment-number">
+
+                                    {{ shipment.consignment_no }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- DATE -->
+
+                            <td>
+
+                                {% if shipment.date %}
+
+                                    {{ shipment.date|date:"d-m-Y" }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ORIGIN -->
+
+                            <td>
+
+                                {{ shipment.origin|default:"—" }}
+
+                            </td>
+
+
+                            <!-- DESTINATION -->
+
+                            <td>
+
+                                {{ shipment.destination|default:"—" }}
+
+                            </td>
+
+
+                            <!-- VEHICLE -->
+
+                            <td>
+
+                                {{ shipment.vehicle_no|default:"—" }}
+
+                            </td>
+
+
+                            <!-- SHIPMENT TYPE -->
+
+                            <td>
+
+                                {{ shipment.shipment_type|default:"—" }}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+
+                                {% if shipment.status == "Delivered" %}
+
+                                    <span class="shipment-status status-delivered">
+
+                                        <i class="fas fa-circle-check"></i>
+
+                                        Delivered
+
+                                    </span>
+
+
+                                {% elif shipment.status == "In Transit" or shipment.status == "Out For Delivery" %}
+
+                                    <span class="shipment-status status-transit">
+
+                                        <i class="fas fa-truck"></i>
+
+                                        {{ shipment.status }}
+
+                                    </span>
+
+
+                                {% elif shipment.status == "Booked" or shipment.status == "Confirmed" or shipment.status == "Pickup Scheduled" %}
+
+                                    <span class="shipment-status status-pending">
+
+                                        <i class="fas fa-clock"></i>
+
+                                        {{ shipment.status }}
+
+                                    </span>
+
+
+                                {% else %}
+
+                                    <span class="shipment-status status-default">
+
+                                        {{ shipment.status|default:"Unknown" }}
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTION -->
+
+                            <td>
+
+                                <a
+                                    href="{% url 'driver_shipment_detail' shipment.consignment_no %}"
+                                    class="view-button"
+                                >
+
+                                    <i class="fas fa-eye"></i>
+
+                                    View
+
+                                </a>
+
+                            </td>
+
+
+                        </tr>
+
+                        {% endfor %}
+
+
+                    </tbody>
+
+                </table>
+
+
+            {% else %}
+
+
+                <!-- =========================================
+                     NO RESULTS
+                ========================================== -->
+
+                <div class="empty-state">
+
+                    <i class="fas fa-box-open"></i>
+
+                    <h3>
+                        No Shipment Found
+                    </h3>
+
+                    <p>
+
+                        No shipment was found for
+
+                        <strong>
+                            {{ consignment_no }}
+                        </strong>.
+
+                    </p>
+
+                </div>
+
+
+            {% endif %}
+
+
+        {% else %}
+
+
+            <!-- =============================================
+                 INITIAL STATE
+            ============================================== -->
+
+            <div class="empty-state">
+
+                <i class="fas fa-truck"></i>
+
+                <h3>
+                    Search for a Shipment
+                </h3>
+
+                <p>
+                    Enter a consignment number above to find shipment details.
+                </p>
+
+            </div>
+
+
+        {% endif %}
+
+
+    </div>
+
+
+</div>
+
+{% endblock %}

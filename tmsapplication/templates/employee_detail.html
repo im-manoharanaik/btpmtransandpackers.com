@@ -1,0 +1,1932 @@
+```html
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+    /* =====================================================
+       PAGE
+    ===================================================== */
+
+    .employee-detail-page {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 10px 0 30px;
+    }
+
+
+    /* =====================================================
+       HEADER
+    ===================================================== */
+
+    .detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+
+        margin-bottom: 18px;
+        padding-bottom: 15px;
+
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .detail-title {
+        margin: 0;
+        color: #1f2937;
+        font-size: 21px;
+        font-weight: 600;
+    }
+
+    .detail-subtitle {
+        margin: 4px 0 0;
+        color: #6b7280;
+        font-size: 12px;
+    }
+
+
+    /* =====================================================
+       HEADER ACTIONS
+    ===================================================== */
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .header-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+
+        padding: 9px 13px;
+
+        border-radius: 6px;
+
+        font-size: 12px;
+        font-weight: 600;
+
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .back-btn {
+        background: #f8fafc;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+
+    .back-btn:hover {
+        background: #f1f5f9;
+        color: #334155;
+        text-decoration: none;
+    }
+
+    .edit-btn {
+        background: #1ABCFE;
+        color: #ffffff;
+        border: 1px solid #1ABCFE;
+    }
+
+    .edit-btn:hover {
+        background: #0ea5e9;
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+
+    /* =====================================================
+       PROFILE SUMMARY
+    ===================================================== */
+
+    .profile-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+
+        margin-bottom: 15px;
+        padding: 17px;
+
+        background: #ffffff;
+
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+
+        box-shadow: 0 2px 7px rgba(0, 0, 0, .04);
+    }
+
+    .profile-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 52px;
+        height: 52px;
+        flex: 0 0 52px;
+
+        background: #eff6ff;
+        color: #2563eb;
+
+        border-radius: 50%;
+
+        font-size: 21px;
+    }
+
+    .profile-info {
+        min-width: 0;
+    }
+
+    .profile-name {
+        margin: 0;
+
+        color: #1f2937;
+
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .profile-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 15px;
+
+        margin-top: 5px;
+
+        color: #6b7280;
+
+        font-size: 12px;
+    }
+
+    .profile-meta span {
+        white-space: nowrap;
+    }
+
+
+    /* =====================================================
+       STATUS
+    ===================================================== */
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+
+        padding: 4px 9px;
+
+        border-radius: 20px;
+
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .status-inactive {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+
+    /* =====================================================
+       SECTION GRID
+    ===================================================== */
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+
+    /* =====================================================
+       DETAIL CARD
+    ===================================================== */
+
+    .detail-card {
+        background: #ffffff;
+
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+
+        overflow: hidden;
+
+        box-shadow: 0 2px 7px rgba(0, 0, 0, .04);
+    }
+
+    .detail-card.full-width {
+        grid-column: 1 / -1;
+    }
+
+
+    /* =====================================================
+       CARD HEADER
+    ===================================================== */
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        padding: 12px 15px;
+
+        background: #f8fafc;
+
+        border-bottom: 1px solid #e5e7eb;
+
+        color: #374151;
+
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .card-header i {
+        color: #1ABCFE;
+        width: 16px;
+        text-align: center;
+    }
+
+
+    /* =====================================================
+       DETAILS
+    ===================================================== */
+
+    .card-body {
+        padding: 15px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        column-gap: 30px;
+        row-gap: 14px;
+    }
+
+    .info-item {
+        min-width: 0;
+    }
+
+    .info-label {
+        display: block;
+
+        margin-bottom: 3px;
+
+        color: #6b7280;
+
+        font-size: 10px;
+        font-weight: 600;
+
+        text-transform: uppercase;
+        letter-spacing: .3px;
+    }
+
+    .info-value {
+        display: block;
+
+        color: #374151;
+
+        font-size: 13px;
+        line-height: 1.5;
+
+        word-break: break-word;
+    }
+
+    .info-value.empty {
+        color: #9ca3af;
+    }
+
+
+    /* =====================================================
+       ADDRESS
+    ===================================================== */
+
+    .address-box {
+        padding: 11px 12px;
+
+        background: #f8fafc;
+
+        border: 1px solid #eef2f7;
+        border-radius: 6px;
+
+        color: #374151;
+
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .address-title {
+        margin-bottom: 5px;
+
+        color: #6b7280;
+
+        font-size: 10px;
+        font-weight: 600;
+
+        text-transform: uppercase;
+    }
+
+
+    /* =====================================================
+       SALARY SUMMARY
+    ===================================================== */
+
+    .salary-summary {
+        display: grid;
+
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+        gap: 10px;
+
+        margin-bottom: 15px;
+    }
+
+    .salary-box {
+        padding: 12px;
+
+        background: #f8fafc;
+
+        border: 1px solid #eef2f7;
+
+        border-radius: 6px;
+    }
+
+    .salary-label {
+        display: block;
+
+        margin-bottom: 4px;
+
+        color: #6b7280;
+
+        font-size: 10px;
+        font-weight: 600;
+
+        text-transform: uppercase;
+    }
+
+    .salary-value {
+        color: #1f2937;
+
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+
+    /* =====================================================
+       TABLE
+    ===================================================== */
+
+    .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .salary-table {
+        width: 100%;
+
+        border-collapse: collapse;
+
+        font-size: 12px;
+    }
+
+    .salary-table th {
+        padding: 10px 12px;
+
+        background: #f8fafc;
+
+        color: #374151;
+
+        border-bottom: 1px solid #e5e7eb;
+
+        font-size: 11px;
+        font-weight: 600;
+
+        text-align: left;
+
+        white-space: nowrap;
+    }
+
+    .salary-table td {
+        padding: 10px 12px;
+
+        color: #374151;
+
+        border-bottom: 1px solid #f1f5f9;
+
+        white-space: nowrap;
+    }
+
+    .salary-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .salary-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+
+    /* =====================================================
+       SALARY STATUS
+    ===================================================== */
+
+    .salary-status {
+        display: inline-flex;
+
+        padding: 4px 8px;
+
+        border-radius: 15px;
+
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .salary-draft {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .salary-posted {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .salary-paid {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .salary-cancelled {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .salary-default {
+        background: #f1f5f9;
+        color: #475569;
+    }
+
+
+    /* =====================================================
+       EMPTY
+    ===================================================== */
+
+    .empty-data {
+        padding: 30px !important;
+
+        text-align: center;
+
+        color: #9ca3af;
+    }
+
+
+    /* =====================================================
+       MOBILE
+    ===================================================== */
+
+    @media (max-width: 850px) {
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-card.full-width {
+            grid-column: auto;
+        }
+
+        .salary-summary {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+
+    @media (max-width: 600px) {
+
+        .employee-detail-page {
+            padding: 5px 0 20px;
+        }
+
+        .detail-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .header-btn {
+            flex: 1;
+        }
+
+        .profile-card {
+            align-items: flex-start;
+        }
+
+        .profile-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .salary-summary {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+
+    @media (max-width: 400px) {
+
+        .salary-summary {
+            grid-template-columns: 1fr;
+        }
+    }
+
+</style>
+
+
+<div class="employee-detail-page">
+
+
+    <!-- =================================================
+         HEADER
+    ================================================= -->
+
+    <div class="detail-header">
+
+        <div>
+
+            <h2 class="detail-title">
+                <i class="fas fa-id-card"></i>
+                Employee Details
+            </h2>
+
+            <p class="detail-subtitle">
+                Employee profile, employment, bank and salary information.
+            </p>
+
+        </div>
+
+
+        <div class="header-actions">
+
+            <a
+                href="{% url 'employee_list' %}"
+                class="header-btn back-btn"
+            >
+                <i class="fas fa-arrow-left"></i>
+                Back
+            </a>
+
+
+            <a
+                href="{% url 'employee_edit' employee.pk %}"
+                class="header-btn edit-btn"
+            >
+                <i class="fas fa-edit"></i>
+                Update
+            </a>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         PROFILE SUMMARY
+    ================================================= -->
+
+    <div class="profile-card">
+
+        <div class="profile-avatar">
+            <i class="fas fa-user"></i>
+        </div>
+
+
+        <div class="profile-info">
+
+            <h3 class="profile-name">
+
+                {% if employee.get_full_name %}
+
+                    {{ employee.get_full_name }}
+
+                {% else %}
+
+                    {{ employee.username }}
+
+                {% endif %}
+
+            </h3>
+
+
+            <div class="profile-meta">
+
+                <span>
+                    <i class="fas fa-user"></i>
+                    {{ employee.username }}
+                </span>
+
+
+                {% if salary_profile and salary_profile.employee_code %}
+
+                <span>
+                    <i class="fas fa-id-badge"></i>
+                    {{ salary_profile.employee_code }}
+                </span>
+
+                {% endif %}
+
+
+                {% if salary_profile and salary_profile.designation %}
+
+                <span>
+                    <i class="fas fa-briefcase"></i>
+                    {{ salary_profile.designation }}
+                </span>
+
+                {% endif %}
+
+
+                {% if salary_profile and salary_profile.department %}
+
+                <span>
+                    <i class="fas fa-building"></i>
+                    {{ salary_profile.department }}
+                </span>
+
+                {% endif %}
+
+
+                {% if employee.user_status == "Active" or employee.is_active %}
+
+                    <span class="status-badge status-active">
+                        Active
+                    </span>
+
+                {% else %}
+
+                    <span class="status-badge status-inactive">
+                        Inactive
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         DETAILS
+    ================================================= -->
+
+    <div class="details-grid">
+
+
+        <!-- =================================================
+             PERSONAL & ACCOUNT
+        ================================================= -->
+
+        <div class="detail-card">
+
+            <div class="card-header">
+                <i class="fas fa-user"></i>
+                Personal & Account
+            </div>
+
+
+            <div class="card-body">
+
+                <div class="info-grid">
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Username
+                        </span>
+
+                        <span class="info-value">
+                            {{ employee.username }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Email
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.email %}
+                                {{ employee.email }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            First Name
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.first_name %}
+                                {{ employee.first_name }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Last Name
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.last_name %}
+                                {{ employee.last_name }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Phone Number
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.phone_number %}
+                                {{ employee.phone_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Gender
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.get_gender_display %}
+                                {{ employee.get_gender_display }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             ORGANIZATION & ACCESS
+        ================================================= -->
+
+        <div class="detail-card">
+
+            <div class="card-header">
+                <i class="fas fa-building-user"></i>
+                Organization & Access
+            </div>
+
+
+            <div class="card-body">
+
+                <div class="info-grid">
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            User Type
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.get_usertype_display %}
+                                {{ employee.get_usertype_display }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Role
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.get_role_display %}
+                                {{ employee.get_role_display }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Branch
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.branch %}
+                                {{ employee.branch }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Company
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.company_name %}
+                                {{ employee.company_name }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            User Status
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.user_status %}
+                                {{ employee.get_user_status_display }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             EMPLOYMENT
+        ================================================= -->
+
+        <div class="detail-card">
+
+            <div class="card-header">
+                <i class="fas fa-briefcase"></i>
+                Employment Details
+            </div>
+
+
+            <div class="card-body">
+
+                {% if salary_profile %}
+
+                <div class="info-grid">
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Employee ID
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.employee_code %}
+                                {{ salary_profile.employee_code }}
+                            {% else %}
+                                EMP-{{ employee.id }}
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Employment Type
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.employment_type %}
+                                {{ salary_profile.employment_type }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Department
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.department %}
+                                {{ salary_profile.department }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Designation
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.designation %}
+                                {{ salary_profile.designation }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Joining Date
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.joining_date %}
+                                {{ salary_profile.joining_date|date:"d-m-Y" }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Profile Status
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.is_active %}
+                                Active
+                            {% else %}
+                                Inactive
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty-data">
+                        Salary / employment profile not created.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             CONTACT / LOGIN
+        ================================================= -->
+
+        <div class="detail-card">
+
+            <div class="card-header">
+                <i class="fas fa-address-book"></i>
+                Contact Information
+            </div>
+
+
+            <div class="card-body">
+
+                <div class="info-grid">
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Email
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.email %}
+                                {{ employee.email }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Phone
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.phone_number %}
+                                {{ employee.phone_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Date Joined
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.date_joined %}
+                                {{ employee.date_joined|date:"d-m-Y H:i" }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Last Login
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if employee.last_login %}
+                                {{ employee.last_login|date:"d-m-Y H:i" }}
+                            {% else %}
+                                Never
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             ADDRESS
+        ================================================= -->
+
+        <div class="detail-card full-width">
+
+            <div class="card-header">
+                <i class="fas fa-location-dot"></i>
+                Address Details
+            </div>
+
+
+            <div class="card-body">
+
+                {% if salary_profile %}
+
+                <div class="info-grid">
+
+
+                    <div class="info-item">
+
+                        <div class="address-box">
+
+                            <div class="address-title">
+                                Current Address
+                            </div>
+
+
+                            {% if salary_profile.current_address %}
+
+                                {{ salary_profile.current_address }}
+
+                                {% if salary_profile.current_city %}
+                                    , {{ salary_profile.current_city }}
+                                {% endif %}
+
+                                {% if salary_profile.current_state %}
+                                    , {{ salary_profile.current_state }}
+                                {% endif %}
+
+                                {% if salary_profile.current_pincode %}
+                                    - {{ salary_profile.current_pincode }}
+                                {% endif %}
+
+                            {% else %}
+
+                                <span class="info-value empty">
+                                    Address not available
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <div class="address-box">
+
+                            <div class="address-title">
+                                Permanent Address
+                            </div>
+
+
+                            {% if salary_profile.permanent_address %}
+
+                                {{ salary_profile.permanent_address }}
+
+                                {% if salary_profile.permanent_city %}
+                                    , {{ salary_profile.permanent_city }}
+                                {% endif %}
+
+                                {% if salary_profile.permanent_state %}
+                                    , {{ salary_profile.permanent_state }}
+                                {% endif %}
+
+                                {% if salary_profile.permanent_pincode %}
+                                    - {{ salary_profile.permanent_pincode }}
+                                {% endif %}
+
+                            {% else %}
+
+                                <span class="info-value empty">
+                                    Address not available
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty-data">
+                        Address information not available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             IDENTITY
+        ================================================= -->
+
+        <div class="detail-card">
+
+            <div class="card-header">
+                <i class="fas fa-fingerprint"></i>
+                Identity & Statutory
+            </div>
+
+
+            <div class="card-body">
+
+                {% if salary_profile %}
+
+                <div class="info-grid">
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            PAN Number
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.pan_number %}
+                                {{ salary_profile.pan_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Aadhaar Number
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.aadhaar_number %}
+                                {{ salary_profile.aadhaar_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            UAN Number
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.uan_number %}
+                                {{ salary_profile.uan_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            PF Number
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.pf_number %}
+                                {{ salary_profile.pf_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            ESI Number
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.esi_number %}
+                                {{ salary_profile.esi_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty-data">
+                        Identity information not available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             BANK
+        ================================================= -->
+
+        <div class="detail-card">
+
+            <div class="card-header">
+                <i class="fas fa-building-columns"></i>
+                Bank Details
+            </div>
+
+
+            <div class="card-body">
+
+                {% if salary_profile %}
+
+                <div class="info-grid">
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Bank Name
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.bank_name %}
+                                {{ salary_profile.bank_name }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Account Holder
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.account_holder_name %}
+                                {{ salary_profile.account_holder_name }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Account Number
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.account_number %}
+                                {{ salary_profile.account_number }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            IFSC Code
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.ifsc_code %}
+                                {{ salary_profile.ifsc_code }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Bank Branch
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.bank_branch %}
+                                {{ salary_profile.bank_branch }}
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty-data">
+                        Bank information not available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             CURRENT SALARY
+        ================================================= -->
+
+        <div class="detail-card full-width">
+
+            <div class="card-header">
+                <i class="fas fa-money-check-dollar"></i>
+                Current Salary Profile
+            </div>
+
+
+            <div class="card-body">
+
+                {% if salary_profile %}
+
+                <div class="salary-summary">
+
+
+                    <div class="salary-box">
+
+                        <span class="salary-label">
+                            Basic Salary
+                        </span>
+
+                        <span class="salary-value">
+                            ₹ {{ salary_profile.basic_salary|floatformat:2 }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="salary-box">
+
+                        <span class="salary-label">
+                            HRA
+                        </span>
+
+                        <span class="salary-value">
+                            ₹ {{ salary_profile.hra|floatformat:2 }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="salary-box">
+
+                        <span class="salary-label">
+                            Allowances
+                        </span>
+
+                        <span class="salary-value">
+                            ₹ {{ salary_profile.allowances|floatformat:2 }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="salary-box">
+
+                        <span class="salary-label">
+                            Gross Salary
+                        </span>
+
+                        <span class="salary-value">
+                            ₹ {{ salary_profile.gross_salary|floatformat:2 }}
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <div class="info-grid">
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Deductions
+                        </span>
+
+                        <span class="info-value">
+                            ₹ {{ salary_profile.deductions|floatformat:2 }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Net Salary
+                        </span>
+
+                        <span class="info-value">
+                            ₹ {{ salary_profile.net_salary|floatformat:2 }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            PF
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.pf_applicable %}
+                                Applicable
+                            {% else %}
+                                Not Applicable
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            ESI
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.esi_applicable %}
+                                Applicable
+                            {% else %}
+                                Not Applicable
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <span class="info-label">
+                            Professional Tax
+                        </span>
+
+                        <span class="info-value">
+
+                            {% if salary_profile.professional_tax_applicable %}
+                                Applicable
+                            {% else %}
+                                Not Applicable
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+                {% else %}
+
+                    <div class="empty-data">
+                        Salary profile not available.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             SALARY HISTORY
+        ================================================= -->
+
+        <div class="detail-card full-width">
+
+            <div class="card-header">
+                <i class="fas fa-file-invoice-dollar"></i>
+                Salary Posting History
+            </div>
+
+
+            <div class="card-body">
+
+                <div class="table-wrapper">
+
+                    <table class="salary-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Salary Month</th>
+                                <th>Basic</th>
+                                <th>Allowance</th>
+                                <th>Deductions</th>
+                                <th>Gross</th>
+                                <th>Net</th>
+                                <th>Claim</th>
+                                <th>Advance</th>
+                                <th>Reimbursement</th>
+                                <th>Final Net Pay</th>
+                                <th>Status</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for salary in salary_records %}
+
+                            <tr>
+
+
+                                <!-- salary_month is the actual model field -->
+
+                                <td>
+                                    {% if salary.salary_month %}
+                                        {{ salary.salary_month|date:"F Y" }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+
+                                <td>
+                                    ₹ {{ salary.basic_salary|floatformat:2 }}
+                                </td>
+
+
+                                <td>
+                                    ₹ {{ salary.total_allowance|floatformat:2 }}
+                                </td>
+
+
+                                <td>
+                                    ₹ {{ salary.total_deduction|floatformat:2 }}
+                                </td>
+
+
+                                <td>
+                                    ₹ {{ salary.gross_salary|floatformat:2 }}
+                                </td>
+
+
+                                <td>
+                                    <strong>
+                                        ₹ {{ salary.net_salary|floatformat:2 }}
+                                    </strong>
+                                </td>
+
+
+                                <td>
+                                    ₹ {{ salary.claim_amount|floatformat:2 }}
+                                </td>
+
+
+                                <td>
+                                    ₹ {{ salary.advance_amount|floatformat:2 }}
+                                </td>
+
+
+                                <td>
+                                    ₹ {{ salary.reimbursement_adjustment|floatformat:2 }}
+                                </td>
+
+
+                                <td>
+                                    <strong>
+                                        ₹ {{ salary.final_net_pay|floatformat:2 }}
+                                    </strong>
+                                </td>
+
+
+                                <td>
+
+                                    {% if salary.status == "Draft" %}
+
+                                        <span class="salary-status salary-draft">
+                                            Draft
+                                        </span>
+
+                                    {% elif salary.status == "Posted" %}
+
+                                        <span class="salary-status salary-posted">
+                                            Posted
+                                        </span>
+
+                                    {% elif salary.status == "Paid" %}
+
+                                        <span class="salary-status salary-paid">
+                                            Paid
+                                        </span>
+
+                                    {% elif salary.status == "Cancelled" %}
+
+                                        <span class="salary-status salary-cancelled">
+                                            Cancelled
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="salary-status salary-default">
+                                            {{ salary.status|default:"—" }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td
+                                    colspan="11"
+                                    class="empty-data"
+                                >
+
+                                    <i class="fas fa-file-invoice"></i>
+
+                                    <br>
+
+                                    No salary postings found.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+</div>
+
+{% endblock %}
+```

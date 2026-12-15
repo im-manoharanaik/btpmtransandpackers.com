@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="c673ccd2-e649-4a6a-8ed3-28d9684e2b9e" name="Changes" comment="20082025S">
+      <change afterPath="$PROJECT_DIR$/main/templatetags/form_extras.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/manifest_update.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db.sqlite3" beforeDir="false" afterPath="$PROJECT_DIR$/db.sqlite3" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/admin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/forms.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/forms.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0001_initial.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0002_vendormaster_shipment_boe_num_tripouttovendor.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0003_manifest_additional_freight_manifest_advance_amount_and_more.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0004_shipment_item_count_shipment_vehicle_type_and_more.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0005_manifest_balance_freight_shipment_pickedup_date.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0006_shipment_length_ft_shipment_total_dfc_and_more.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0007_alter_shipment_pickedup_date.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0008_shipment_height.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0009_content.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0010_rename_box_id_content_batch_id_content_count_of_box.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/migrations/0011_alter_shipment_status.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/templatetags/custom_filters.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/templatetags/custom_filters.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/views.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/bulk_tracking.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/bulk_tracking.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/consignment_note_template.html" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/consignment_notes_pdf.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/consignment_notes_pdf.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/consignment_tracking.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/consignment_tracking.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/dashboard.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/main.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/main.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/manifest_create.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/manifest_create.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/manifest_detail.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/manifest_detail.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/manifest_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/manifest_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/public_tracking.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/public_tracking.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/shipment_create.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/shipment_create.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/shipment_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/shipment_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/shipment_update.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/shipment_update.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/trip_detail.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/trip_detail.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/trip_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/trip_form.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/trip_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/trip_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/trip_update.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/trip_update.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/update_content.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/update_content.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmsapplication/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/tmsapplication/settings.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tmsapplication/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/tmsapplication/urls.py" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+        <option value="HTML File" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="PREVIOUS_COMMIT_AUTHORS">
+      <list>
+        <option value="MANOHARA NAIK &lt;manohar.naik@outlook.com&gt;" />
+      </list>
+    </option>
+    <option name="PUSH_AUTO_UPDATE" value="true" />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;KianRahonam&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/KianRahonam/tmsapplication.git&quot;,
+    &quot;accountId&quot;: &quot;8ea42526-f4f9-4117-a8a4-8ebedb559194&quot;
+  }
+}</component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="31XcNcf6Oy2iYWAWMYUGv094ePs" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "DefaultHtmlFileTemplate": "HTML File",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "//varshatransport.com@SSL@2078/DavWWWRoot/tmsapplication",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="C:\Users\Admin\Documents\GitHub\tmsapplication\staticfiles" />
+      <recent name="C:\Users\Admin\Documents\GitHub\tmsapplication" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="C:\Users\Admin\OneDrive\Documents\GitHub\tmsapplication\templates" />
+      <recent name="C:\Users\Admin\OneDrive\Documents\GitHub\tmsapplication\static\templates" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-53e2683a6804-9cdd278e9d02-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-251.26094.141" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="c673ccd2-e649-4a6a-8ed3-28d9684e2b9e" name="Changes" comment="" />
+      <created>1755673820424</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1755673820424</updated>
+    </task>
+    <task id="LOCAL-00001" summary="Initial commit">
+      <option name="closed" value="true" />
+      <created>1755682271921</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1755682271921</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Initial commit">
+      <option name="closed" value="true" />
+      <created>1755682333593</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1755682333593</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Initial commit">
+      <option name="closed" value="true" />
+      <created>1755682376972</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1755682376972</updated>
+    </task>
+    <task id="LOCAL-00004" summary="Initial commit">
+      <option name="closed" value="true" />
+      <created>1755682390458</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1755682390458</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Initial commit">
+      <option name="closed" value="true" />
+      <created>1755682542818</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1755682542818</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Initial commit">
+      <option name="closed" value="true" />
+      <created>1755682617156</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1755682617156</updated>
+    </task>
+    <task id="LOCAL-00007" summary="Initial commit">
+      <option name="closed" value="true" />
+      <created>1755682638658</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1755682638658</updated>
+    </task>
+    <task id="LOCAL-00008" summary="Initial commit">
+      <option name="closed" value="true" />
+      <created>1755683010474</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1755683010474</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
+    <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Initial commit" />
+    <MESSAGE value="Merge branch 'main' of https://github.com/KianRahonam/tmsapplication&#10;# Please enter a commit message to explain why this merge is necessary,&#10;# especially if it merges an updated upstream into a topic branch.&#10;#&#10;# Lines starting with '#' will be ignored, and an empty message aborts&#10;# the commit." />
+    <MESSAGE value="20082025" />
+    <option name="LAST_COMMIT_MESSAGE" value="20082025" />
+  </component>
+</project>
